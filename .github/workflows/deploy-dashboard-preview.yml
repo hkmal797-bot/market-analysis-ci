@@ -71,7 +71,7 @@ jobs:
           </style></head><body><main class="home">
           <div class="eyebrow">MARKET ANALYSIS AI</div><h2>Your research workspace.</h2>
           <p class="intro">Everything important starts here. Choose a task below; the system keeps the technical details in the background.</p>
-          <div class="status">● RESEARCH &amp; PAPER MODE · LIVE TRADING DISABLED</div>
+          <div class="status">● RESEARCH PREVIEW · NO ORDERS</div>
           <div class="cards">
           <article class="card"><div class="icon">◈</div><h3>Strategies</h3><p>Explore candidates, review evidence and manage strategy decisions.</p><button type="button" data-open-workspace="strategies">Open strategies</button></article>
           <article class="card"><div class="icon">⌁</div><h3>Research</h3><p>Run and inspect research workflows, experiments and validation.</p><button type="button" data-open-workspace="workbench">Open research</button></article>
