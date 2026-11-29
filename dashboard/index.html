@@ -284,7 +284,7 @@ This is a static presentation of the Research Command Center. Live data, account
 </header>
 <nav class="workspace-bar" aria-label="Workspace sections">
 <div class="tabs" role="tablist" aria-label="Research workspaces">
-<button class="tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-panel="overview">⌂ Home</button>
+<button class="tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="view-overview" data-panel="overview">⌂ Home</button>
 <button class="tab" id="tab-trading" type="button" role="tab" aria-selected="false" aria-controls="view-trading" data-panel="trading">Research</button>
 <button class="tab" id="tab-strategies" type="button" role="tab" aria-selected="false" aria-controls="panel-strategies" data-panel="strategies">Strategies</button>
 <button class="tab" id="tab-adaptive" type="button" role="tab" aria-selected="false" aria-controls="view-adaptive" data-panel="adaptive">Adaptive</button>
@@ -1354,6 +1354,10 @@ document.getElementById("v124-reset").addEventListener("click",v124ResetPolicy);
  }
  // V152: keep the primary interface focused; advanced command search is intentionally not exposed.
  tabs.forEach(tab=>tab.addEventListener("click",()=>activate(tab.dataset.panel)));
+ document.getElementById("workspace-content").addEventListener("click",event=>{
+  const trigger=event.target.closest("[data-open-workspace]");
+  if(trigger&&["strategies","workbench","intelligence"].includes(trigger.dataset.openWorkspace))activate(trigger.dataset.openWorkspace);
+ });
  document.querySelector(".tabs").addEventListener("keydown",event=>{
   if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;
   event.preventDefault();let index=tabs.findIndex(tab=>tab.getAttribute("aria-selected")==="true");
