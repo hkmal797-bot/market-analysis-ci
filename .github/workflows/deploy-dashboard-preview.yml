@@ -205,6 +205,9 @@ jobs:
                   if marker not in content:
                       raise SystemExit("Research Intelligence operations section not found")
                   content = content.replace(marker, toggle + marker, 1)
+              static_guard = """<style id="ma-static-preview-style">.ma-static-preview-banner{margin:0 0 18px;padding:13px 16px;border:1px solid rgba(240,189,112,.28);border-radius:15px;background:linear-gradient(135deg,rgba(88,62,28,.26),rgba(16,20,29,.82));color:#e8d5b4;font:12px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}.ma-static-preview-banner strong{display:block;margin-bottom:3px;color:#ffe0ad;font-size:11px;letter-spacing:.08em}</style><script id="ma-static-preview-guard">(()=>{const nativeFetch=window.fetch.bind(window);window.fetch=(input,init)=>{let target="";try{target=new URL(typeof input==="string"?input:input.url,location.href).pathname}catch{}if(target.includes("/api/")||target.endsWith("/api"))return Promise.resolve(new Response(JSON.stringify({status:"UNKNOWN",error:"STATIC_PREVIEW_BACKEND_UNAVAILABLE",message:"Static preview only — backend is not connected. No data was read or changed."}),{status:503,headers:{"Content-Type":"application/json"}}));return nativeFetch(input,init)};document.addEventListener("DOMContentLoaded",()=>{const banner=document.createElement("aside");banner.className="ma-static-preview-banner";banner.innerHTML="<strong>STATIC RESEARCH PREVIEW · BACKEND NOT CONNECTED</strong>Explore the workspace layout. Live records, saved changes and research actions are unavailable here; no broker or orders are connected.";document.body.prepend(banner)})})();</script>"""
+              if 'id="ma-static-preview-guard"' not in content:
+                  content = content.replace("</head>", static_guard + "</head>", 1)
               (target / f"{route}.html").write_text(content, encoding="utf-8")
               print(f"PACKAGED {route}: {selected.name} ({len(content)} chars)")
           PY
