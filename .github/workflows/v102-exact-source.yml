@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7a5363e49d19dbd9116cf5fb9a1855ed2226376a
+          ref: 7e926531119e6cd6323600c094061b27b45d0d19
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
       - name: Verify immutable source SHA
         working-directory: private-source
         env:
-          EXPECTED_SOURCE_SHA: 7a5363e49d19dbd9116cf5fb9a1855ed2226376a
+          EXPECTED_SOURCE_SHA: 7e926531119e6cd6323600c094061b27b45d0d19
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_SOURCE_SHA"
@@ -85,7 +85,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7a5363e49d19dbd9116cf5fb9a1855ed2226376a
+          ref: 7e926531119e6cd6323600c094061b27b45d0d19
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -95,7 +95,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "7a5363e49d19dbd9116cf5fb9a1855ed2226376a") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "7e926531119e6cd6323600c094061b27b45d0d19") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -191,3 +191,5 @@ jobs:
 # V135 exact-source contract pin and review gate coverage.
 
 # V148 exact-source validation trigger; no runtime behavior change.
+
+# V148 merged-mainline exact-source validation trigger.
