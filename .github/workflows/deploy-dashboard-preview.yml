@@ -107,8 +107,38 @@ jobs:
               selected = source / filename
               if not selected.is_file():
                   raise SystemExit(f"Required workspace source is missing: {selected}")
-              shutil.copy2(selected, target / f"{route}.html")
-              print(f"PACKAGED {route}: {selected.name}")
+              content = selected.read_text(encoding="utf-8")
+              if filename == "strategy-library.html":
+                  advanced_css = """
+                  <style id="ma-progressive-strategy-tools">
+                  main > section.panel:nth-of-type(n+3){display:none}
+                  body.ma-show-advanced main > section.panel:nth-of-type(n+3){display:block}
+                  #ma-advanced-toggle{margin:18px 0 6px;padding:12px 16px;border:1px solid rgba(145,186,255,.28);border-radius:13px;background:rgba(38,57,87,.72);color:#edf3ff;font-weight:700;cursor:pointer}
+                  </style>
+                  """
+                  content = content.replace("</head>", advanced_css + "</head>", 1)
+                  ends = [i for i in range(len(content)) if content.startswith("</section>", i)]
+                  if len(ends) < 2:
+                      raise SystemExit("Strategy Library structure changed; cannot safely group advanced tools")
+                  pos = ends[1] + len("</section>")
+                  toggle = '<button id="ma-advanced-toggle" type="button" aria-expanded="false">Show advanced review &amp; evaluation tools</button><script>document.getElementById("ma-advanced-toggle")?.addEventListener("click",function(){const open=document.body.classList.toggle("ma-show-advanced");this.setAttribute("aria-expanded",String(open));this.textContent=open?"Hide advanced tools":"Show advanced review &amp; evaluation tools";});</script>'
+                  content = content[:pos] + toggle + content[pos:]
+              elif filename == "research-intelligence.html":
+                  advanced_css = """
+                  <style id="ma-progressive-intelligence-tools">
+                  #operations{display:none}
+                  body.ma-show-operations #operations{display:block}
+                  #ma-review-tools-toggle{margin:18px 0 6px;padding:12px 16px;border:1px solid rgba(145,186,255,.28);border-radius:13px;background:rgba(38,57,87,.72);color:#edf3ff;font-weight:700;cursor:pointer}
+                  </style>
+                  """
+                  content = content.replace("</head>", advanced_css + "</head>", 1)
+                  marker = '<section class="card section" id="operations">'
+                  toggle = '<button id="ma-review-tools-toggle" type="button" aria-expanded="false">Open advanced review tools</button><script>document.getElementById("ma-review-tools-toggle")?.addEventListener("click",function(){const open=document.body.classList.toggle("ma-show-operations");this.setAttribute("aria-expanded",String(open));this.textContent=open?"Hide advanced review tools":"Open advanced review tools";});</script>'
+                  if marker not in content:
+                      raise SystemExit("Research Intelligence operations section not found")
+                  content = content.replace(marker, toggle + marker, 1)
+              (target / f"{route}.html").write_text(content, encoding="utf-8")
+              print(f"PACKAGED {route}: {selected.name} ({len(content)} chars)")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
