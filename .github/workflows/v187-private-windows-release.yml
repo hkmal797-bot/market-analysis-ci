@@ -168,7 +168,7 @@ jobs:
           $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
           if (!$release.id -or !$release.upload_url) { throw "GitHub did not return a valid draft release" }
 
-          $uploadBase = "https://uploads.github.com/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets"
+          $uploadPath = "/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets"
           $assets = @(
             (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"),
             (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"),
@@ -177,7 +177,15 @@ jobs:
           foreach ($asset in $assets) {
             if (!(Test-Path $asset)) { throw "Cannot publish missing asset: $asset" }
             $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
-            Invoke-WebRequest -Method Post -Uri "$uploadBase?name=$assetName" -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
+            $uploadUriBuilder = [System.UriBuilder]::new("https://uploads.github.com")
+            $uploadUriBuilder.Path = $uploadPath
+            $uploadUriBuilder.Query = "name=$assetName"
+            $uploadUri = $uploadUriBuilder.Uri.AbsoluteUri
+            if (!$uploadUriBuilder.Uri.IsAbsoluteUri -or $uploadUriBuilder.Uri.Host -ne "uploads.github.com") {
+              throw "Refusing malformed GitHub asset upload URI"
+            }
+            "ASSET_UPLOAD_ENDPOINT=$($uploadUriBuilder.Uri.GetLeftPart([System.UriPartial]::Authority))"
+            Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
             "PRIVATE_ASSET_UPLOADED=$assetName"
           }
 
