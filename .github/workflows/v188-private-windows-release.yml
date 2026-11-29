@@ -29,14 +29,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     env:
-      PRIVATE_SOURCE_SHA: c5823d717b8cce250997214865a259372bb7c56e
+      PRIVATE_SOURCE_SHA: 45ad422f0f58db487e9aa7ee06cd0a25797aee40
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
     steps:
       - name: Checkout exact private source revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c5823d717b8cce250997214865a259372bb7c56e
+          ref: 45ad422f0f58db487e9aa7ee06cd0a25797aee40
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
