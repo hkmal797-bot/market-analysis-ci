@@ -176,6 +176,22 @@ jobs:
                   toggle = '<button id="ma-research-more" type="button" aria-expanded="false">Show more research tools</button><script>document.getElementById("ma-research-more")?.addEventListener("click",function(){const open=document.body.classList.toggle("ma-show-research");this.setAttribute("aria-expanded",String(open));this.textContent=open?"Hide additional tools":"Show more research tools";});</script>'
                   content = content.replace(toggle_marker, toggle + toggle_marker, 1)
               elif filename == "research-intelligence.html":
+                  content = content.replace("<title>Research Intelligence | Market Analysis AI</title>", "<title>Insights | Market Analysis AI</title>", 1)
+                  content = content.replace("<h1>Research Intelligence</h1>", "<h1>Insights</h1>", 1)
+                  content = content.replace("One calm workspace for accepted research, monitoring signals, human review, evidence follow-up and closure. Every figure is read from the existing research archive.", "A quick view of strategy performance, monitoring and reviews.", 1)
+                  content = content.replace("Refresh intelligence ↻", "Refresh insights ↻", 1)
+                  for old_label, new_label in [
+                      ("RANKED RESEARCH", "STRATEGIES"),
+                      ("MONITORED GROUPS", "STRATEGIES TRACKED"),
+                      ("REVIEW SUGGESTIONS", "NEEDS ATTENTION"),
+                      ("OPEN REVIEW TASKS", "OPEN REVIEWS"),
+                      ("INTEGRITY FAILURES", "INTEGRITY WARNINGS"),
+                      ("Research Portfolio · V11", "Strategy Performance"),
+                      ("Human Review Queue · V13", "Reviews"),
+                      ("Evidence & Closure · V14", "Follow-up"),
+                      ("Research Operations", "Advanced Review Tools"),
+                  ]:
+                      content = content.replace(old_label, new_label, 1)
                   advanced_css = """
                   <style id="ma-progressive-intelligence-tools">
                   #operations{display:none}
