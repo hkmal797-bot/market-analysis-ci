@@ -1,0 +1,1 @@
+Validation-only trigger for private source revision e44117c8d29f7c916f629cc02ae69c4bd8ad5935. The workflow validates the portable package builder and creates a temporary ZIP on the runner without publishing it.
