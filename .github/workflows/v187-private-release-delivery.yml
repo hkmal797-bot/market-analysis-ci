@@ -1,6 +1,8 @@
 name: V187 private Windows release delivery
 
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -22,8 +24,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-workflow:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Validate GitHub Actions workflow syntax
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/v187-private-release-delivery.yml
+
   build-and-private-publish:
-    if: ${{ inputs.publish_private_release == true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_private_release == true }}
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -138,7 +149,7 @@ jobs:
           'RELEASE_TARGET=hkmal797-bot/market-analysis-system (private-only, verified)'
 
   require-explicit-confirmation:
-    if: ${{ inputs.publish_private_release != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_private_release != true }}
     runs-on: ubuntu-latest
     steps:
       - name: Refuse unconfirmed publication
