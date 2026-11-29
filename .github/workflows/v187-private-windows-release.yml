@@ -168,7 +168,7 @@ jobs:
           $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
           if (!$release.id -or !$release.upload_url) { throw "GitHub did not return a valid draft release" }
 
-          $uploadBase = $release.upload_url -replace '\\{\\?.*\\}$', ''
+          $uploadBase = $release.upload_url -replace '\{\?.*\}$', ''
           $assets = @(
             (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"),
             (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"),
@@ -181,6 +181,12 @@ jobs:
             "PRIVATE_ASSET_UPLOADED=$assetName"
           }
 
+          $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
+          $expected = @("MarketAnalysis_AI_V186_Setup.exe", "MarketAnalysis_AI_V186_Portable.zip", "SHA256SUMS.txt")
+          $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) {
+            if ($uploaded -notcontains $name) { throw "Draft release is missing asset: $name" }
+          }
           $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
           if ($published.draft -ne $false) { throw "Release did not leave draft state" }
           $expected = @("MarketAnalysis_AI_V186_Setup.exe", "MarketAnalysis_AI_V186_Portable.zip", "SHA256SUMS.txt")
