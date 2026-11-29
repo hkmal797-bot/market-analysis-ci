@@ -101,14 +101,16 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Run V149 stability, V147 comparison, V146 inspector, V145 archive, V144 cycle studio and existing dashboard contracts
+      - name: Run V149 intelligence and V148 stability, V147 comparison, V146 inspector, V145 archive, V144 cycle studio and existing dashboard contracts
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m unittest discover -s tests -p "test_strategy_stability_v149.py"
+          python -m unittest discover -s tests -p "test_strategy_research_intelligence_v149.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_strategy_stability_v148.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_archived_cycle_comparison_v147.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
