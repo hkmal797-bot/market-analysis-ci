@@ -47,6 +47,11 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+
       - name: Verify immutable source and build private package
         working-directory: private-source
         shell: pwsh
@@ -63,11 +68,6 @@ jobs:
             if (!(Test-Path (Join-Path $staging $required))) { throw "Package missing required file: $required" }
           }
           'PRIVATE_SOURCE_AND_PACKAGE_VERIFIED=PASS'
-
-      - name: Set up Python 3.13
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.13'
 
       - name: Install Inno Setup compiler
         shell: pwsh
@@ -124,7 +124,7 @@ jobs:
             '- Built from immutable source commit 47dd71b086ebacb2ad9c485e62d08718c5a6af31.',
             '- SHA-256 checksum is included as SHA256SUMS.txt.'
           ) | Set-Content -LiteralPath $notes
-          gh release create $env:RELEASE_TAG $installer $checksums --repo hkmal797-bot/market-analysis-system --title "MarketAnalysis AI $env:RELEASE_TAG — Windows" --notes-file $notes
+          gh release create $env:RELEASE_TAG $installer $checksums --repo hkmal797-bot/market-analysis-system --target 47dd71b086ebacb2ad9c485e62d08718c5a6af31 --title "MarketAnalysis AI $env:RELEASE_TAG — Windows" --notes-file $notes
           if ($LASTEXITCODE -ne 0) { throw 'Private release publication failed' }
           $assets = gh release view $env:RELEASE_TAG --repo hkmal797-bot/market-analysis-system --json assets --jq '.assets[].name'
           if ($assets -notmatch 'MarketAnalysis_AI_V187_Setup.exe' -or $assets -notmatch 'SHA256SUMS.txt') { throw 'Published release assets failed read-after-write verification' }
