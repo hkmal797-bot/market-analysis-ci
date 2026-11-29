@@ -579,14 +579,14 @@ This is a static presentation of the Research Command Center. Live data, account
 <div class="cycle-head"><div><h2>Research</h2><p>See what is ready, what needs attention, and where to continue.</p></div><button id="workbench-refresh" type="button">Refresh status</button></div>
 <div class="cycle-summary" id="workbench-summary" aria-live="polite">Refresh to verify the research system and see where work can continue.</div>
 <div class="cycle-steps" id="workbench-steps">
-<article class="cycle-step" data-state="unknown"><div class="cycle-number">01 · INPUT</div><h3>Strategies</h3><div class="cycle-state">NOT CHECKED</div><p>Review strategy candidates and their evidence.</p><button type="button" data-workbench-go="strategies">Open Library</button></article>
+<article class="cycle-step" data-state="unknown"><div class="cycle-number">01 · INPUT</div><h3>Strategies</h3><div class="cycle-state">NOT CHECKED</div><p>Review strategy candidates and their evidence.</p><button type="button" data-workbench-go="strategies">Open strategies</button></article>
 <article class="cycle-step" data-state="unknown"><div class="cycle-number">02 · INPUT</div><h3>Data inventory</h3><div class="cycle-state">NOT CHECKED</div><p>Data readiness is checked in the background.</p><button type="button" data-workbench-go="mission">Open Data & Mission</button></article>
 <article class="cycle-step" data-state="unknown"><div class="cycle-number">03 · RESEARCH</div><h3>Research results</h3><div class="cycle-state">NOT CHECKED</div><p>Review completed research and validation results.</p><button type="button" data-workbench-go="intelligence">Open insights</button></article>
 <article class="cycle-step" data-state="unknown"><div class="cycle-number">04 · GOVERNANCE</div><h3>Review</h3><div class="cycle-state">NOT CHECKED</div><p>See decisions that need a human review.</p><button type="button" data-workbench-go="intelligence">Open insights</button></article>
 <article class="cycle-step" data-state="unknown"><div class="cycle-number">05 · EVIDENCE</div><h3>History</h3><div class="cycle-state">NOT CHECKED</div><p>Look back at earlier research and compare results.</p><button type="button" data-workbench-go="intelligence">Open insights</button></article>
 </div>
 <div class="cycle-evidence" id="workbench-metrics"></div>
-<div class="cycle-foot" id="workbench-foot">Read-only orchestration view · Existing workspaces remain the source of truth · No automatic evaluation, approval, promotion, allocation, broker connection or order submission.</div>
+<div class="cycle-foot" id="workbench-foot">Research-only status checks. No automatic approvals or orders.</div>
 </section>
 <section class="native-view" id="view-cycle" role="tabpanel" aria-labelledby="tab-cycle" hidden>
 <div class="cycle-head"><div><h2>Research Cycle Studio</h2><p>One guided control surface for the governed research lifecycle — approved strategy library, local dataset, full-library evaluation, results inspection and human review.</p></div><button id="cycle-refresh" type="button">Refresh cycle status</button></div>
@@ -1183,7 +1183,7 @@ document.getElementById("v124-reset").addEventListener("click",v124ResetPolicy);
  function workbenchMetric(label,value){const card=document.createElement("article"),name=document.createElement("span"),metric=document.createElement("strong");card.className="cycle-evidence-card";name.textContent=label;metric.textContent=String(value);card.append(name,metric);return card;}
  async function refreshWorkbench(){
   const button=document.getElementById("workbench-refresh"),summary=document.getElementById("workbench-summary"),steps=[...document.querySelectorAll("#workbench-steps .cycle-step")],metrics=document.getElementById("workbench-metrics"),foot=document.getElementById("workbench-foot");
-  button.disabled=true;summary.textContent="Checking five existing evidence sources in parallel…";metrics.replaceChildren();
+  button.disabled=true;summary.textContent="Checking research status…";metrics.replaceChildren();
   const responses=await Promise.allSettled(workbenchSources.map(async source=>{const response=await fetch(source.url,{cache:"no-store",headers:{"X-MA-Workspace":"research-workbench-v112"}});if(!response.ok)throw new Error(source.label+" HTTP "+response.status);return {key:source.key,body:await response.json()};}));
   const state={},errors=[];
   responses.forEach((result,index)=>{const source=workbenchSources[index];if(result.status==="fulfilled")state[source.key]=result.value.body;else errors.push(source.label+": "+String(result.reason&&result.reason.message||"unavailable"));});
@@ -1200,7 +1200,7 @@ document.getElementById("v124-reset").addEventListener("click",v124ResetPolicy);
    {ready:archiveReady,known:!!archives,label:archiveReady?archiveCount+" ARCHIVED RUNS":"UNKNOWN / BLOCKED",detail:archiveReady?"V6 archive index contract verified; inspect individual SHA receipts before comparison":archives?"Archive index schema invalid":"Evaluation archive unavailable"}
   ];
   rows.forEach((row,index)=>{const card=steps[index];card.dataset.state=row.ready?"ready":row.known?"blocked":"unknown";card.querySelector(".cycle-state").textContent=row.label;card.querySelector("p").textContent=row.detail;});
-  metrics.append(workbenchMetric("Approved candidates",libReady?lib.candidates.length:"—"),workbenchMetric("Local datasets",dataCount===null?"—":dataCount),workbenchMetric("Archived evaluations",archiveReady?archiveCount:"—"),workbenchMetric("Human decision receipts",reviewReady?decisions.history.length:"—"));
+  metrics.append(workbenchMetric("Strategy candidates",libReady?lib.candidates.length:"—"),workbenchMetric("Past results",archiveReady?archiveCount:"—"),workbenchMetric("Reviews recorded",reviewReady?decisions.history.length:"—"));
   const verified=rows.filter(x=>x.known).length;
   summary.textContent=rows.filter(x=>x.ready).length+" of 5 checks are ready. "+errors.length+" could not be checked. Missing information is never treated as approval.";
   foot.textContent="Updated "+new Date().toLocaleString()+" · Read-only status checks · Missing information remains unknown · No automatic approval or order execution.";
@@ -1809,6 +1809,7 @@ document.getElementById("v126-search").addEventListener("input",v126RenderHub);
 <style id="v151-simple-navigation">
 /* V152 · four clear destinations backed by four real source workspaces. */
 #workbench-steps .cycle-step:nth-child(2){display:none!important}
+#workbench-metrics .cycle-evidence-card:nth-child(2){display:none!important}
 .workspace-bar{gap:10px;align-items:center}
 .workspace-bar .tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
 .workspace-bar .tab{display:none;min-height:42px;padding:10px 17px;border-radius:999px;font-size:13px;letter-spacing:.01em}
