@@ -284,23 +284,23 @@ This is a static presentation of the Research Command Center. Live data, account
 </header>
 <nav class="workspace-bar" aria-label="Workspace sections">
 <div class="tabs" role="tablist" aria-label="Research workspaces">
-<button class="tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-panel="overview">⌂ Overview</button>
-<button class="tab" id="tab-trading" type="button" role="tab" aria-selected="false" aria-controls="view-trading" data-panel="trading">Trading Center</button>
-<button class="tab" id="tab-strategies" type="button" role="tab" aria-selected="false" aria-controls="panel-strategies" data-panel="strategies">Strategy Library</button>
-<button class="tab" id="tab-adaptive" type="button" role="tab" aria-selected="false" aria-controls="view-adaptive" data-panel="adaptive">Adaptive Selection</button>
-<button class="tab" id="tab-intelligence" type="button" role="tab" aria-selected="false" aria-controls="panel-intelligence" data-panel="intelligence">Research Intelligence</button>
-<button class="tab" id="tab-mission" type="button" role="tab" aria-selected="false" aria-controls="panel-mission" data-panel="mission">Mission Control</button>
-<button class="tab" id="tab-system" type="button" role="tab" aria-selected="false" aria-controls="view-system" data-panel="system">System Center</button>
-<button class="tab" id="tab-reports" type="button" role="tab" aria-selected="false" aria-controls="view-reports" data-panel="reports">Reports Studio</button>
-<button class="tab" id="tab-performance" type="button" role="tab" aria-selected="false" aria-controls="view-performance" data-panel="performance">Performance Ledger</button>
-<button class="tab" id="tab-portfolio" type="button" role="tab" aria-selected="false" aria-controls="view-portfolio" data-panel="portfolio">Portfolio Lab</button>
-<button class="tab" id="tab-shadow" type="button" role="tab" aria-selected="false" aria-controls="view-shadow" data-panel="shadow">Shadow Results</button>
-<button class="tab" id="tab-operations" type="button" role="tab" aria-selected="false" aria-controls="view-operations" data-panel="operations">Operations Pulse</button>
-<button class="tab" id="tab-timeline" type="button" role="tab" aria-selected="false" aria-controls="view-timeline" data-panel="timeline">Research Timeline</button>
-<button class="tab" id="tab-outcomes" type="button" role="tab" aria-selected="false" aria-controls="view-outcomes" data-panel="outcomes">Outcome Observatory</button>
-<button class="tab" id="tab-paper" type="button" role="tab" aria-selected="false" aria-controls="view-paper" data-panel="paper">Paper Desk</button>
-<button class="tab" id="tab-cycle" type="button" role="tab" aria-selected="false" aria-controls="view-cycle" data-panel="cycle">Cycle Studio</button>
-<button class="tab" id="tab-workbench" type="button" role="tab" aria-selected="false" aria-controls="view-workbench" data-panel="workbench">Research Workbench</button>
+<button class="tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview" data-panel="overview">⌂ Home</button>
+<button class="tab" id="tab-trading" type="button" role="tab" aria-selected="false" aria-controls="view-trading" data-panel="trading">Research</button>
+<button class="tab" id="tab-strategies" type="button" role="tab" aria-selected="false" aria-controls="panel-strategies" data-panel="strategies">Strategies</button>
+<button class="tab" id="tab-adaptive" type="button" role="tab" aria-selected="false" aria-controls="view-adaptive" data-panel="adaptive">Adaptive</button>
+<button class="tab" id="tab-intelligence" type="button" role="tab" aria-selected="false" aria-controls="panel-intelligence" data-panel="intelligence">Insights</button>
+<button class="tab" id="tab-mission" type="button" role="tab" aria-selected="false" aria-controls="panel-mission" data-panel="mission">Data &amp; Sources</button>
+<button class="tab" id="tab-system" type="button" role="tab" aria-selected="false" aria-controls="view-system" data-panel="system">Settings</button>
+<button class="tab" id="tab-reports" type="button" role="tab" aria-selected="false" aria-controls="view-reports" data-panel="reports">Reports</button>
+<button class="tab" id="tab-performance" type="button" role="tab" aria-selected="false" aria-controls="view-performance" data-panel="performance">Performance</button>
+<button class="tab" id="tab-portfolio" type="button" role="tab" aria-selected="false" aria-controls="view-portfolio" data-panel="portfolio">Portfolio</button>
+<button class="tab" id="tab-shadow" type="button" role="tab" aria-selected="false" aria-controls="view-shadow" data-panel="shadow">Paper Results</button>
+<button class="tab" id="tab-operations" type="button" role="tab" aria-selected="false" aria-controls="view-operations" data-panel="operations">System Health</button>
+<button class="tab" id="tab-timeline" type="button" role="tab" aria-selected="false" aria-controls="view-timeline" data-panel="timeline">Activity</button>
+<button class="tab" id="tab-outcomes" type="button" role="tab" aria-selected="false" aria-controls="view-outcomes" data-panel="outcomes">Decisions</button>
+<button class="tab" id="tab-paper" type="button" role="tab" aria-selected="false" aria-controls="view-paper" data-panel="paper">Paper Trading</button>
+<button class="tab" id="tab-cycle" type="button" role="tab" aria-selected="false" aria-controls="view-cycle" data-panel="cycle">Research Cycle</button>
+<button class="tab" id="tab-workbench" type="button" role="tab" aria-selected="false" aria-controls="view-workbench" data-panel="workbench">Experiments</button>
 </div>
 <button class="command-open" id="command-open" type="button" aria-haspopup="dialog" aria-controls="workspace-command" aria-keyshortcuts="Control+K Meta+K"><span>⌕</span> Find a workspace <kbd>Ctrl K</kbd></button>
 <div class="hint" id="workspace-hint" aria-live="polite">Overview · System status and research tools</div>
@@ -1801,5 +1801,20 @@ document.getElementById("v126-search").addEventListener("input",v126RenderHub);
 
 })();
 </script>
+
+<style id="v151-simple-navigation">
+/* V151 · calm navigation: five primary destinations, detailed tools remain reachable from their relevant workflows. */
+.workspace-bar{gap:10px;align-items:center}
+.workspace-bar .tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;}
+.workspace-bar .tab{display:none;min-height:42px;padding:10px 16px;border-radius:999px;font-size:13px;letter-spacing:.01em}
+.workspace-bar .tab[data-panel="overview"],
+.workspace-bar .tab[data-panel="strategies"],
+.workspace-bar .tab[data-panel="workbench"],
+.workspace-bar .tab[data-panel="portfolio"],
+.workspace-bar .tab[data-panel="system"]{display:inline-flex}
+.workspace-bar .command-open{display:none!important}
+.workspace-bar .hint{font-size:11px;opacity:.68}
+@media(max-width:700px){.shell{padding:16px 12px 32px}.workspace-bar{display:block}.workspace-bar .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.workspace-bar .tab{width:100%;justify-content:center;padding:10px 8px;font-size:12px}.workspace-bar .tab[data-panel="overview"]{grid-column:1/-1}.workspace-bar .hint{margin-top:9px}}
+</style>
 </body>
 </html>
