@@ -168,7 +168,7 @@ jobs:
           $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
           if (!$release.id -or !$release.upload_url) { throw "GitHub did not return a valid draft release" }
 
-          $uploadBase = $release.upload_url -replace '\{\?.*\}$', ''
+          $uploadBase = "https://uploads.github.com/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets"
           $assets = @(
             (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"),
             (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"),
