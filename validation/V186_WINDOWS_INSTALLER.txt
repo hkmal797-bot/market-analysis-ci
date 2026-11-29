@@ -1,0 +1,1 @@
+Validation-only trigger for immutable private source revision ddab29c2cdf48547b7ca0036c24ed0e7d044bc78. The workflow builds, installs, inspects, and uninstalls the V186 Windows installer on an ephemeral Windows runner; no artifact is published.
