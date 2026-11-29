@@ -185,3 +185,5 @@ jobs:
 # V131 source pin synchronized after contract correction.
 
 # V135 exact-source contract pin and review gate coverage.
+
+# V146 exact-source validation trigger; no runtime behavior change.
