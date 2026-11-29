@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ad23787285aef87309e5bccad9aad8e72eabaa9e
+          ref: 47a38f30883dc67443887e5d5adc65d476834a6d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
       - name: Verify immutable source SHA
         working-directory: private-source
         env:
-          EXPECTED_SOURCE_SHA: ad23787285aef87309e5bccad9aad8e72eabaa9e
+          EXPECTED_SOURCE_SHA: 47a38f30883dc67443887e5d5adc65d476834a6d
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_SOURCE_SHA"
@@ -85,7 +85,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ad23787285aef87309e5bccad9aad8e72eabaa9e
+          ref: 47a38f30883dc67443887e5d5adc65d476834a6d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -95,7 +95,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "ad23787285aef87309e5bccad9aad8e72eabaa9e") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "47a38f30883dc67443887e5d5adc65d476834a6d") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
