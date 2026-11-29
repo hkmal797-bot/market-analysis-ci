@@ -1,4 +1,4 @@
-name: V145 immutable cycle archive exact-source validation
+name: V145 merged-mainline immutable archive validation
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v145-exact-source-${{ github.event.pull_request.head.sha }}
+  group: v145-mainline-exact-source-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 01b47215236847143b1a2229443dc27e8abce22a
+          ref: 9a5ede803d10523207fdd65a6b1b6939c71d9b6d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
       - name: Verify immutable source SHA
         working-directory: private-source
         env:
-          EXPECTED_SOURCE_SHA: 01b47215236847143b1a2229443dc27e8abce22a
+          EXPECTED_SOURCE_SHA: 9a5ede803d10523207fdd65a6b1b6939c71d9b6d
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_SOURCE_SHA"
@@ -85,7 +85,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 01b47215236847143b1a2229443dc27e8abce22a
+          ref: 9a5ede803d10523207fdd65a6b1b6939c71d9b6d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -95,7 +95,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "01b47215236847143b1a2229443dc27e8abce22a") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "9a5ede803d10523207fdd65a6b1b6939c71d9b6d") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
