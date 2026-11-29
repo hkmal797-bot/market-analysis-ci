@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ff91228a2d81682d43d43b6734672bf5aefbcc62
+          ref: 4879f8319d5c3ae012cf873beef11532b163c4c0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: source
           persist-credentials: false
