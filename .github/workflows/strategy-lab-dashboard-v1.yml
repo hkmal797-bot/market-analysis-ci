@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: b56bd53bf5c054dafc90a51336c512e839ab31db
+          ref: 2bd0e31f2ad6ef016ddf4ccedf13dd16b0ed89e1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "b56bd53bf5c054dafc90a51336c512e839ab31db"
+          test "$actual" = "2bd0e31f2ad6ef016ddf4ccedf13dd16b0ed89e1"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -44,7 +44,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/marketanalysis_ai/strategy_language_v1.py src/marketanalysis_ai/strategy_intelligence_lab_v1.py scripts/run_strategy_intelligence_lab_v1.py tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile src/marketanalysis_ai/strategy_language_v1.py src/marketanalysis_ai/strategy_intelligence_lab_v1.py scripts/run_strategy_intelligence_lab_v1.py tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py tools/automatic_strategy_supervisor_v177.py tools/launch_marketanalysis_ai_v182.py
       - name: Run exact-source lab, runtime and dashboard service tests
         working-directory: private-source
         env:
@@ -78,7 +78,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: b56bd53bf5c054dafc90a51336c512e839ab31db
+          ref: 2bd0e31f2ad6ef016ddf4ccedf13dd16b0ed89e1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -88,7 +88,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "b56bd53bf5c054dafc90a51336c512e839ab31db") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "2bd0e31f2ad6ef016ddf4ccedf13dd16b0ed89e1") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -100,6 +100,6 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py tools/automatic_strategy_supervisor_v177.py tools/launch_marketanalysis_ai_v182.py
           python -m unittest discover -s tests -p "test_strategy_lab_runtime_v1.py" -v
           python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
