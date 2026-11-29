@@ -1,4 +1,5 @@
 name: V187 private Windows release delivery
+# Private-only publishing; PR events run syntax validation and never publish.
 
 on:
   pull_request:
