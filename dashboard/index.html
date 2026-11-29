@@ -300,7 +300,7 @@ This is a static presentation of the Research Command Center. Live data, account
 <button class="tab" id="tab-outcomes" type="button" role="tab" aria-selected="false" aria-controls="view-outcomes" data-panel="outcomes">Decisions</button>
 <button class="tab" id="tab-paper" type="button" role="tab" aria-selected="false" aria-controls="view-paper" data-panel="paper">Paper Trading</button>
 <button class="tab" id="tab-cycle" type="button" role="tab" aria-selected="false" aria-controls="view-cycle" data-panel="cycle">Research Cycle</button>
-<button class="tab" id="tab-workbench" type="button" role="tab" aria-selected="false" aria-controls="view-workbench" data-panel="workbench">Experiments</button>
+<button class="tab" id="tab-workbench" type="button" role="tab" aria-selected="false" aria-controls="view-workbench" data-panel="workbench">Research</button>
 </div>
 <button class="command-open" id="command-open" type="button" aria-haspopup="dialog" aria-controls="workspace-command" aria-keyshortcuts="Control+K Meta+K"><span>⌕</span> Find a workspace <kbd>Ctrl K</kbd></button>
 <div class="hint" id="workspace-hint" aria-live="polite">Overview · System status and research tools</div>
@@ -1803,18 +1803,17 @@ document.getElementById("v126-search").addEventListener("input",v126RenderHub);
 </script>
 
 <style id="v151-simple-navigation">
-/* V151 · calm navigation: five primary destinations, detailed tools remain reachable from their relevant workflows. */
+/* V152 · four clear destinations backed by four real source workspaces. */
 .workspace-bar{gap:10px;align-items:center}
-.workspace-bar .tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:100%;}
-.workspace-bar .tab{display:none;min-height:42px;padding:10px 16px;border-radius:999px;font-size:13px;letter-spacing:.01em}
+.workspace-bar .tabs{display:flex;flex-wrap:wrap;gap:8px;max-width:100%}
+.workspace-bar .tab{display:none;min-height:42px;padding:10px 17px;border-radius:999px;font-size:13px;letter-spacing:.01em}
 .workspace-bar .tab[data-panel="overview"],
 .workspace-bar .tab[data-panel="strategies"],
 .workspace-bar .tab[data-panel="workbench"],
-.workspace-bar .tab[data-panel="portfolio"],
-.workspace-bar .tab[data-panel="system"]{display:inline-flex}
+.workspace-bar .tab[data-panel="intelligence"]{display:inline-flex}
 .workspace-bar .command-open{display:none!important}
 .workspace-bar .hint{font-size:11px;opacity:.68}
-@media(max-width:700px){.shell{padding:16px 12px 32px}.workspace-bar{display:block}.workspace-bar .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.workspace-bar .tab{width:100%;justify-content:center;padding:10px 8px;font-size:12px}.workspace-bar .tab[data-panel="overview"]{grid-column:1/-1}.workspace-bar .hint{margin-top:9px}}
+@media(max-width:700px){.shell{padding:16px 12px 32px}.workspace-bar{display:block}.workspace-bar .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.workspace-bar .tab{width:100%;justify-content:center;padding:11px 8px;font-size:12px}.workspace-bar .hint{margin-top:9px}}
 </style>
 </body>
 </html>
