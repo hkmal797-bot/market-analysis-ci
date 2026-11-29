@@ -34,6 +34,70 @@ jobs:
       - name: Validate GitHub Actions workflow syntax
         run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/v187-private-release-delivery.yml
 
+  validate-installer:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout immutable private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 6f3b0e4da04536b904473a59b89cedcbf548641f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Test and stage exact private package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne '6f3b0e4da04536b904473a59b89cedcbf548641f') { throw 'Private source SHA mismatch' }
+          python -m py_compile tools/build_desktop_bundle_v185.py tests/test_desktop_bundle_v185.py
+          python -m unittest discover -s tests -p 'test_desktop_bundle_v185.py' -v
+          $zip = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Source.zip'
+          python tools/build_desktop_bundle_v185.py --output $zip
+          $staging = Join-Path $env:RUNNER_TEMP 'MarketAnalysisAI_V187_Staging'
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          if (!(Test-Path (Join-Path $staging 'START_MARKETANALYSIS_AI.bat'))) { throw 'Windows launcher missing' }
+          if (!(Test-Path (Join-Path $staging 'PACKAGE-MANIFEST.json'))) { throw 'Package manifest missing' }
+          $iss = Get-Content 'packaging\windows\MarketAnalysis_AI_V187.iss' -Raw
+          if ($iss -notmatch '#define AppVersion "187\.0\.0"' -or $iss -notmatch 'OutputBaseFilename=MarketAnalysis_AI_V187_Setup') { throw 'V187 installer version metadata mismatch' }
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Compile and smoke-test V187 installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          $staging = Join-Path $env:RUNNER_TEMP 'MarketAnalysisAI_V187_Staging'
+          $iss = Join-Path (Get-Location) 'packaging\windows\MarketAnalysis_AI_V187.iss'
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw 'V187 Inno Setup compilation failed' }
+          $installer = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Setup.exe'
+          if (!(Test-Path $installer)) { throw 'V187 installer output missing' }
+          $installDir = Join-Path $env:RUNNER_TEMP 'MarketAnalysisAI_V187_Installed'
+          $sentinel = Join-Path $env:LOCALAPPDATA 'MarketAnalysisAI_V187_CI_SENTINEL.txt'
+          Set-Content -LiteralPath $sentinel -Value 'preserve-user-data'
+          $install = Start-Process -FilePath $installer -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/DIR=$installDir",'/TASKS=desktopicon') -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw 'V187 silent installation failed' }
+          foreach ($required in @('START_MARKETANALYSIS_AI.bat','README.md','PACKAGE-MANIFEST.json','tools\runtime_bootstrap_v183.py','apps\research-command-center\automatic-supervisor-v177.html')) { if (!(Test-Path (Join-Path $installDir $required))) { throw "Installed file missing: $required" } }
+          $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\MarketAnalysis AI.lnk'
+          $desktop = Join-Path ([Environment]::GetFolderPath('Desktop')) 'MarketAnalysis AI.lnk'
+          if (!(Test-Path $startMenu) -or !(Test-Path $desktop)) { throw 'V187 shortcuts missing' }
+          $uninstaller = Join-Path $installDir 'unins000.exe'
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART') -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw 'V187 uninstall failed' }
+          if ((Test-Path $startMenu) -or (Test-Path $desktop)) { throw 'V187 shortcuts remained after uninstall' }
+          if (!(Test-Path $sentinel)) { throw 'V187 uninstaller touched unrelated user data' }
+          'V187_WINDOWS_INSTALL_UNINSTALL_SMOKE_TEST=PASS'
+          'V187_USER_DATA_PRESERVATION=PASS'
   build-and-private-publish:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_private_release == true }}
     runs-on: windows-latest
