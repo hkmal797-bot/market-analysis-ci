@@ -72,11 +72,6 @@ name: Private repository CI runner
 # PR88 hardens re-sealed robustness manifests and preserves exact raw archive bytes on Windows.
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/private-ci.yml
   pull_request:
     branches:
       - main
@@ -92,7 +87,7 @@ concurrency:
 jobs:
   unit-tests:
     name: Standard-library unit tests (Ubuntu) — ${{ matrix.source.name }}
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V3]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V4]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_RESEARCH_ARCHIVE_V1]'))
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V3]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V4]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_RESEARCH_ARCHIVE_V1]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]'))
     strategy:
       fail-fast: false
       matrix:
@@ -355,7 +350,7 @@ jobs:
 
   windows-paper-safety:
     name: Windows Paper safety and adaptive-cycle tests — ${{ matrix.source.name }}
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]'))
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]'))
     strategy:
       fail-fast: false
       matrix:
@@ -1198,3 +1193,99 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_v1.py"
           python -m unittest discover -s tests -p "test_local_runtime_status_v2.py"
           python -m unittest discover -s tests -p "test_local_launcher_v1.py"
+
+
+  strategy-lab-dashboard-v1-ubuntu:
+    name: Strategy Lab Dashboard V1 — Ubuntu exact-source tests
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: b56bd53bf5c054dafc90a51336c512e839ab31db
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "b56bd53bf5c054dafc90a51336c512e839ab31db"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python 3.13 and Node 22
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Compile changed Python modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/marketanalysis_ai/strategy_language_v1.py src/marketanalysis_ai/strategy_intelligence_lab_v1.py scripts/run_strategy_intelligence_lab_v1.py tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run exact-source lab, runtime and dashboard service tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_intelligence_lab_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_lab_runtime_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+      - name: Parse dashboard JavaScript and verify safety labels
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          assert 'id="strategy-lab"' in html
+          assert "Synthetic research only" in html
+          PY
+          node --check dashboard-check.js
+
+  strategy-lab-dashboard-v1-windows:
+    name: Strategy Lab Dashboard V1 — Windows exact-source contracts
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: b56bd53bf5c054dafc90a51336c512e839ab31db
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne "b56bd53bf5c054dafc90a51336c512e839ab31db") { throw "Private source SHA mismatch: $actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run exact-source Windows contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m unittest discover -s tests -p "test_strategy_lab_runtime_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
