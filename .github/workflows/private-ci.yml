@@ -72,11 +72,6 @@ name: Private repository CI runner
 # PR88 hardens re-sealed robustness manifests and preserves exact raw archive bytes on Windows.
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/private-ci.yml
   pull_request:
     branches:
       - main
