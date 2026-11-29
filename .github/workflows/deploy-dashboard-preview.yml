@@ -52,6 +52,34 @@ jobs:
           source = Path("source/apps/research-command-center")
           target = Path("dashboard/workspaces")
           target.mkdir(parents=True, exist_ok=True)
+          home = """<!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Welcome · Market Analysis AI</title>
+          <style>
+          *{box-sizing:border-box}body{margin:0;color:#edf3ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:transparent}
+          .home{max-width:1040px;margin:auto;padding:clamp(18px,4vw,42px)}
+          .eyebrow{font-size:11px;letter-spacing:.16em;color:#8fa6ca;font-weight:750}
+          h2{font-size:clamp(28px,5vw,44px);letter-spacing:-.045em;margin:10px 0}
+          .intro{max-width:620px;color:#9baac1;line-height:1.7;font-size:14px}
+          .status{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:8px 12px;border:1px solid #8eb7a52e;border-radius:99px;background:#17372c55;color:#b8e8ce;font-size:11px}
+          .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:28px}
+          .card{padding:20px;border:1px solid #aebfdd22;border-radius:20px;background:linear-gradient(145deg,#192335b8,#0b111dcc);box-shadow:inset 0 1px #ffffff0d,0 14px 34px #0003}
+          .card .icon{font-size:24px}.card h3{margin:13px 0 6px;font-size:17px}.card p{min-height:44px;margin:0;color:#9baac1;font-size:12px;line-height:1.65}
+          button{width:100%;margin-top:18px;padding:12px 14px;border:1px solid #91baff38;border-radius:13px;background:linear-gradient(145deg,#34496d,#1b2942);color:#fff;font-weight:700;cursor:pointer}
+          button:hover{filter:brightness(1.15)}.note{margin-top:22px;color:#7788a3;font-size:11px;line-height:1.7}
+          @media(max-width:680px){.home{padding:18px 12px}.cards{grid-template-columns:1fr}.card p{min-height:0}.card{padding:17px}}
+          </style></head><body><main class="home">
+          <div class="eyebrow">MARKET ANALYSIS AI</div><h2>Your research workspace.</h2>
+          <p class="intro">Everything important starts here. Choose a task below; the system keeps the technical details in the background.</p>
+          <div class="status">● RESEARCH &amp; PAPER MODE · LIVE TRADING DISABLED</div>
+          <div class="cards">
+          <article class="card"><div class="icon">◈</div><h3>Strategies</h3><p>Explore candidates, review evidence and manage strategy decisions.</p><button type="button" data-open-workspace="strategies">Open strategies</button></article>
+          <article class="card"><div class="icon">⌁</div><h3>Research</h3><p>Run and inspect research workflows, experiments and validation.</p><button type="button" data-open-workspace="workbench">Open research</button></article>
+          <article class="card"><div class="icon">▤</div><h3>Insights</h3><p>Understand performance, monitoring and human-review evidence.</p><button type="button" data-open-workspace="intelligence">View insights</button></article>
+          </div>
+          <p class="note">This is a research preview. Live data and connected services are not assumed available. No broker orders are sent.</p>
+          </main></body></html>"""
+          (target / "overview.html").write_text(home, encoding="utf-8")
+          print("PACKAGED overview: simplified home portal")
           aliases = {
               "overview": "unified-command-center.html",
               "trading": "unified-command-center.html",
