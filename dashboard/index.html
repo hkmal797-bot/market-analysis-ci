@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="ma-preview-mode" content="static">
 <meta name="theme-color" content="#030407">
 <title>Unified Workspace | Market Analysis AI</title>
 <style>
@@ -1184,6 +1185,14 @@ document.getElementById("v124-reset").addEventListener("click",v124ResetPolicy);
  async function refreshWorkbench(){
   const button=document.getElementById("workbench-refresh"),summary=document.getElementById("workbench-summary"),steps=[...document.querySelectorAll("#workbench-steps .cycle-step")],metrics=document.getElementById("workbench-metrics"),foot=document.getElementById("workbench-foot");
   button.disabled=true;summary.textContent="Checking research status…";metrics.replaceChildren();
+  const previewMode=document.querySelector('meta[name="ma-preview-mode"]')?.content==="static";
+  if(previewMode){
+   steps.forEach(card=>{card.dataset.state="unknown";const state=card.querySelector(".cycle-state"),detail=card.querySelector("p");if(state)state.textContent="PREVIEW ONLY · UNKNOWN";if(detail)detail.textContent="Backend is not connected in this public preview. No live status or approval can be inferred.";});
+   metrics.append(workbenchMetric("Strategy candidates","—"),workbenchMetric("Past results","—"),workbenchMetric("Reviews recorded","—"));
+   summary.textContent="Static preview · backend not connected. All five research checks remain UNKNOWN; no data requests or approval checks were attempted.";
+   foot.textContent="Preview mode · Connect the authorized backend to enable read-only status checks · No broker connection or order execution.";
+   button.disabled=false;return;
+  }
   const responses=await Promise.allSettled(workbenchSources.map(async source=>{const response=await fetch(source.url,{cache:"no-store",headers:{"X-MA-Workspace":"research-workbench-v112"}});if(!response.ok)throw new Error(source.label+" HTTP "+response.status);return {key:source.key,body:await response.json()};}));
   const state={},errors=[];
   responses.forEach((result,index)=>{const source=workbenchSources[index];if(result.status==="fulfilled")state[source.key]=result.value.body;else errors.push(source.label+": "+String(result.reason&&result.reason.message||"unavailable"));});
