@@ -1,6 +1,10 @@
 name: V187 Private Windows installer delivery
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ci-runs/v187-build-trigger.txt"
   workflow_dispatch:
     inputs:
       publish_private_release:
@@ -21,17 +25,18 @@ concurrency:
 
 jobs:
   build-and-private-delivery:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V187]'))
     runs-on: windows-latest
     timeout-minutes: 35
     env:
-      PRIVATE_SOURCE_SHA: 47dd71b086ebacb2ad9c485e62d08718c5a6af31
+      PRIVATE_SOURCE_SHA: 9c3054ec8beae342d9df53e4e7ce23d4a2d9167a
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
     steps:
       - name: Checkout exact private source revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 47dd71b086ebacb2ad9c485e62d08718c5a6af31
+          ref: 9c3054ec8beae342d9df53e4e7ce23d4a2d9167a
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -63,7 +68,7 @@ jobs:
         working-directory: private-source
         shell: pwsh
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Portable.zip"
           python tools/build_desktop_bundle_v185.py --output $zip
           if (!(Test-Path $zip)) { throw "Portable package was not created" }
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysisPackage"
@@ -87,18 +92,18 @@ jobs:
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysisPackage"
-          $iss = Join-Path (Get-Location) "packaging\windows\MarketAnalysis_AI_V186.iss"
+          $iss = Join-Path (Get-Location) "packaging\windows\MarketAnalysis_AI_V187.iss"
           & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
-          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"
           if (!(Test-Path $installer)) { throw "Windows installer output is missing" }
           "WINDOWS_INSTALLER_COMPILED=$installer"
 
       - name: Smoke-test install and uninstall
         shell: pwsh
         run: |
-          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"
-          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Installed"
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Installed"
           $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V187_CI_SENTINEL.txt"
           Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
           $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir", "/TASKS=desktopicon") -Wait -PassThru
@@ -123,8 +128,8 @@ jobs:
       - name: Verify installer and create checksums
         shell: pwsh
         run: |
-          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"
-          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Portable.zip"
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"
           foreach ($file in @($zip, $installer)) {
             if (!(Test-Path $file)) { throw "Release asset missing: $file" }
           }
@@ -136,6 +141,17 @@ jobs:
           }
           Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
           Get-Content -LiteralPath $sumFile
+
+      - name: Upload verified V187 build artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MarketAnalysis_AI_V187_Windows_Build
+          path: |
+            ${{ runner.temp }}/MarketAnalysis_AI_V187_Setup.exe
+            ${{ runner.temp }}/MarketAnalysis_AI_V187_Portable.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Publish assets to the private source repository
         if: ${{ inputs.publish_private_release == 'yes' }}
@@ -159,7 +175,7 @@ jobs:
           $releasePayload = @{
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
-            name = "MarketAnalysis AI V186 Windows Installer ($tag)"
+            name = "MarketAnalysis AI V187 Windows Installer ($tag)"
             body = "Private Windows installer and portable package. Source revision: $env:PRIVATE_SOURCE_SHA. Built and install/uninstall smoke-validated by GitHub Actions run $env:GITHUB_RUN_ID. Requires Python 3.13 or newer; Python is not bundled."
             draft = $true
             prerelease = $false
@@ -170,8 +186,8 @@ jobs:
 
           $uploadPath = "/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets"
           $assets = @(
-            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"),
-            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Portable.zip"),
             (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
           )
           foreach ($asset in $assets) {
@@ -190,14 +206,14 @@ jobs:
           }
 
           $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
-          $expected = @("MarketAnalysis_AI_V186_Setup.exe", "MarketAnalysis_AI_V186_Portable.zip", "SHA256SUMS.txt")
+          $expected = @("MarketAnalysis_AI_V187_Setup.exe", "MarketAnalysis_AI_V187_Portable.zip", "SHA256SUMS.txt")
           $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
           foreach ($name in $expected) {
             if ($uploaded -notcontains $name) { throw "Draft release is missing asset: $name" }
           }
           $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
           if ($published.draft -ne $false) { throw "Release did not leave draft state" }
-          $expected = @("MarketAnalysis_AI_V186_Setup.exe", "MarketAnalysis_AI_V186_Portable.zip", "SHA256SUMS.txt")
+          $expected = @("MarketAnalysis_AI_V187_Setup.exe", "MarketAnalysis_AI_V187_Portable.zip", "SHA256SUMS.txt")
           $actual = @($published.assets | ForEach-Object { $_.name })
           foreach ($name in $expected) {
             if ($actual -notcontains $name) { throw "Published release is missing asset: $name" }
