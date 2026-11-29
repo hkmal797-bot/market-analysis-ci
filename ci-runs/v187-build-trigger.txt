@@ -1,0 +1,3 @@
+Validation-only build trigger for MarketAnalysis AI V187.
+Exact private source SHA: 9c3054ec8beae342d9df53e4e7ce23d4a2d9167a
+Private release publication is not requested by this trigger.
