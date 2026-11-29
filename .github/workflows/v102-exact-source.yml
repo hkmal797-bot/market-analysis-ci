@@ -161,3 +161,5 @@ jobs:
           python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py"
 
 # V131 source pin synchronized after contract correction.
+
+# V135 exact-source contract pin and review gate coverage.
