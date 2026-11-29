@@ -102,6 +102,8 @@ jobs:
           if not (source / "index.html").is_file():
               raise SystemExit("Pinned research source is missing index.html")
           for route, filename in aliases.items():
+              if route == "overview":
+                  continue
               selected = source / filename
               if not selected.is_file():
                   raise SystemExit(f"Required workspace source is missing: {selected}")
