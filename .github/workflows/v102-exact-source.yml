@@ -1,4 +1,4 @@
-name: V127 exact-source validation
+name: V128 exact-source validation
 
 on:
   pull_request:
@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v127-exact-source-${{ github.event.pull_request.head.sha }}
+  group: v128-exact-source-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 5800d93ed5e478de5017fb9205548f6e110204dc
+          ref: bd88c634f7bb1b15ba6bc4b593e384ba8d2a8fa4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
       - name: Verify immutable source SHA
         working-directory: private-source
         env:
-          EXPECTED_SOURCE_SHA: 5800d93ed5e478de5017fb9205548f6e110204dc
+          EXPECTED_SOURCE_SHA: bd88c634f7bb1b15ba6bc4b593e384ba8d2a8fa4
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_SOURCE_SHA"
@@ -44,7 +44,7 @@ jobs:
         run: python -m pip install --disable-pip-version-check cryptography
       - name: Compile dashboard and V123 test
         working-directory: private-source
-        run: python -m py_compile tests/test_strategy_experiment_pipeline_v127.py tests/test_strategy_review_decision_hub_v126.py tests/test_portfolio_command_center_v125.py tests/test_portfolio_policy_v124.py tests/test_allocation_risk_v123.py tests/test_portfolio_intelligence_v122.py tests/test_strategy_intelligence_v121.py tests/test_strategy_career_ledger_v120.py tests/test_strategy_evidence_dossier_v119.py tests/test_research_decision_workspace_v118.py tests/test_research_workflow_orchestrator_v117.py tests/test_research_command_deck_v114.py tests/test_research_command_palette_v113.py tests/test_research_workbench_v112.py tests/test_research_outcome_observatory_v111.py tests/test_unified_research_cycle_studio_v110.py tests/test_unified_research_timeline_v109.py tests/test_unified_operations_pulse_v108.py tests/test_strategy_results_explorer_v106.py tests/test_approved_library_command_center_v105.py tests/test_research_portfolio_cockpit_v104.py
+        run: python -m py_compile tests/test_strategy_robustness_v128.py tests/test_strategy_experiment_pipeline_v127.py tests/test_strategy_review_decision_hub_v126.py tests/test_portfolio_command_center_v125.py tests/test_portfolio_policy_v124.py tests/test_allocation_risk_v123.py tests/test_portfolio_intelligence_v122.py tests/test_strategy_intelligence_v121.py tests/test_strategy_career_ledger_v120.py tests/test_strategy_evidence_dossier_v119.py tests/test_research_decision_workspace_v118.py tests/test_research_workflow_orchestrator_v117.py tests/test_research_command_deck_v114.py tests/test_research_command_palette_v113.py tests/test_research_workbench_v112.py tests/test_research_outcome_observatory_v111.py tests/test_unified_research_cycle_studio_v110.py tests/test_unified_research_timeline_v109.py tests/test_unified_operations_pulse_v108.py tests/test_strategy_results_explorer_v106.py tests/test_approved_library_command_center_v105.py tests/test_research_portfolio_cockpit_v104.py
       - name: Validate dashboard HTML and JavaScript syntax
         working-directory: private-source
         run: |
@@ -71,7 +71,7 @@ jobs:
         run: python -m unittest discover -s tests
 
   windows-dashboard-contract:
-    name: Windows — V127 dashboard contracts
+    name: Windows — V128 dashboard contracts
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 5800d93ed5e478de5017fb9205548f6e110204dc
+          ref: bd88c634f7bb1b15ba6bc4b593e384ba8d2a8fa4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -91,19 +91,21 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "5800d93ed5e478de5017fb9205548f6e110204dc") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "bd88c634f7bb1b15ba6bc4b593e384ba8d2a8fa4") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Run V127 dashboard contracts
+      - name: Run V128 dashboard contracts
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m unittest discover -s tests -p "test_strategy_robustness_v128.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_strategy_experiment_pipeline_v127.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_strategy_review_decision_hub_v126.py"
@@ -144,4 +146,4 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py"
 
-# V127 source pin synchronized after contract correction.
+# V128 source pin synchronized after contract correction.
