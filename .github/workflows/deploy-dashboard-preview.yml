@@ -112,7 +112,7 @@ jobs:
               if filename == "strategy-library.html":
                   advanced_css = """
                   <style id="ma-progressive-strategy-tools">
-                  main > section.panel:nth-of-type(n+3){display:none}
+                  main > section.panel:nth-of-type(n+2){display:none}
                   body.ma-show-advanced main > section.panel:nth-of-type(n+3){display:block}
                   #ma-advanced-toggle{margin:18px 0 6px;padding:12px 16px;border:1px solid rgba(145,186,255,.28);border-radius:13px;background:rgba(38,57,87,.72);color:#edf3ff;font-weight:700;cursor:pointer}
                   .ma-family-details,.ma-generator-options{margin:12px 0;padding:12px 14px;border:1px solid rgba(190,205,232,.14);border-radius:14px;background:rgba(255,255,255,.035)}
