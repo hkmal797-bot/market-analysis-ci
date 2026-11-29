@@ -53,7 +53,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 47dd71b086ebacb2ad9c485e62d08718c5a6af31
+          ref: 6f3b0e4da04536b904473a59b89cedcbf548641f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -69,7 +69,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne '47dd71b086ebacb2ad9c485e62d08718c5a6af31') { throw 'Private source SHA mismatch' }
+          if ($actual -ne '6f3b0e4da04536b904473a59b89cedcbf548641f') { throw 'Private source SHA mismatch' }
           python -m py_compile tools/build_desktop_bundle_v185.py tests/test_desktop_bundle_v185.py
           python -m unittest discover -s tests -p 'test_desktop_bundle_v185.py' -v
           $zip = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Source.zip'
@@ -94,14 +94,12 @@ jobs:
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           $staging = Join-Path $env:RUNNER_TEMP 'MarketAnalysisAI_V187_Staging'
-          $iss = Join-Path (Get-Location) 'packaging\windows\MarketAnalysis_AI_V186.iss'
+          $iss = Join-Path (Get-Location) 'packaging\windows\MarketAnalysis_AI_V187.iss'
           & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
           if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed' }
-          $installer = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V186_Setup.exe'
-          if (!(Test-Path $installer)) { throw 'Installer output missing' }
-          $target = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Setup.exe'
-          Copy-Item -LiteralPath $installer -Destination $target
-          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
+          $installer = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Setup.exe'
+          if (!(Test-Path $installer)) { throw 'V187 installer output missing' }
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $installer).Hash.ToLowerInvariant()
           Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt') -Value "$hash  MarketAnalysis_AI_V187_Setup.exe" -NoNewline
           'WINDOWS_INSTALLER_COMPILED_AND_HASHED=PASS'
 
@@ -133,10 +131,10 @@ jobs:
             '- Requires Python 3.13 or newer to be installed on the device.',
             '- Installs the existing Python application; this is not a signed native executable.',
             '- Research and paper-testing preparation only. No broker connection, order execution, or live trading is enabled.',
-            '- Built from immutable source commit 47dd71b086ebacb2ad9c485e62d08718c5a6af31.',
+            '- Built from immutable source commit 6f3b0e4da04536b904473a59b89cedcbf548641f.',
             '- SHA-256 checksum is included as SHA256SUMS.txt.'
           ) | Set-Content -LiteralPath $notes
-          gh release create $env:RELEASE_TAG $installer $checksums --repo hkmal797-bot/market-analysis-system --target 47dd71b086ebacb2ad9c485e62d08718c5a6af31 --title "MarketAnalysis AI $env:RELEASE_TAG — Windows" --notes-file $notes
+          gh release create $env:RELEASE_TAG $installer $checksums --repo hkmal797-bot/market-analysis-system --target 6f3b0e4da04536b904473a59b89cedcbf548641f --title "MarketAnalysis AI $env:RELEASE_TAG — Windows" --notes-file $notes
           if ($LASTEXITCODE -ne 0) { throw 'Private release publication failed' }
           $assets = gh release view $env:RELEASE_TAG --repo hkmal797-bot/market-analysis-system --json assets --jq '.assets[].name'
           if ($assets -notmatch 'MarketAnalysis_AI_V187_Setup.exe' -or $assets -notmatch 'SHA256SUMS.txt') { throw 'Published release assets failed read-after-write verification' }
