@@ -279,43 +279,127 @@ button{touch-action:manipulation}
 .v137-list{display:grid;gap:8px;margin-top:10px}.v137-empty{padding:15px;border:1px dashed #ffffff22;border-radius:12px;color:#8fa0b9;font-size:10px;text-align:center}.v137-position{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px;border:1px solid #ffffff17;border-radius:12px;background:#ffffff06}.v137-position strong{display:block;font-size:11px}.v137-position small{display:block;margin-top:5px;color:#9aa9bf;font-size:9px;line-height:1.55;overflow-wrap:anywhere}.v137-close{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.v137-close input{width:105px;min-width:0;padding:8px;border:1px solid #ffffff25;border-radius:8px;background:#0b1422;color:#fff;font-size:10px}.v137-position button{background:#26344a;border-color:#8ea9d344;color:#dbe7fb}.v137-position[data-state="closed"]{opacity:.78}.v137-position[data-state="closed"] button{display:none}
 .v137-events{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff14}.v137-events strong{font-size:10px}.v137-events-list{display:grid;gap:5px;margin-top:8px}.v137-event{color:#94a4ba;font-size:9px;line-height:1.5}
 @media(max-width:650px){.v137-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.v137-position{grid-template-columns:1fr}.v137-close{justify-content:stretch}.v137-close input,.v137-close button{flex:1;width:auto}.v137-entry button{width:100%}}
-</style><script id="ma-static-preview-guard">(()=>{const nativeFetch=window.fetch.bind(window);window.fetch=(input,init)=>{let target="";try{target=new URL(typeof input==="string"?input:input.url,location.href).pathname}catch{}if(target.includes("/api/")||target.endsWith("/api"))return Promise.resolve(new Response(JSON.stringify({status:"UNKNOWN",error:"STATIC_PREVIEW_BACKEND_UNAVAILABLE",message:"Static preview only — backend is not connected. No data was read or changed."}),{status:503,headers:{"Content-Type":"application/json"}}));return nativeFetch(input,init)}})();</script></head>
+</style><script id="ma-static-preview-guard">(()=>{const nativeFetch=window.fetch.bind(window);window.fetch=(input,init)=>{let target="";try{target=new URL(typeof input==="string"?input:input.url,location.href).pathname}catch{}if(target.includes("/api/")||target.endsWith("/api"))return Promise.resolve(new Response(JSON.stringify({status:"UNKNOWN",error:"STATIC_PREVIEW_BACKEND_UNAVAILABLE",message:"Static preview only — backend is not connected. No data was read or changed."}),{status:503,headers:{"Content-Type":"application/json"}}));return nativeFetch(input,init)}})();</script><style id="v175-premium-dashboard">
+:root{--bg:#07090e;--panel:rgba(18,22,32,.68);--line:rgba(190,205,230,.105);--muted:#8792a7;--text:#f2f4fa;--accent:#b9a4ff}
+html,body{background:#07090e!important;color:var(--text)}
+body{background:radial-gradient(ellipse at 78% 4%,rgba(105,82,177,.15),transparent 34%),radial-gradient(ellipse at 8% 35%,rgba(66,109,154,.12),transparent 32%),#07090e!important}
+body:before,body:after{opacity:.14;filter:blur(100px)}
+.shell{max-width:1440px;padding:28px clamp(18px,4vw,64px) 54px}
+.preview-ribbon{display:flex;align-items:center;gap:9px;margin:0 0 22px;color:#8791a5;font-size:9px;font-weight:750;letter-spacing:.13em}
+.preview-ribbon i{height:3px;width:3px;border-radius:50%;background:#566074}
+.ribbon-dot,.nav-live-dot{width:6px;height:6px;border-radius:50%;background:#c5a7ff;box-shadow:0 0 12px #b9a4ff88}
+.header{margin:0 0 24px;min-height:46px;align-items:center}
+.brand-lockup{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.brand-mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid #bba8ff38;border-radius:13px;background:linear-gradient(145deg,#b9a4ff20,#ffffff04);box-shadow:inset 0 1px #ffffff1a,0 7px 24px #0008;color:#f2edff;font-size:15px;font-weight:800;letter-spacing:-.1em}
+.brand-mark span{color:#b9a4ff}
+.brand-copy strong,.brand-copy small{display:block}
+.brand-copy strong{font-size:11px;letter-spacing:.16em;font-weight:780}
+.brand-copy small{margin-top:4px;color:#727e94;font-size:8px;letter-spacing:.19em}
+.header-meta{display:flex;align-items:center;gap:13px;color:#788398;font-size:9px;letter-spacing:.12em}
+.environment-chip{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid #b9a4ff25;border-radius:99px;background:#b9a4ff0b;color:#c7b9f3;font-weight:750}
+.environment-chip b{width:5px;height:5px;border-radius:50%;background:#b9a4ff}
+.header-divider{height:17px;width:1px;background:#ffffff17}
+.workspace-bar{justify-content:space-between;gap:16px;margin:0 0 18px;padding:7px 9px;border:1px solid #ffffff12;border-radius:17px;background:rgba(17,20,29,.76);box-shadow:0 14px 45px #0005,inset 0 1px #ffffff09;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px)}
+.workspace-bar .tabs{display:flex;gap:5px;flex-wrap:nowrap}
+.workspace-bar .tab{display:inline-flex!important;align-items:center;justify-content:center;gap:9px;min-height:39px;padding:9px 17px;border:1px solid transparent;border-radius:11px;background:transparent;color:#8d98ad;font:650 11px system-ui;letter-spacing:.015em;transition:background .2s,border-color .2s,color .2s}
+.workspace-bar .tab:hover{background:#ffffff08;color:#f1f3fa}
+.workspace-bar .tab[aria-selected=true]{border-color:#b9a4ff24;background:linear-gradient(140deg,#a98aff21,#ffffff08);color:#f4efff;box-shadow:inset 0 1px #ffffff12}
+.tab-symbol{font-size:15px;color:#b7a4ed}
+.nav-caption{display:flex;align-items:center;gap:8px;padding:0 10px;color:#768198;font-size:8px;font-weight:700;letter-spacing:.12em;white-space:nowrap}
+.nav-live-dot{width:5px;height:5px;background:#84cdb0;box-shadow:0 0 9px #84cdb077}
+.frame-shell{overflow:hidden;border:1px solid #ffffff10;border-radius:23px;background:linear-gradient(145deg,rgba(17,21,31,.86),rgba(9,12,19,.9));box-shadow:0 25px 80px #0007,inset 0 1px #ffffff09;backdrop-filter:blur(28px)}
+.native-view{min-height:640px;padding:clamp(22px,4vw,52px)}
+#view-overview{padding:0;min-height:unset}
+.home-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);align-items:center;min-height:355px;padding:clamp(30px,5vw,66px);overflow:hidden;border-bottom:1px solid #ffffff0c;background:radial-gradient(ellipse at 80% 50%,#8067c51b,transparent 42%),linear-gradient(110deg,#121724 0%,#10131d 55%,#151322 100%)}
+.home-hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 70%,#ffffff03)}
+.hero-copy{position:relative;z-index:2;max-width:590px}
+.eyebrow,.section-kicker{display:flex;align-items:center;gap:9px;color:#a998d8;font-size:9px;font-weight:800;letter-spacing:.17em}
+.eyebrow span{width:19px;height:1px;background:#b9a4ff}
+.home-hero h1{margin:22px 0 15px;font-size:clamp(39px,5.3vw,66px);font-weight:580;letter-spacing:-.065em;line-height:.99}
+.home-hero h1 em{font-style:normal;color:#bca9f4}
+.home-hero p{max-width:470px;margin:0;color:#9aa4b7;font-size:13px;line-height:1.85}
+.hero-actions{display:flex;align-items:center;gap:17px;flex-wrap:wrap;margin-top:28px}
+.primary-action{display:inline-flex;align-items:center;gap:22px;padding:13px 17px;border:1px solid #c0aaff44;border-radius:12px;background:linear-gradient(135deg,#a78af0,#7866bb);color:#fff;font:750 11px system-ui;box-shadow:0 9px 28px #9274d32a;cursor:pointer;transition:transform .2s,filter .2s}
+.primary-action:hover{transform:translateY(-2px);filter:brightness(1.1)}
+.primary-action span{font-size:15px}
+.hero-footnote{color:#737e92;font-size:10px}
+.hero-art{position:relative;justify-self:center;width:min(100%,350px);aspect-ratio:1;display:grid;place-items:center}
+.orbit{position:absolute;border:1px solid #b8a3f51a;border-radius:50%;transform:rotate(-24deg)}
+.orbit-one{width:90%;height:49%;border-left-color:#b8a3f55a;border-right-color:#b8a3f544}
+.orbit-two{width:74%;height:74%;border-top-color:#b8a3f544;transform:rotate(35deg)}
+.orbit-three{width:55%;height:55%;border-color:#ffffff13}
+.core-glow{position:absolute;width:53%;height:53%;border-radius:50%;background:radial-gradient(circle,#b49af044 0%,#9275cb1b 42%,transparent 72%);filter:blur(13px)}
+.core-mark{position:relative;display:grid;place-items:center;width:94px;height:94px;border:1px solid #c6b4ff55;border-radius:29px;background:linear-gradient(145deg,#c3afff24,#171626bb);box-shadow:inset 0 1px #ffffff35,0 0 60px #a78af02a;color:#f5f0ff;font-size:36px;font-weight:750;letter-spacing:-.12em;transform:rotate(-9deg)}
+.core-mark span{color:#bca9f4}
+.orbit-node{position:absolute;width:9px;height:9px;border:2px solid #d7caff;border-radius:50%;background:#9f88dd;box-shadow:0 0 17px #b9a4ff99}
+.node-one{top:17%;left:48%}.node-two{right:9%;top:53%;width:6px;height:6px}.node-three{bottom:17%;left:21%;width:6px;height:6px}
+.art-caption{position:absolute;right:0;bottom:8%;color:#77708f;font-size:8px;line-height:1.55;letter-spacing:.2em;text-align:right}
+.home-section-head{display:flex;align-items:end;justify-content:space-between;gap:16px;padding:31px clamp(22px,4vw,52px) 17px}
+.home-section-head h2{margin:8px 0 0;font-size:clamp(18px,2.2vw,23px);font-weight:570;letter-spacing:-.04em}
+.section-note{color:#68748a;font-size:8px;font-weight:750;letter-spacing:.13em}
+.home-destinations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 clamp(22px,4vw,52px) 27px}
+.destination-card{display:flex;min-width:0;min-height:192px;flex-direction:column;align-items:flex-start;padding:18px;border:1px solid #ffffff10;border-radius:16px;background:linear-gradient(145deg,#ffffff09,#ffffff03);color:inherit;text-align:left;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.destination-card:hover{transform:translateY(-3px);border-color:#b9a4ff45;background:linear-gradient(145deg,#b9a4ff12,#ffffff05)}
+.destination-feature{border-color:#b9a4ff25;background:linear-gradient(145deg,#a78af014,#ffffff04)}
+.destination-top{display:flex;width:100%;justify-content:space-between;align-items:center;margin-bottom:23px}
+.destination-icon{display:grid;place-items:center;width:34px;height:34px;border:1px solid #b9a4ff24;border-radius:11px;background:#b9a4ff0c;color:#c8b8f5;font-size:17px}
+.destination-index{color:#647087;font-size:9px;letter-spacing:.1em}
+.destination-card>strong{font-size:15px;font-weight:650;letter-spacing:-.02em}
+.destination-description{max-width:250px;margin-top:7px;color:#8d98ac;font-size:10px;line-height:1.7}
+.destination-link{display:flex;align-items:center;gap:9px;margin-top:auto;padding-top:18px;color:#b7a4ed;font-size:10px;font-weight:750}
+.destination-link b{font-size:14px}
+.home-boundary{display:flex;align-items:center;gap:13px;margin:0 clamp(22px,4vw,52px) 30px;padding:14px 16px;border:1px solid #ffffff0d;border-radius:14px;background:#ffffff04}
+.boundary-icon{display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:10px;background:#b9a4ff0c;color:#b9a4ff;font-size:17px}
+.home-boundary strong{font-size:10px;font-weight:750}
+.home-boundary p{margin:4px 0 0;color:#8792a6;font-size:9px;line-height:1.55}
+.boundary-state{margin-left:auto;color:#78849a;font-size:8px;font-weight:750;letter-spacing:.1em;white-space:nowrap}
+.footer{margin-top:16px;color:#68748a;font-size:9px}
+@media(max-width:760px){.shell{padding:18px 12px 32px}.header{margin-bottom:18px}.header-meta{gap:8px}.version-label,.header-divider{display:none}.workspace-bar{display:block;margin-bottom:12px;padding:6px}.workspace-bar .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.workspace-bar .tab{gap:5px;min-width:0;padding:10px 4px;font-size:10px}.tab-symbol{font-size:13px}.nav-caption{justify-content:center;padding:9px 0 3px;font-size:7px}.frame-shell{border-radius:18px}.home-hero{grid-template-columns:1fr;min-height:unset;padding:34px 23px 15px}.home-hero h1{font-size:clamp(40px,11vw,56px)}.hero-art{width:min(75%,260px);margin:6px auto 0}.home-section-head{padding:23px 22px 14px}.home-destinations{grid-template-columns:1fr;padding:0 18px 20px;gap:9px}.destination-card{min-height:150px;padding:15px}.destination-top{margin-bottom:13px}.destination-link{padding-top:12px}.home-boundary{align-items:flex-start;margin:0 18px 22px}.boundary-state{display:none}.native-view{padding:18px;min-height:650px}}
+@media(max-width:390px){.brand-copy strong{font-size:9px}.brand-copy small{font-size:7px}.environment-chip{padding:8px 9px;font-size:8px}.home-hero{padding:29px 19px 12px}.home-section-head{padding-left:19px;padding-right:19px}}
+@media(prefers-reduced-motion:reduce){.destination-card,.primary-action{transition:none}.destination-card:hover,.primary-action:hover{transform:none}}
+</style></head>
 <body>
 <div class="shell">
-<aside role="status" aria-live="polite" style="margin:0 0 18px;padding:13px 16px;border:1px solid rgba(245,190,100,.35);border-radius:14px;background:rgba(110,75,25,.18);color:#f2d8a8;font-size:12px;line-height:1.65">
-<strong style="display:block;color:#ffe4b4;margin-bottom:3px">PUBLIC UI PREVIEW · BACKEND NOT CONNECTED</strong>
-This is a static presentation of the Research Command Center. Live data, account state, API-backed readiness and server workflows are unavailable here and must be treated as UNKNOWN. BUY / SELL remain research previews only. AUTO and live trading are disabled.
-</aside>
+<div class="preview-ribbon"><span class="ribbon-dot"></span><span>RESEARCH ENVIRONMENT</span><i></i><span>PUBLIC PREVIEW · BACKEND NOT CONNECTED</span></div>
 <header class="header">
-<div><div class="brand">MARKET ANALYSIS AI</div><h1>Your Research Workspace</h1><p class="subtitle">Everything important, in one simple place.</p></div>
-<div class="status" aria-label="Static public preview, backend not connected"><span class="preview-dot" aria-hidden="true"></span> STATIC PREVIEW · NO BACKEND</div>
+ <a class="brand-lockup" href="#" aria-label="Market Analysis AI home" data-home-link>
+  <span class="brand-mark">M<span>A</span></span>
+  <span class="brand-copy"><strong>MARKET ANALYSIS</strong><small>INTELLIGENCE PLATFORM</small></span>
+ </a>
+ <div class="header-meta"><span class="environment-chip"><b></b> RESEARCH MODE</span><span class="header-divider"></span><span class="version-label">WORKSPACE PREVIEW</span></div>
 </header>
 <nav class="workspace-bar" aria-label="Workspace sections">
-<div class="tabs" role="tablist" aria-label="Research workspaces">
-<button class="tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="view-overview" data-panel="overview">⌂ Home</button>
-<button class="tab" id="tab-trading" type="button" role="tab" aria-selected="false" aria-controls="view-trading" data-panel="trading">Research</button>
-<button class="tab" id="tab-strategies" type="button" role="tab" aria-selected="false" aria-controls="view-strategies" data-panel="strategies">Strategies</button>
-<button class="tab" id="tab-adaptive" type="button" role="tab" aria-selected="false" aria-controls="view-adaptive" data-panel="adaptive">Adaptive</button>
-<button class="tab" id="tab-intelligence" type="button" role="tab" aria-selected="false" aria-controls="view-intelligence" data-panel="intelligence">Insights</button>
-<button class="tab" id="tab-mission" type="button" role="tab" aria-selected="false" aria-controls="panel-mission" data-panel="mission">Data &amp; Sources</button>
-<button class="tab" id="tab-system" type="button" role="tab" aria-selected="false" aria-controls="view-system" data-panel="system">Settings</button>
-<button class="tab" id="tab-reports" type="button" role="tab" aria-selected="false" aria-controls="view-reports" data-panel="reports">Reports</button>
-<button class="tab" id="tab-performance" type="button" role="tab" aria-selected="false" aria-controls="view-performance" data-panel="performance">Performance</button>
-<button class="tab" id="tab-portfolio" type="button" role="tab" aria-selected="false" aria-controls="view-portfolio" data-panel="portfolio">Portfolio</button>
-<button class="tab" id="tab-shadow" type="button" role="tab" aria-selected="false" aria-controls="view-shadow" data-panel="shadow">Paper Results</button>
-<button class="tab" id="tab-operations" type="button" role="tab" aria-selected="false" aria-controls="view-operations" data-panel="operations">System Health</button>
-<button class="tab" id="tab-timeline" type="button" role="tab" aria-selected="false" aria-controls="view-timeline" data-panel="timeline">Activity</button>
-<button class="tab" id="tab-outcomes" type="button" role="tab" aria-selected="false" aria-controls="view-outcomes" data-panel="outcomes">Decisions</button>
-<button class="tab" id="tab-paper" type="button" role="tab" aria-selected="false" aria-controls="view-paper" data-panel="paper">Paper Trading</button>
-<button class="tab" id="tab-cycle" type="button" role="tab" aria-selected="false" aria-controls="view-cycle" data-panel="cycle">Research Cycle</button>
-<button class="tab" id="tab-workbench" type="button" role="tab" aria-selected="false" aria-controls="view-workbench" data-panel="workbench">Research</button>
-</div>
-<button class="command-open" id="command-open" type="button" aria-haspopup="dialog" aria-controls="workspace-command" aria-keyshortcuts="Control+K Meta+K"><span>⌕</span> Find a workspace <kbd>Ctrl K</kbd></button>
-<div class="hint" id="workspace-hint" aria-live="polite">Overview · System status and research tools</div>
+ <div class="tabs" role="tablist" aria-label="Main navigation">
+  <button class="tab" id="tab-overview" type="button" role="tab" aria-selected="true" aria-controls="view-overview" data-panel="overview"><span class="tab-symbol">⌂</span>Home</button>
+  <button class="tab" id="tab-strategies" type="button" role="tab" aria-selected="false" aria-controls="view-strategies" data-panel="strategies"><span class="tab-symbol">◈</span>Strategies</button>
+  <button class="tab" id="tab-trading" type="button" role="tab" aria-selected="false" aria-controls="view-workbench" data-panel="workbench"><span class="tab-symbol">⌁</span>Research</button>
+  <button class="tab" id="tab-intelligence" type="button" role="tab" aria-selected="false" aria-controls="view-intelligence" data-panel="intelligence"><span class="tab-symbol">✳</span>Insights</button>
+ </div>
+ <div class="nav-caption"><span class="nav-live-dot"></span> PRIVATE WORKSPACE · LOCAL-FIRST</div>
 </nav>
 <main class="frame-shell" id="workspace-content" aria-live="polite">
 <section class="native-view active" id="view-overview" role="tabpanel" aria-labelledby="tab-overview">
-<div class="loading-state">Loading Overview…</div>
+ <div class="home-hero">
+  <div class="hero-copy">
+   <div class="eyebrow"><span></span> YOUR MARKET RESEARCH COMMAND CENTER</div>
+   <h1>Clarity before<br><em>every decision.</em></h1>
+   <p>A focused environment to study strategies, validate ideas and understand the market — with every important decision kept under your control.</p>
+   <div class="hero-actions"><button type="button" class="primary-action" data-open-workspace="strategies">Explore strategies <span>↗</span></button><span class="hero-footnote">Research first. Human approval always.</span></div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+   <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div>
+   <div class="core-glow"></div><div class="core-mark">M<span>A</span></div>
+   <div class="orbit-node node-one"></div><div class="orbit-node node-two"></div><div class="orbit-node node-three"></div>
+   <div class="art-caption">MARKET<br>INTELLIGENCE</div>
+  </div>
+ </div>
+ <div class="home-section-head"><div><span class="section-kicker">WORKSPACE</span><h2>Where would you like to begin?</h2></div><span class="section-note">FOUR ESSENTIAL SPACES</span></div>
+ <div class="home-destinations">
+  <button class="destination-card destination-feature" type="button" data-open-workspace="strategies"><span class="destination-top"><span class="destination-icon">◈</span><span class="destination-index">01</span></span><strong>Strategies</strong><span class="destination-description">Explore strategy families, candidate ideas and review evidence.</span><span class="destination-link">Explore library <b>↗</b></span></button>
+  <button class="destination-card" type="button" data-open-workspace="workbench"><span class="destination-top"><span class="destination-icon">⌁</span><span class="destination-index">02</span></span><strong>Research</strong><span class="destination-description">Run structured experiments and inspect research workflows.</span><span class="destination-link">Open workspace <b>↗</b></span></button>
+  <button class="destination-card" type="button" data-open-workspace="intelligence"><span class="destination-top"><span class="destination-icon">✳</span><span class="destination-index">03</span></span><strong>Insights</strong><span class="destination-description">Review archived evidence, performance and human decisions.</span><span class="destination-link">View insights <b>↗</b></span></button>
+ </div>
+ <div class="home-boundary"><span class="boundary-icon">⌑</span><div><strong>Research-only environment</strong><p>This public preview is not connected to the research engine, market data or a broker. No live records or trading actions are available here.</p></div><span class="boundary-state">NOT CONNECTED</span></div>
 </section>
 <section class="native-view" id="view-trading" role="tabpanel" aria-labelledby="tab-trading" hidden>
 <div class="v132-center" id="v132-trading-center" aria-labelledby="v132-title">
@@ -1322,6 +1406,7 @@ document.getElementById("v124-reset").addEventListener("click",v124ResetPolicy);
  }
   function setupTradingCenter(){document.querySelectorAll("[data-v132-go]").forEach(button=>button.addEventListener("click",()=>activate(button.dataset.v132Go)));document.getElementById("v133-refresh").addEventListener("click",refreshTradingReadiness);}
  async function load(name){
+  if(name==="overview")return;
   if(name==="workbench"){if(!loaded.has(name)){loaded.add(name);setupWorkbench();}await refreshWorkbench();return;}
   if(name==="operations"){if(!loaded.has(name)){loaded.add(name);document.getElementById("operations-refresh").addEventListener("click",refreshOperations);}await refreshOperations();return;}
   if(name==="timeline"){if(!loaded.has(name)){loaded.add(name);setupTimeline();}await refreshTimeline();return;}
