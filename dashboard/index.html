@@ -30,6 +30,13 @@ h1{margin:9px 0 6px;font-size:clamp(27px,4vw,43px);letter-spacing:-.045em;line-h
 .tab[aria-selected=true]{background:linear-gradient(145deg,rgba(55,87,137,.62),rgba(25,39,61,.82));border-color:rgba(145,186,255,.28);color:#f5f8ff;box-shadow:inset 0 1px rgba(255,255,255,.09),0 5px 16px rgba(0,0,0,.2)}
 .hint{padding:0 9px;color:#71819b;font-size:11px}
 .frame-shell{overflow:hidden;border:1px solid rgba(171,194,231,.16);border-radius:21px;background:rgba(7,10,16,.72);box-shadow:0 22px 70px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.055);backdrop-filter:blur(22px)}
+.native-view{min-height:580px;padding:clamp(16px,2.5vw,30px)}
+.native-view[hidden]{display:none!important}
+.preview-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#f0bd70;box-shadow:0 0 12px rgba(240,189,112,.48)}
+.tab:focus-visible,.workspace-bar button:focus-visible,.native-view button:focus-visible,.native-view a:focus-visible{outline:2px solid #9bc4ff;outline-offset:3px}
+button{touch-action:manipulation}
+@media(max-width:640px){.native-view{min-height:700px;padding:12px}.frame-shell{backdrop-filter:none;-webkit-backdrop-filter:none}}
+
 .workspace-frame{display:none;width:100%;height:900px;min-height:760px;border:0;background:#030407}
 .workspace-frame.active{display:block}
 .footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:0 4px;color:#697993;font-size:10px;line-height:1.7}
@@ -281,7 +288,7 @@ This is a static presentation of the Research Command Center. Live data, account
 </aside>
 <header class="header">
 <div><div class="brand">MARKET ANALYSIS AI</div><h1>Your Research Workspace</h1><p class="subtitle">Everything important, in one simple place.</p></div>
-<div class="status"><span class="dot"></span> LOCAL · RESEARCH ONLY</div>
+<div class="status" aria-label="Static public preview, backend not connected"><span class="preview-dot" aria-hidden="true"></span> STATIC PREVIEW · NO BACKEND</div>
 </header>
 <nav class="workspace-bar" aria-label="Workspace sections">
 <div class="tabs" role="tablist" aria-label="Research workspaces">
