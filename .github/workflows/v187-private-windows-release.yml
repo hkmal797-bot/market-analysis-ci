@@ -1,0 +1,173 @@
+name: V187 Private Windows installer delivery
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_private_release:
+        description: "Publish the verified installer to the PRIVATE source repository"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v187-private-windows-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-private-delivery:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PRIVATE_SOURCE_SHA: 47dd71b086ebacb2ad9c485e62d08718c5a6af31
+      PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
+    steps:
+      - name: Checkout exact private source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 47dd71b086ebacb2ad9c485e62d08718c5a6af31
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify private source identity and revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "Private source SHA mismatch: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Run package safety tests
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/build_desktop_bundle_v185.py tests/test_desktop_bundle_v185.py
+          python -m unittest discover -s tests -p "test_desktop_bundle_v185.py" -v
+
+      - name: Build private portable package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"
+          python tools/build_desktop_bundle_v185.py --output $zip
+          if (!(Test-Path $zip)) { throw "Portable package was not created" }
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysisPackage"
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          foreach ($required in @("START_MARKETANALYSIS_AI.bat", "start_marketanalysis_ai.sh", "PACKAGE-MANIFEST.json")) {
+            if (!(Test-Path (Join-Path $staging $required))) { throw "Package file missing: $required" }
+          }
+          "PORTABLE_PACKAGE_VERIFIED=$zip"
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler was not found" }
+          "INNO_SETUP_COMPILER_READY"
+
+      - name: Compile Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysisPackage"
+          $iss = Join-Path (Get-Location) "packaging\windows\MarketAnalysis_AI_V186.iss"
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"
+          if (!(Test-Path $installer)) { throw "Windows installer output is missing" }
+          "WINDOWS_INSTALLER_COMPILED=$installer"
+
+      - name: Verify installer and create checksums
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"
+          foreach ($file in @($zip, $installer)) {
+            if (!(Test-Path $file)) { throw "Release asset missing: $file" }
+          }
+          $sumFile = Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt"
+          $lines = @()
+          foreach ($file in @($installer, $zip)) {
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $lines += "$hash  $(Split-Path $file -Leaf)"
+          }
+          Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
+          Get-Content -LiteralPath $sumFile
+
+      - name: Publish assets to the private source repository
+        if: ${{ inputs.publish_private_release == 'yes' }}
+        shell: pwsh
+        env:
+          PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_RELEASE_TOKEN)) { throw "PRIVATE_RELEASE_TOKEN secret is missing" }
+          $headers = @{
+            Authorization = "Bearer $env:PRIVATE_RELEASE_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
+          $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
+          if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) {
+            throw "Release target is not the expected private repository; refusing publication"
+          }
+
+          $tag = "marketanalysis-ai-v186-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $releasePayload = @{
+            tag_name = $tag
+            target_commitish = $env:PRIVATE_SOURCE_SHA
+            name = "MarketAnalysis AI V186 Windows Installer ($tag)"
+            body = "Private Windows installer and portable package. Source revision: $env:PRIVATE_SOURCE_SHA. Built and smoke-validated by GitHub Actions run $env:GITHUB_RUN_ID. Requires Python 3.13 or newer; Python is not bundled."
+            draft = $true
+            prerelease = $false
+          } | ConvertTo-Json -Depth 8
+
+          $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
+          if (!$release.id -or !$release.upload_url) { throw "GitHub did not return a valid draft release" }
+
+          $uploadBase = $release.upload_url -replace '\\{\\?.*\\}$', ''
+          $assets = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V186_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
+          )
+          foreach ($asset in $assets) {
+            if (!(Test-Path $asset)) { throw "Cannot publish missing asset: $asset" }
+            $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
+            Invoke-WebRequest -Method Post -Uri "$uploadBase?name=$assetName" -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
+            "PRIVATE_ASSET_UPLOADED=$assetName"
+          }
+
+          $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
+          if ($published.draft -ne $false) { throw "Release did not leave draft state" }
+          $expected = @("MarketAnalysis_AI_V186_Setup.exe", "MarketAnalysis_AI_V186_Portable.zip", "SHA256SUMS.txt")
+          $actual = @($published.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) {
+            if ($actual -notcontains $name) { throw "Published release is missing asset: $name" }
+          }
+          "PRIVATE_RELEASE_PUBLISHED=$($published.html_url)"
+          "PRIVATE_RELEASE_ASSET_COUNT=$($published.assets.Count)"
+
+      - name: Record validation-only outcome when publication was not requested
+        if: ${{ inputs.publish_private_release != 'yes' }}
+        shell: pwsh
+        run: |
+          "BUILD_AND_VALIDATION_ONLY=PASS"
+          "NO_RELEASE_CREATED"
