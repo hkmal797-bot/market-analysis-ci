@@ -1,0 +1,81 @@
+name: V181 single-action runtime launch validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  v181-runtime-launch:
+    if: startsWith(github.event.pull_request.title, 'V181:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: a13c8adfe35df4ecd659250f9e4b4f9702a127ad
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "a13c8adfe35df4ecd659250f9e4b4f9702a127ad"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Compile V181 runtime and core research pipeline
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/runtime_launcher_v181.py tools/launch_marketanalysis_ai_v181.py tools/automatic_strategy_competition_v178.py tools/strategy_performance_monitor_v179.py tools/automatic_strategy_supervisor_v177.py tools/automatic_strategy_supervisor_service_v177.py tests/test_runtime_launcher_v181.py tests/test_automatic_strategy_supervisor_v177.py tests/test_automatic_strategy_supervisor_service_v180.py
+
+      - name: Validate startup locking and recovery
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_runtime_launcher_v181.py" -v
+
+      - name: Validate service, strategy competition and monitor contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+
+      - name: Verify one-page product and launch scripts
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          launcher = Path("tools/launch_marketanalysis_ai_v181.py").read_text(encoding="utf-8")
+          runtime = Path("tools/runtime_launcher_v181.py").read_text(encoding="utf-8")
+          assert page.count("<button") == 1
+          assert 'id="control"' in page
+          assert "verify_local_health(url)" in launcher
+          assert "acquire_runtime_lock" in launcher
+          assert "release_runtime_lock" in launcher
+          assert "paper_trading_authorized" in runtime
+          assert Path("START_MARKETANALYSIS_AI.bat").is_file()
+          assert Path("start_marketanalysis_ai.sh").is_file()
+          print("V181_SINGLE_ACTION_PRODUCT_CONTRACT=PASS")
+          PY
