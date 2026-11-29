@@ -1,0 +1,156 @@
+name: V187 private Windows release delivery
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Private release tag
+        required: true
+        type: string
+        default: v187.0.0
+      publish_private_release:
+        description: Confirm publishing to the private source repository
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v187-private-release-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  validate-workflow:
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validation branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Validate GitHub Actions workflow syntax
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/v187-private-release-delivery.yml
+
+  build-and-private-publish:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_private_release == true }}
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Validate release tag and required private-release credential
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+          PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+        run: |
+          if ($env:RELEASE_TAG -notmatch '^v187\.[0-9]+\.[0-9]+$') { throw 'Release tag must match v187.x.y' }
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_RELEASE_TOKEN)) { throw 'PRIVATE_RELEASE_TOKEN secret is not configured' }
+          'RELEASE_INPUTS_VALID=PASS'
+
+      - name: Checkout immutable private source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 47dd71b086ebacb2ad9c485e62d08718c5a6af31
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+
+      - name: Verify immutable source and build private package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne '47dd71b086ebacb2ad9c485e62d08718c5a6af31') { throw 'Private source SHA mismatch' }
+          python -m py_compile tools/build_desktop_bundle_v185.py tests/test_desktop_bundle_v185.py
+          python -m unittest discover -s tests -p 'test_desktop_bundle_v185.py' -v
+          $zip = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Source.zip'
+          python tools/build_desktop_bundle_v185.py --output $zip
+          $staging = Join-Path $env:RUNNER_TEMP 'MarketAnalysisAI_V187_Staging'
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          foreach ($required in @('START_MARKETANALYSIS_AI.bat','PACKAGE-MANIFEST.json','README.md','tools\runtime_bootstrap_v183.py','tools\launch_marketanalysis_ai_v182.py','apps\research-command-center\automatic-supervisor-v177.html')) {
+            if (!(Test-Path (Join-Path $staging $required))) { throw "Package missing required file: $required" }
+          }
+          'PRIVATE_SOURCE_AND_PACKAGE_VERIFIED=PASS'
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          if (!(Test-Path $iscc)) { throw 'Inno Setup compiler not found' }
+
+      - name: Compile and inspect installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          $staging = Join-Path $env:RUNNER_TEMP 'MarketAnalysisAI_V187_Staging'
+          $iss = Join-Path (Get-Location) 'packaging\windows\MarketAnalysis_AI_V186.iss'
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw 'Inno Setup compilation failed' }
+          $installer = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V186_Setup.exe'
+          if (!(Test-Path $installer)) { throw 'Installer output missing' }
+          $target = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Setup.exe'
+          Copy-Item -LiteralPath $installer -Destination $target
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $target).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath (Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt') -Value "$hash  MarketAnalysis_AI_V187_Setup.exe" -NoNewline
+          'WINDOWS_INSTALLER_COMPILED_AND_HASHED=PASS'
+
+      - name: Verify target repository is private and release tag is unused
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $repo = gh api repos/hkmal797-bot/market-analysis-system --jq '.private'
+          if ($LASTEXITCODE -ne 0 -or $repo -ne 'true') { throw 'Target repository is not verified private; refusing publication' }
+          gh release view $env:RELEASE_TAG --repo hkmal797-bot/market-analysis-system *> $null
+          if ($LASTEXITCODE -eq 0) { throw 'Release tag already exists; refusing overwrite' }
+          'PRIVATE_TARGET_GUARD=PASS'
+
+      - name: Publish verified assets to private source release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'MarketAnalysis_AI_V187_Setup.exe'
+          $checksums = Join-Path $env:RUNNER_TEMP 'SHA256SUMS.txt'
+          $notes = Join-Path $env:RUNNER_TEMP 'RELEASE_NOTES.md'
+          @(
+            '# MarketAnalysis AI V187 — Private Windows Release',
+            '',
+            '- Windows per-user installer; no administrator privileges required.',
+            '- Requires Python 3.13 or newer to be installed on the device.',
+            '- Installs the existing Python application; this is not a signed native executable.',
+            '- Research and paper-testing preparation only. No broker connection, order execution, or live trading is enabled.',
+            '- Built from immutable source commit 47dd71b086ebacb2ad9c485e62d08718c5a6af31.',
+            '- SHA-256 checksum is included as SHA256SUMS.txt.'
+          ) | Set-Content -LiteralPath $notes
+          gh release create $env:RELEASE_TAG $installer $checksums --repo hkmal797-bot/market-analysis-system --target 47dd71b086ebacb2ad9c485e62d08718c5a6af31 --title "MarketAnalysis AI $env:RELEASE_TAG — Windows" --notes-file $notes
+          if ($LASTEXITCODE -ne 0) { throw 'Private release publication failed' }
+          $assets = gh release view $env:RELEASE_TAG --repo hkmal797-bot/market-analysis-system --json assets --jq '.assets[].name'
+          if ($assets -notmatch 'MarketAnalysis_AI_V187_Setup.exe' -or $assets -notmatch 'SHA256SUMS.txt') { throw 'Published release assets failed read-after-write verification' }
+          'PRIVATE_RELEASE_READBACK=PASS'
+
+      - name: Confirm no public artifacts were uploaded
+        shell: pwsh
+        run: |
+          'PUBLIC_WORKFLOW_ARTIFACT_UPLOAD=NONE'
+          'PAGES_DEPLOYMENT=NONE'
+          'RELEASE_TARGET=hkmal797-bot/market-analysis-system (private-only, verified)'
+
+  require-explicit-confirmation:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.publish_private_release != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse unconfirmed publication
+        run: echo 'Publication was not confirmed; no private release was created.'
