@@ -115,9 +115,29 @@ jobs:
                   main > section.panel:nth-of-type(n+3){display:none}
                   body.ma-show-advanced main > section.panel:nth-of-type(n+3){display:block}
                   #ma-advanced-toggle{margin:18px 0 6px;padding:12px 16px;border:1px solid rgba(145,186,255,.28);border-radius:13px;background:rgba(38,57,87,.72);color:#edf3ff;font-weight:700;cursor:pointer}
+                  .ma-family-details,.ma-generator-options{margin:12px 0;padding:12px 14px;border:1px solid rgba(190,205,232,.14);border-radius:14px;background:rgba(255,255,255,.035)}
+                  .ma-family-details summary,.ma-generator-options summary{cursor:pointer;color:#a9c5ee;font-size:12px;font-weight:700}
+                  .ma-generator-options{margin:10px 0 0}
                   </style>
                   """
                   content = content.replace("</head>", advanced_css + "</head>", 1)
+                  family_marker = '<section class="panel"><h2>Implemented Families</h2>'
+                  if family_marker not in content:
+                      raise SystemExit("Strategy family section not found")
+                  content = content.replace(family_marker, '<details class="ma-family-details"><summary>View available strategy types</summary>\\n' + family_marker, 1)
+                  first_family_end = content.find("</section>", content.find(family_marker))
+                  if first_family_end < 0:
+                      raise SystemExit("Strategy family section is incomplete")
+                  first_family_end += len("</section>")
+                  content = content[:first_family_end] + "</details>" + content[first_family_end:]
+                  content = content.replace("Explore the implemented strategy templates and generate a bounded candidate manifest for later human review and V6 evaluation.", "Create a research candidate list. New candidates always require a separate review.", 1)
+                  content = content.replace('<label for="symbol">Research Symbol</label>', '<label for="symbol">Symbol</label>', 1)
+                  content = content.replace('<label for="families-select">Strategy Families</label>', '<details class="ma-generator-options"><summary>Advanced options</summary><label for="families-select">Strategy Families</label>', 1)
+                  limit_input = '<input id="limit" type="number" min="1" max="32" value="21">'
+                  if limit_input not in content:
+                      raise SystemExit("Candidate limit control not found")
+                  content = content.replace(limit_input, limit_input + "</details>", 1)
+                  content = content.replace(">Generate Candidate Manifest</button>", ">Create candidate list</button>", 1)
                   ends = [i for i in range(len(content)) if content.startswith("</section>", i)]
                   if len(ends) < 2:
                       raise SystemExit("Strategy Library structure changed; cannot safely group advanced tools")
