@@ -53,28 +53,30 @@ jobs:
           target = Path("dashboard/workspaces")
           target.mkdir(parents=True, exist_ok=True)
           aliases = {
-              "overview": ["index.html"],
-              "trading": ["unified-command-center.html", "index.html"],
-              "strategies": ["strategy-library.html", "index.html"],
-              "adaptive": ["adaptive-selection.html", "strategy-library.html", "index.html"],
-              "intelligence": ["research-intelligence.html", "index.html"],
-              "mission": ["unified-command-center.html", "index.html"],
-              "system": ["system-center.html", "index.html"],
-              "reports": ["reports-studio.html", "index.html"],
-              "performance": ["strategy-performance-ledger.html", "index.html"],
-              "portfolio": ["strategy-portfolio.html", "index.html"],
-              "shadow": ["shadow-performance.html", "index.html"],
-              "operations": ["operations-pulse.html", "index.html"],
-              "timeline": ["research-timeline.html", "index.html"],
-              "cycle": ["cycle-studio.html", "index.html"],
-              "workbench": ["research-workbench.html", "index.html"],
-              "outcomes": ["outcome-observatory.html", "index.html"],
-              "paper": ["paper-desk.html", "index.html"],
+              "overview": "unified-command-center.html",
+              "trading": "unified-command-center.html",
+              "strategies": "strategy-library.html",
+              "adaptive": "research-intelligence.html",
+              "intelligence": "research-intelligence.html",
+              "mission": "index.html",
+              "system": "research-intelligence.html",
+              "reports": "research-intelligence.html",
+              "performance": "research-intelligence.html",
+              "portfolio": "index.html",
+              "shadow": "research-intelligence.html",
+              "operations": "research-intelligence.html",
+              "timeline": "research-intelligence.html",
+              "cycle": "index.html",
+              "workbench": "index.html",
+              "outcomes": "research-intelligence.html",
+              "paper": "unified-command-center.html",
           }
           if not (source / "index.html").is_file():
               raise SystemExit("Pinned research source is missing index.html")
-          for route, candidates in aliases.items():
-              selected = next((source / name for name in candidates if (source / name).is_file()), source / "index.html")
+          for route, filename in aliases.items():
+              selected = source / filename
+              if not selected.is_file():
+                  raise SystemExit(f"Required workspace source is missing: {selected}")
               shutil.copy2(selected, target / f"{route}.html")
               print(f"PACKAGED {route}: {selected.name}")
           PY
