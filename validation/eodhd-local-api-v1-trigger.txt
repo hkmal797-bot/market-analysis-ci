@@ -1,1 +1,1 @@
-Retest EODHD snapshot review, adjustment diagnostics, local API and dashboard at exact source 54a3c25519988935e89caf81dee56e36ead5f935.
+Retest EODHD snapshot review UI contract at exact source e09799b1ef843859ccefb8ca75dce68e9788ef3e.
