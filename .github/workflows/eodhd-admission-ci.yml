@@ -106,3 +106,5 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+
+# Final EODHD admission validation trigger for exact source a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8.
