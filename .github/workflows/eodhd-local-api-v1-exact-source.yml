@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ee0683f7830df901fd05e538361f273e7a9c8a4d
+          ref: 162b003cbbba7d14f6c3781ece69ee7e8e8dfcb3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "ee0683f7830df901fd05e538361f273e7a9c8a4d"
+          test "$actual" = "162b003cbbba7d14f6c3781ece69ee7e8e8dfcb3"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -43,6 +43,7 @@ jobs:
           python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py
           python -m py_compile src/ma_engine/eodhd_data_service_v1.py
           python -m py_compile tools/local_server.py
+          python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
           python -m py_compile tools/encrypted_backup_v25.py
           python -m py_compile tools/encrypted_backup_verification_v28.py
           python -m py_compile tools/encrypted_recovery_drill_v29.py
@@ -56,4 +57,5 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_snapshot_archive_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_data_service_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_local_api_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
           python -m unittest discover -s tests -p "test_market_data_intake_http_v1.py" -v
