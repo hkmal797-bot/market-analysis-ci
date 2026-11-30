@@ -109,17 +109,17 @@ jobs:
           Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
           $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir", "/TASKS=desktopicon") -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "Silent install failed with exit code $($install.ExitCode)" }
-          foreach ($required in @("START_MARKETANALYSIS_AI.bat", "START_MARKETANALYSIS_AI_HIDDEN.vbs", "start_marketanalysis_ai.sh", "README.md", "PACKAGE-MANIFEST.json", "tools\\runtime_bootstrap_v183.py", "tools\\launch_marketanalysis_ai_v182.py", "apps\\research-command-center\\automatic-supervisor-v177.html")) {
+          foreach ($required in @("START_MARKETANALYSIS_AI.bat", "START_MARKETANALYSIS_AI_HIDDEN.vbs", "start_marketanalysis_ai.sh", "README.md", "PACKAGE-MANIFEST.json", "tools\runtime_bootstrap_v183.py", "tools\launch_marketanalysis_ai_v182.py", "apps\research-command-center\automatic-supervisor-v177.html")) {
             if (!(Test-Path (Join-Path $installDir $required))) { throw "Installed file missing: $required" }
           }
-          $startMenu = Join-Path $env:APPDATA "Microsoft\\Windows\\Start Menu\\Programs\\MarketAnalysis AI.lnk"
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\MarketAnalysis AI.lnk"
           $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "MarketAnalysis AI.lnk"
           if (!(Test-Path $startMenu)) { throw "Start Menu shortcut missing" }
           if (!(Test-Path $desktop)) { throw "Desktop shortcut missing" }
           $ws = New-Object -ComObject WScript.Shell
           foreach ($shortcutPath in @($startMenu, $desktop)) {
             $shortcut = $ws.CreateShortcut($shortcutPath)
-            if ($shortcut.TargetPath -notlike "*\\wscript.exe") { throw "Shortcut does not use Windows Script Host: $shortcutPath" }
+            if ($shortcut.TargetPath -notlike "*\wscript.exe") { throw "Shortcut does not use Windows Script Host: $shortcutPath" }
             if ($shortcut.Arguments -notlike "*START_MARKETANALYSIS_AI_HIDDEN.vbs*") { throw "Shortcut does not use hidden launcher: $shortcutPath" }
           }
           "HIDDEN_LAUNCHER_SHORTCUTS=PASS"
