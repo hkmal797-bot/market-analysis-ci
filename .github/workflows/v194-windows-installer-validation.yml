@@ -1,0 +1,140 @@
+name: V194 private Windows installer build and validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    if: startsWith(github.event.pull_request.title, 'V194:')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 241cddef4ed6ab0ced88d4f947d6ca0a4a59a8ce
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne "241cddef4ed6ab0ced88d4f947d6ca0a4a59a8ce") { throw "Private source SHA mismatch: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Validate V194 package and dashboard contract
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tests/test_windows_installer_v194.py
+          python -m unittest discover -s tests -p "test_windows_installer_v194.py" -v
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler was not found" }
+          "INNO_SETUP_COMPILER=$iscc"
+
+      - name: Stage exact tracked application source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V194_Source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          foreach ($required in @(
+            "package/packaging/windows/MarketAnalysis_AI_V194.iss",
+            "package/tests/test_windows_installer_v194.py",
+            "package/src/ma_engine/eodhd_evidence_receipts_v1.py",
+            "package/src/ma_engine/eodhd_archive_restore_replay_v1.py",
+            "package/src/ma_engine/eodhd_portable_archive_verifier_v1.py",
+            "package/src/ma_engine/strategy_catalog_audit_v1.py",
+            "package/tests/test_windows_installer_v194.py",
+            "package/apps/research-command-center/automatic-supervisor-v177.html",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            if (!(Test-Path $required)) { throw "Required V194 source file missing: $required" }
+          }
+          "EXACT_SOURCE_STAGED=$((Resolve-Path package).Path)"
+
+      - name: Compile V194 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          $staging = (Resolve-Path package).Path
+          & $iscc "/DSourceDir=$staging" "packaging\windows\MarketAnalysis_AI_V194.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V194_Setup.exe"
+          if (!(Test-Path $installer)) {
+            $installer = "MarketAnalysis_AI_V194_Setup.exe"
+            if (!(Test-Path $installer)) { throw "V194 installer output missing" }
+          }
+          Copy-Item $installer "MarketAnalysis_AI_V194_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V194_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V194_Setup.exe" | Set-Content "MarketAnalysis_AI_V194_Setup.exe.sha256"
+          "V194_INSTALLER_SHA256=$hash"
+
+      - name: Silent install, inspect, and uninstall
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V194_Setup.exe").Path
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V194_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysis_AI_V194_UserData_Sentinel.txt"
+          Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V194 install failed: $($install.ExitCode)" }
+          foreach ($relative in @(
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "src\ma_engine\eodhd_evidence_receipts_v1.py",
+            "src\ma_engine\eodhd_archive_restore_replay_v1.py",
+            "apps\research-command-center\automatic-supervisor-v177.html"
+          )) {
+            if (!(Test-Path (Join-Path $installDir $relative))) { throw "Installed file missing: $relative" }
+          }
+          $dashboard = Get-Content (Join-Path $installDir "apps\research-command-center\automatic-supervisor-v177.html") -Raw
+          foreach ($workspace in @("workspace-research", "workspace-data", "workspace-identity")) {
+            if (!$dashboard.Contains($workspace)) { throw "Installed dashboard workspace missing: $workspace" }
+          }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V194 uninstaller missing" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V194 uninstall failed: $($remove.ExitCode)" }
+          if (Test-Path $installDir) { throw "V194 install directory remains after uninstall" }
+          if (!(Test-Path $sentinel)) { throw "Uninstaller touched unrelated user data" }
+          "V194_SILENT_INSTALL_UNINSTALL=PASS"
+          "USER_DATA_PRESERVATION=PASS"
+
+      - name: Upload validated private installer and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V194_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V194_Setup.exe
+            private-source/MarketAnalysis_AI_V194_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
