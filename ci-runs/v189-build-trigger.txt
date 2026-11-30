@@ -1,1 +1,1 @@
-Build V189 hidden-background Windows installer from exact private source revision d1e81e007811e4c81ab1aebd1a97504d25077194. Triggered after V189 workflow is installed on main.
+Rebuild V189 using corrected exact private source revision 19a88bd2965372402e8443abe87eee5c0066a55e. Inno Setup quoting corrected; run all installer smoke checks.
