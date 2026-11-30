@@ -64,7 +64,7 @@ jobs:
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
-          for marker in ('id="eodhd-prepare-button"', 'id="eodhd-prepare-ticker"', 'id="eodhd-prepare-mic"', 'id="eodhd-reconcile-button"', 'id="eodhd-reconcile-actions"', 'id="eodhd-reconcile-sessions"', 'id="eodhd-rights-panel"', 'id="eodhd-rights-gates'):
+          for marker in ('id="eodhd-prepare-button"', 'id="eodhd-prepare-ticker"', 'id="eodhd-prepare-mic"', 'id="eodhd-reconcile-button"', 'id="eodhd-reconcile-actions"', 'id="eodhd-reconcile-sessions"', 'id="eodhd-rights-panel"', 'id="eodhd-rights-gates"'):
               assert marker in html
           source = Path("src/ma_engine/eodhd_intake_preparation_v1.py").read_text(encoding="utf-8")
           assert "BLOCKED_MIXED_ADJUSTMENT_SEMANTICS" in source
