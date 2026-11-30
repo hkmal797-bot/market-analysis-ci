@@ -64,6 +64,6 @@ jobs:
           for marker in ('id="identity-panel"', 'id="identity-mic"', 'id="identity-resolve"'):
               assert marker in html
           assert "CALLER_SUPPLIED_NOT_AUTHENTICATED" in Path("src/ma_engine/listing_identity_catalog_v1.py").read_text(encoding="utf-8")
-          assert "paper_order_submission_enabled" in html
+          assert "no paper or live orders" in scripts[0]
           PY
           node --check dashboard-check.js
