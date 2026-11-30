@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 911e320ea20b2fc55c9bbc2386c5641021b264de
+          ref: 24f55dcdc95921ae2df252cc49ba13ca7f784436
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "911e320ea20b2fc55c9bbc2386c5641021b264de"
+          test "$actual" = "24f55dcdc95921ae2df252cc49ba13ca7f784436"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -43,6 +43,7 @@ jobs:
           python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py
           python -m py_compile src/ma_engine/eodhd_data_service_v1.py
           python -m py_compile tools/local_server.py
+          python -m py_compile tools/encrypted_backup_v25.py
       - name: Run EODHD offline and loopback regression tests
         working-directory: private-source
         env:
