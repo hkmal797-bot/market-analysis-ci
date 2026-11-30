@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 85df41bff78203ba75abc22fd69985d715190bff
+          ref: a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "85df41bff78203ba75abc22fd69985d715190bff"
+          test "$actual" = "a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python 3.13
@@ -50,6 +50,23 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
 
+      - name: Compile EODHD admission and API source
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py tools/automatic_strategy_supervisor_service_v177.py
+
+      - name: Run EODHD admission, rights, and loopback API tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Verify one-page dashboard contract
         working-directory: private-source
         run: |
