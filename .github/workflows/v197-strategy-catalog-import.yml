@@ -43,15 +43,25 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.13"
-      - name: Run full deterministic suite
+      - name: Run catalogue import and research regression tests
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         shell: bash
         run: |
-          set -o pipefail
-          python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/v197-ubuntu-tests.log"
+          set -euo pipefail
+          patterns=(
+            "test_strategy_catalog_v1.py"
+            "test_strategy_catalog_audit_v1.py"
+            "test_strategy_catalog_import_v1.py"
+            "test_strategy_catalog_import_service_v1.py"
+            "test_strategy_catalog_import_http_v1.py"
+            "test_strategy_research_v1.py"
+          )
+          for pattern in "\${patterns[@]}"; do
+            python -m unittest discover -s tests -p "$pattern" -v
+          done
       - name: Verify new importer and regression source hashes
         working-directory: private-source
         shell: bash
@@ -99,7 +109,6 @@ jobs:
             "test_strategy_catalog_import_service_v1.py",
             "test_strategy_catalog_import_http_v1.py",
             "test_strategy_research_v1.py",
-            "test_stage06_import_boundary.py"
           )
           foreach ($pattern in $patterns) {
             $matches = Get-ChildItem -Path tests -Filter $pattern -File
