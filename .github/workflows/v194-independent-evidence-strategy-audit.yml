@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9e832dab5d8060207b03e86a6de50a5eed51e111
+          ref: afb2c921d563f453270e6b2bc892326cc31699dd
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "9e832dab5d8060207b03e86a6de50a5eed51e111"
+          test "$actual" = "afb2c921d563f453270e6b2bc892326cc31699dd"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -110,5 +110,17 @@ jobs:
               raise SystemExit("Independent restore limitation must be explicit in documentation")
           if "alpaca" in source.lower() or "submit_order" in source.lower():
               raise SystemExit("Integrated control plane must not contain broker execution")
-          print("PAPER_ONLY_AND_EVIDENCE_FAIL_CLOSED=PASS")
+          verifier = Path("src/ma_engine/eodhd_portable_archive_verifier_v1.py").read_text(encoding="utf-8")
+          for required in (
+              '"independent_environment": False',
+              '"attestation_status": "UNSIGNED_NOT_AUTHENTICATED"',
+              '"evidence_status": "PORTABLE_VERIFICATION_ONLY_NOT_INDEPENDENT"',
+              '"dataset_admitted": False',
+              "RECEIPT_MUST_BE_OUTSIDE_SOURCE_ARCHIVE",
+          ):
+              if required not in verifier:
+                  raise SystemExit(f"Portable verifier safety contract missing: {required}")
+          if "eodhd_snapshot_archive_v1" in verifier or "EODHDSnapshotArchiveV1" in verifier:
+              raise SystemExit("Portable verifier must not reuse the application archive implementation")
+          print("PAPER_ONLY_AND_PORTABLE_EVIDENCE_FAIL_CLOSED=PASS")
           PY
