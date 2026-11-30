@@ -3,7 +3,7 @@ name: V198 strategy catalogue human review exact-source validation
 on:
   push:
     branches:
-      - feature/v198-catalog-review-validation
+      - main
     paths:
       - .github/workflows/v198-strategy-catalog-review.yml
   workflow_dispatch:
