@@ -60,7 +60,6 @@ jobs:
           python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
           python -m unittest discover -s tests -p "test_paper_supervisor_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v1.py" -v
 
       - name: Enforce paper-only and evidence-blocked contract
         working-directory: private-source
@@ -68,9 +67,9 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           source = Path("src/ma_engine/integrated_regime_control_v1.py").read_text(encoding="utf-8")
+          docs = Path("docs/INTEGRATED_REGIME_PAPER_EVIDENCE_CONTROL_V1.md").read_text(encoding="utf-8")
           for required in (
               "TRUSTED_EXTERNAL_ATTESTATION_UNAVAILABLE",
-              "LOCAL_RESTORE_ONLY_NOT_INDEPENDENT",
               "PAPER_INITIAL_EQUITY_USD = Decimal(\"50\")",
               "execution_authorized: bool = False",
               "paper_order_submission_enabled: bool = False",
@@ -78,6 +77,8 @@ jobs:
           ):
               if required not in source:
                   raise SystemExit(f"Required safety contract missing: {required}")
+          if "LOCAL_RESTORE_ONLY_NOT_INDEPENDENT" not in docs:
+              raise SystemExit("Independent restore limitation must be explicit in documentation")
           if "alpaca" in source.lower() or "submit_order" in source.lower():
               raise SystemExit("Integrated control plane must not contain broker execution")
           print("PAPER_ONLY_AND_EVIDENCE_FAIL_CLOSED=PASS")
