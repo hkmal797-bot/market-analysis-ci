@@ -1,1 +1,1 @@
-Validate MarketAnalysis_AI EODHD integration on the actual supervisor dashboard server at exact source 162b003cbbba7d14f6c3781ece69ee7e8e8dfcb3.
+Validate EODHD data adapter, archive, actual supervisor API, and dashboard controls at exact source 7d7b361abfee59386e06579dfa9e4c52aa87753b.

@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 162b003cbbba7d14f6c3781ece69ee7e8e8dfcb3
+          ref: 7d7b361abfee59386e06579dfa9e4c52aa87753b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,11 +28,14 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "162b003cbbba7d14f6c3781ece69ee7e8e8dfcb3"
+          test "$actual" = "7d7b361abfee59386e06579dfa9e4c52aa87753b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Compile EODHD and local server modules
         working-directory: private-source
         env:
@@ -47,6 +50,7 @@ jobs:
           python -m py_compile tools/encrypted_backup_v25.py
           python -m py_compile tools/encrypted_backup_verification_v28.py
           python -m py_compile tools/encrypted_recovery_drill_v29.py
+          python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
       - name: Run EODHD offline and loopback regression tests
         working-directory: private-source
         env:
@@ -59,3 +63,19 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_local_api_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
           python -m unittest discover -s tests -p "test_market_data_intake_http_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_dashboard_visual_v1.py" -v
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          Path("/tmp/marketanalysis-dashboard.js").write_text(scripts[0], encoding="utf-8")
+          assert 'id="eodhd-panel"' in html
+          assert 'id="eodhd-fetch"' in html
+          print("EODHD_DASHBOARD_CONTROLS=PASS")
+          PY
+          node --check /tmp/marketanalysis-dashboard.js
