@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8
+          ref: c53125943121646b34773747f0b47ad0c7263da5
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8"
+          test "$actual" = "c53125943121646b34773747f0b47ad0c7263da5"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py tools/automatic_strategy_supervisor_service_v177.py
       - name: Run admission, rights, and loopback API tests
         working-directory: private-source
         env:
@@ -54,6 +54,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Validate dashboard JavaScript
@@ -90,7 +91,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "c53125943121646b34773747f0b47ad0c7263da5") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -104,5 +105,6 @@ jobs:
         run: |
           python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py tools/automatic_strategy_supervisor_service_v177.py
           python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
