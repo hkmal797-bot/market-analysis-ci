@@ -66,3 +66,83 @@ jobs:
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check dashboard-check.js
+
+  v190-windows-installer:
+    name: V190 Windows installer — exact-source build and smoke test
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 19d8dcb9344b15e9c429483c268b2a1eebef4a6e
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne "19d8dcb9344b15e9c429483c268b2a1eebef4a6e") { throw "Private source SHA mismatch: $actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Validate V190 installer contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_windows_installer_v190.py" -v
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage complete tracked application source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v190-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          foreach ($required in @("package/tools/runtime_bootstrap_v183.py","package/tools/strategy_lab_runtime_v1.py","package/apps/research-command-center/automatic-supervisor-v177.html","package/START_MARKETANALYSIS_AI_HIDDEN.vbs")) {
+            if (!(Test-Path $required)) { throw "Required package file missing: $required" }
+          }
+      - name: Compile, install, smoke-test, uninstall, and checksum V190
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V190.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $candidates = @("packaging\windows\Output\MarketAnalysis_AI_V190_Setup.exe","MarketAnalysis_AI_V190_Setup.exe")
+          $installer = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$installer) { throw "V190 installer output was not created" }
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysisAI_V190_Smoke"
+          $proc = Start-Process -FilePath (Resolve-Path $installer).Path -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=$installDir") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "V190 install failed: $($proc.ExitCode)" }
+          if (!(Test-Path (Join-Path $installDir "START_MARKETANALYSIS_AI_HIDDEN.vbs"))) { throw "Installed hidden launcher missing" }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V190 uninstaller missing" }
+          $un = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART") -Wait -PassThru
+          if ($un.ExitCode -ne 0) { throw "V190 uninstall failed: $($un.ExitCode)" }
+          if (Test-Path $installDir) { throw "V190 install directory remains after uninstall" }
+          Write-Output "V190_INSTALL_UNINSTALL_SMOKE_TEST=PASS"
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Copy-Item $installer "artifacts\MarketAnalysis_AI_V190_Setup.exe" -Force
+          $hash = Get-FileHash "artifacts\MarketAnalysis_AI_V190_Setup.exe" -Algorithm SHA256
+          "$($hash.Hash)  MarketAnalysis_AI_V190_Setup.exe" | Set-Content "artifacts\MarketAnalysis_AI_V190_Setup.exe.sha256"
+          Write-Output "V190_SHA256=$($hash.Hash)"
+      - name: Upload V190 installer and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V190_Windows_Installer
+          path: |
+            private-source/artifacts/MarketAnalysis_AI_V190_Setup.exe
+            private-source/artifacts/MarketAnalysis_AI_V190_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
