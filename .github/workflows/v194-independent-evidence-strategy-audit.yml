@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 731f281e8c192935ff821132a917d2070206a142
+          ref: b458b04b01af09d322df44d3f42d0d4c07fb1b15
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "731f281e8c192935ff821132a917d2070206a142"
+          test "$actual" = "b458b04b01af09d322df44d3f42d0d4c07fb1b15"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -50,7 +50,7 @@ jobs:
           python -m py_compile src/ma_engine/eodhd_portable_archive_verifier_v1.py
           python -m py_compile src/ma_engine/strategy_catalog_audit_v1.py
           python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
-          python -m py_compile tests/test_integrated_regime_control_v1.py tests/test_eodhd_portable_archive_verifier_v1.py tests/test_strategy_catalog_audit_v1.py tests/test_automatic_strategy_supervisor_service_v180.py tests/test_integrated_regime_paper_dashboard_v1.py tests/test_windows_installer_v194.py
+          python -m py_compile tests/test_windows_installer_v196.py tests/test_integrated_regime_control_v1.py tests/test_eodhd_portable_archive_verifier_v1.py tests/test_strategy_catalog_audit_v1.py tests/test_automatic_strategy_supervisor_service_v180.py tests/test_integrated_regime_paper_dashboard_v1.py tests/test_windows_installer_v194.py
 
       - name: Run integrated and existing regression suites
         working-directory: private-source
@@ -58,6 +58,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m unittest discover -s tests -p "test_windows_installer_v196.py" -v
           python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_portable_archive_verifier_v1.py" -v
           python -m unittest discover -s tests -p "test_strategy_catalog_audit_v1.py" -v
