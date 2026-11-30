@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 51f71d56e6fa472ce234e1f54674a0914b572590
+          ref: 4e50f99ef54ea4c86943cc7de8cd7268091f1c02
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "51f71d56e6fa472ce234e1f54674a0914b572590"
+          test "$actual" = "4e50f99ef54ea4c86943cc7de8cd7268091f1c02"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py tools/automatic_strategy_supervisor_service_v177.py
       - name: Run admission, rights, and loopback API tests
         working-directory: private-source
         env:
@@ -55,6 +55,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_historical_revision_replay_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Validate dashboard JavaScript
@@ -81,7 +82,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 51f71d56e6fa472ce234e1f54674a0914b572590
+          ref: 4e50f99ef54ea4c86943cc7de8cd7268091f1c02
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -91,7 +92,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "51f71d56e6fa472ce234e1f54674a0914b572590") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "4e50f99ef54ea4c86943cc7de8cd7268091f1c02") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
