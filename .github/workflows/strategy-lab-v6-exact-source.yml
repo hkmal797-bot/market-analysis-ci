@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 19d8dcb9344b15e9c429483c268b2a1eebef4a6e
+          ref: ce74bc7d5891cc99c070bf8a5fa74358435c3803
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "19d8dcb9344b15e9c429483c268b2a1eebef4a6e"
+          test "$actual" = "ce74bc7d5891cc99c070bf8a5fa74358435c3803"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -67,6 +67,10 @@ jobs:
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
           assert 'id="lab-evidence-note"' in html
+          assert "DASHBOARD VISUAL REFRESH" in html
+          assert "--bg:#080b12" in html
+          assert "@media(max-width:760px)" in html
+          assert "Broker disconnected" in html
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check dashboard-check.js
@@ -80,7 +84,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 19d8dcb9344b15e9c429483c268b2a1eebef4a6e
+          ref: ce74bc7d5891cc99c070bf8a5fa74358435c3803
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -90,7 +94,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "19d8dcb9344b15e9c429483c268b2a1eebef4a6e") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "ce74bc7d5891cc99c070bf8a5fa74358435c3803") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
