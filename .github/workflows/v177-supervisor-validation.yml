@@ -72,9 +72,14 @@ jobs:
         run: |
           python - <<'PY'
           from pathlib import Path
+          import re
           page = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
-          assert page.count("<button") == 1
-          for required in ('id="control"', '"/api/status"', '"/api/"+action', "Not selected"):
+          buttons = re.findall(r"<button\\b[^>]*>", page)
+          ids = [re.search(r'\\bid="([^"]+)"', button).group(1) for button in buttons]
+          assert ids.count("control") == 1, ids
+          assert len(ids) == len(set(ids)), ids
+          assert all(re.search(r'\\btype="button"', button) for button in buttons), buttons
+          for required in ('"/api/status"', '"/api/"+action', "Not selected", 'id="eodhd-independent-admission-panel"', '"/api/eodhd/admission/readiness"'):
               assert required in page, required
-          print("V177_ONE_PAGE_ONE_CONTROL=PASS")
+          print("V177_DASHBOARD_UNIQUE_EXPLICIT_CONTROLS=PASS")
           PY
