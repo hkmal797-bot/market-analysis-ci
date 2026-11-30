@@ -1,1 +1,1 @@
-V196 exact-source validation trigger. MarketAnalysis_AI source SHA: 225d761012365a3738d3917380611ba4a6f3325f.
+V196 exact-source validation trigger. MarketAnalysis_AI source SHA: e91357af05861982cc7c8a4c39eea4913b0f88c6.
