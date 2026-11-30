@@ -80,3 +80,5 @@ jobs:
           PY
 
 # EODHD independent admission exact-source run: a2b5db410c8bcdff9e7562ee0e9887d3dfcb9bc8.
+
+# Re-run after dashboard-contract hardening merged in CI PR 405.
