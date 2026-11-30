@@ -1,0 +1,56 @@
+name: EODHD local API V1 exact-source validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/eodhd-local-api-v1-trigger.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  eodhd-local-api-validation:
+    name: EODHD local API — service and loopback tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 911e320ea20b2fc55c9bbc2386c5641021b264de
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "911e320ea20b2fc55c9bbc2386c5641021b264de"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile EODHD and local server modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_daily_adapter_v1.py
+          python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py
+          python -m py_compile src/ma_engine/eodhd_data_service_v1.py
+          python -m py_compile tools/local_server.py
+      - name: Run EODHD offline and loopback regression tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_daily_adapter_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_archive_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_data_service_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_local_api_v1.py" -v
+          python -m unittest discover -s tests -p "test_market_data_intake_http_v1.py" -v
