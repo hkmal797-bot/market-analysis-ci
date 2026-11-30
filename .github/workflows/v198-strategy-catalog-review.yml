@@ -1,4 +1,5 @@
 name: V198 strategy catalogue human review exact-source validation
+# Source pin is immutable and updated only with a reviewed source revision.
 
 on:
   push:
