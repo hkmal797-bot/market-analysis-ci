@@ -1,0 +1,2 @@
+Run V2 exact-source validation against MarketAnalysis_AI commit 19d8dcb9344b15e9c429483c268b2a1eebef4a6e.
+The validation workflow is pinned to this exact source revision.
