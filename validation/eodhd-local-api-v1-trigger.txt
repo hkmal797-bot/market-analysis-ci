@@ -1,1 +1,1 @@
-Validate EODHD Windows Credential Manager vault, adapter, archive, actual dashboard API, and UI at exact source e29446859daad7906e8ff75866c6eaa546824c2d.
+Validate EODHD Windows Credential Manager vault and dashboard integration at exact source 57d08f4d14a3c5e2e7a7d78a770e94216dbc2d0a.
