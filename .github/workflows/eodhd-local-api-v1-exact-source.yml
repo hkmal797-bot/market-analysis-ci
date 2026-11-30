@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 57d08f4d14a3c5e2e7a7d78a770e94216dbc2d0a
+          ref: 21c66abaff6abdc90fc9e5ce6e2d94554befd5e3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "57d08f4d14a3c5e2e7a7d78a770e94216dbc2d0a"
+          test "$actual" = "21c66abaff6abdc90fc9e5ce6e2d94554befd5e3"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -45,6 +45,7 @@ jobs:
           python -m py_compile src/ma_engine/eodhd_daily_adapter_v1.py
           python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py
           python -m py_compile src/ma_engine/eodhd_data_service_v1.py
+          python -m py_compile src/ma_engine/eodhd_snapshot_review_v1.py
           python -m py_compile tools/local_server.py
           python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
           python -m py_compile tools/eodhd_credential_vault_v1.py
@@ -61,6 +62,7 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_daily_adapter_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_snapshot_archive_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_data_service_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_review_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_credential_vault_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_local_api_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
@@ -78,6 +80,8 @@ jobs:
           Path("/tmp/marketanalysis-dashboard.js").write_text(scripts[0], encoding="utf-8")
           assert 'id="eodhd-panel"' in html
           assert 'id="eodhd-fetch"' in html
+          assert 'id="eodhd-review-result"' in html
+          assert 'fetch("/api/eodhd/review/"' in html
           print("EODHD_DASHBOARD_CONTROLS=PASS")
           PY
           node --check /tmp/marketanalysis-dashboard.js
