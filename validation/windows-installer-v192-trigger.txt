@@ -1,0 +1,1 @@
+Build and smoke-test MarketAnalysis_AI V192 from exact source cb15533e4bc8b5f696eb4d4b44a5afc8cc1b8a34, including EODHD snapshot review.
