@@ -1,1 +1,1 @@
-Trigger exact-source V6 verification and V190 installer build for MarketAnalysis_AI main ce74bc7d5891cc99c070bf8a5fa74358435c3803.
+Trigger exact-source Strategy Lab V6 verification and V190 installer build for MarketAnalysis_AI controlled stop-sensitivity branch 360cf88465c73adbb1cf3e31d865e11f3b84227d.
