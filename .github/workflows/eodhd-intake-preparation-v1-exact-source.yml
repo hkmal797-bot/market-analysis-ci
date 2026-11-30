@@ -27,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "14e747a1cb4fa17b6b593c7bac170a5a775d9864"
+          test "$actual" = "1a16ec3e3396f783fc944575ea21a225104507dc"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
