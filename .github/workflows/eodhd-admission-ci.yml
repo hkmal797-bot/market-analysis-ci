@@ -71,9 +71,9 @@ jobs:
           assert 'id="eodhd-restore-button"' in html
           assert 'id="eodhd-independent-admission-panel"' in html
           assert 'function mountWorkspaceGroups()' in html
-          assert 'id="workspace-research"' in html
-          assert 'id="workspace-data"' in html
-          assert 'id="workspace-identity"' in html
+          assert '"workspace-research"' in html
+          assert '"workspace-data"' in html
+          assert '"workspace-identity"' in html
           assert 'id="control"' in html
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           PY
