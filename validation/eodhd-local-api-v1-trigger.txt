@@ -1,1 +1,1 @@
-Validate MarketAnalysis_AI EODHD local fetch API V1 at exact source ee0683f7830df901fd05e538361f273e7a9c8a4d.
+Validate MarketAnalysis_AI EODHD integration on the actual supervisor dashboard server at exact source 162b003cbbba7d14f6c3781ece69ee7e8e8dfcb3.
