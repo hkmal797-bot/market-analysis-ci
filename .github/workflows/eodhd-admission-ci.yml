@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4e50f99ef54ea4c86943cc7de8cd7268091f1c02
+          ref: 2b43a93f7ee54fe83579f95d21fdac0c7ed7ad2d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4e50f99ef54ea4c86943cc7de8cd7268091f1c02"
+          test "$actual" = "2b43a93f7ee54fe83579f95d21fdac0c7ed7ad2d"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py tools/automatic_strategy_supervisor_service_v177.py
       - name: Run admission, rights, and loopback API tests
         working-directory: private-source
         env:
@@ -56,6 +56,7 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_historical_revision_replay_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_evidence_receipts_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Validate dashboard JavaScript
@@ -67,6 +68,7 @@ jobs:
           html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
+          assert 'id="eodhd-restore-button"' in html
           assert 'id="eodhd-independent-admission-panel"' in html
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           PY
@@ -82,7 +84,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4e50f99ef54ea4c86943cc7de8cd7268091f1c02
+          ref: 2b43a93f7ee54fe83579f95d21fdac0c7ed7ad2d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -92,7 +94,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "4e50f99ef54ea4c86943cc7de8cd7268091f1c02") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "2b43a93f7ee54fe83579f95d21fdac0c7ed7ad2d") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
