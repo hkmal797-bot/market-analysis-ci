@@ -83,3 +83,5 @@ jobs:
               assert required in page, required
           print("V177_DASHBOARD_UNIQUE_EXPLICIT_CONTROLS=PASS")
           PY
+
+# Final exact-source EODHD admission validation after CI contract repairs.
