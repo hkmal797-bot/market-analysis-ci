@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v197-catalog-import-\${{ github.sha }}
+  group: v197-catalog-import-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +27,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: 588ff2886d5d50884a60837ca20f6e39c9ae94c2
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
@@ -69,7 +69,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: 588ff2886d5d50884a60837ca20f6e39c9ae94c2
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
