@@ -1,0 +1,114 @@
+name: V194 portable evidence and strategy audit validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v194-independent-evidence-strategy-audit-trigger.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v194-independent-evidence-strategy-audit-${{ github.event.pull_request.head.sha }}
+  cancel-in-progress: false
+
+jobs:
+  exact-source-validation:
+    name: Exact-source regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9e832dab5d8060207b03e86a6de50a5eed51e111
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "9e832dab5d8060207b03e86a6de50a5eed51e111"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Compile integrated control plane
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/integrated_regime_control_v1.py
+          python -m py_compile src/ma_engine/eodhd_portable_archive_verifier_v1.py
+          python -m py_compile src/ma_engine/strategy_catalog_audit_v1.py
+          python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile tests/test_integrated_regime_control_v1.py tests/test_eodhd_portable_archive_verifier_v1.py tests/test_strategy_catalog_audit_v1.py tests/test_automatic_strategy_supervisor_service_v180.py tests/test_integrated_regime_paper_dashboard_v1.py tests/test_windows_installer_v194.py
+
+      - name: Run integrated and existing regression suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_portable_archive_verifier_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_catalog_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_catalog_v1.py" -v
+          python -m unittest discover -s tests -p "test_windows_installer_v194.py" -v
+          python -m unittest discover -s tests -p "test_market_regime_routing_v1.py" -v
+          python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
+          python -m unittest discover -s tests -p "test_paper_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+          python -m unittest discover -s tests -p "test_integrated_regime_paper_dashboard_v1.py" -v
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Parse integrated dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          assert 'id="regime-paper-panel"' in html
+          assert '/api/regime-paper-control/status' in html
+          assert '/api/eodhd/portable-verifier/status' in html
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
+
+      - name: Enforce paper-only and evidence-blocked contract
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("src/ma_engine/integrated_regime_control_v1.py").read_text(encoding="utf-8")
+          docs = Path("docs/INTEGRATED_REGIME_PAPER_EVIDENCE_CONTROL_V1.md").read_text(encoding="utf-8")
+          for required in (
+              "TRUSTED_EXTERNAL_ATTESTATION_UNAVAILABLE",
+              "PAPER_INITIAL_EQUITY_USD = Decimal(\"50\")",
+              "execution_authorized: bool = False",
+              "paper_order_submission_enabled: bool = False",
+              "live_trading_enabled: bool = False",
+          ):
+              if required not in source:
+                  raise SystemExit(f"Required safety contract missing: {required}")
+          if "LOCAL_RESTORE_ONLY_NOT_INDEPENDENT" not in docs:
+              raise SystemExit("Independent restore limitation must be explicit in documentation")
+          if "alpaca" in source.lower() or "submit_order" in source.lower():
+              raise SystemExit("Integrated control plane must not contain broker execution")
+          print("PAPER_ONLY_AND_EVIDENCE_FAIL_CLOSED=PASS")
+          PY
