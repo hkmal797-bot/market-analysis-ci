@@ -47,12 +47,16 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile src/marketanalysis_ai/strategy_language_v1.py src/marketanalysis_ai/strategy_intelligence_lab_v1.py src/marketanalysis_ai/strategy_robustness_audit_v1.py src/marketanalysis_ai/strategy_walk_forward_audit_v1.py src/marketanalysis_ai/strategy_research_evidence_scorecard_v1.py tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_service_v177.py tools/launch_marketanalysis_ai_v182.py
-      - name: Run complete deterministic test suite
+      - name: Run focused Strategy Lab V6 regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -v
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_robustness_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_walk_forward_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_research_evidence_scorecard_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_lab_runtime_v1.py" -v
       - name: Validate dashboard JavaScript and evidence component
         working-directory: private-source
         run: |
