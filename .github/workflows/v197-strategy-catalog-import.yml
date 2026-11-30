@@ -3,7 +3,7 @@ name: V197 strategy catalogue import exact-source validation
 on:
   push:
     branches:
-      - feature/v197-catalog-import-validation
+      - main
     paths:
       - .github/workflows/v197-strategy-catalog-import.yml
   workflow_dispatch:
