@@ -1385,7 +1385,7 @@ jobs:
 
   eodhd-independent-admission-v1-ubuntu:
     name: EODHD independent admission V1 — Ubuntu exact-source tests
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_ADMISSION_V1]')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_ADMISSION_V1]')) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[RUN_EODHD_ADMISSION_V1]'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -1439,7 +1439,7 @@ jobs:
 
   eodhd-independent-admission-v1-windows:
     name: EODHD independent admission V1 — Windows exact-source contracts
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_ADMISSION_V1]')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_ADMISSION_V1]')) || (github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, '[RUN_EODHD_ADMISSION_V1]'))
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
