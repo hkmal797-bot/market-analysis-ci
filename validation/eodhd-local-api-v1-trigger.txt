@@ -1,1 +1,1 @@
-Validate EODHD data adapter, archive, actual supervisor API, and dashboard controls at exact source 7d7b361abfee59386e06579dfa9e4c52aa87753b.
+Validate EODHD Windows Credential Manager vault, adapter, archive, actual dashboard API, and UI at exact source e29446859daad7906e8ff75866c6eaa546824c2d.
