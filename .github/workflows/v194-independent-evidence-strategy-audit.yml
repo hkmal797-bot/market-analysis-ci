@@ -1,4 +1,4 @@
-name: V195 paper risk transparency and evidence regression validation
+name: V196 strategy catalogue audit and paper risk regression validation
 
 on:
   pull_request:
@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: edc62d6f3cac3848255f1d8529f61e8b1937a75b
+          ref: e91357af05861982cc7c8a4c39eea4913b0f88c6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "edc62d6f3cac3848255f1d8529f61e8b1937a75b"
+          test "$actual" = "e91357af05861982cc7c8a4c39eea4913b0f88c6"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -84,6 +84,8 @@ jobs:
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
           assert 'id="regime-paper-panel"' in html
+          assert 'id="strategy-catalog-audit-panel"' in html
+          assert '/api/strategy-catalog/audit' in html
           assert '/api/regime-paper-control/status' in html
           assert '/api/eodhd/portable-verifier/status' in html
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
