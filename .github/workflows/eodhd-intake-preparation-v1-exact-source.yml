@@ -1,0 +1,73 @@
+name: EODHD intake preparation V1 exact-source validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/eodhd-intake-preparation-v1-trigger.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-exact-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 14e747a1cb4fa17b6b593c7bac170a5a775d9864
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "14e747a1cb4fa17b6b593c7bac170a5a775d9864"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Compile exact-source modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/identity_validation.py src/ma_engine/listing_identity_catalog_v1.py src/ma_engine/eodhd_daily_adapter_v1.py src/ma_engine/eodhd_snapshot_review_v1.py src/ma_engine/eodhd_intake_preparation_v1.py tools/market_data_intake.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run focused identity, preparation, API, and dashboard tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_listing_identity_catalog_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intake_preparation_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_dashboard_visual_v1.py" -v
+      - name: Parse dashboard JavaScript and assert fail-closed preparation contract
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          for marker in ('id="eodhd-prepare-button"', 'id="eodhd-prepare-ticker"', 'id="eodhd-prepare-mic"'):
+              assert marker in html
+          source = Path("src/ma_engine/eodhd_intake_preparation_v1.py").read_text(encoding="utf-8")
+          assert "BLOCKED_MIXED_ADJUSTMENT_SEMANTICS" in source
+          assert "PREPARED_FOR_REVIEW_NOT_ADMITTED" in source
+          assert "MarketDataIntake.import_csv" in source
+          assert "market_data_intake_imported" in source
+          PY
+          node --check dashboard-check.js
