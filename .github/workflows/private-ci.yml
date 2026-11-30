@@ -1473,3 +1473,5 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+
+# Exact-source validation request: MarketAnalysis_AI EODHD admission commit d32dab14ef3cd20e2c5f96d21124806f91787d7b.
