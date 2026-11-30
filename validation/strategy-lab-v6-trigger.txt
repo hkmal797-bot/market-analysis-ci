@@ -1,0 +1,1 @@
+Run focused V6 tests and V190 installer build against immutable MarketAnalysis_AI SHA 19d8dcb9344b15e9c429483c268b2a1eebef4a6e.
