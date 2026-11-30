@@ -1,0 +1,4 @@
+MarketAnalysis_AI exact-source validation target
+Commit: 19d8dcb9344b15e9c429483c268b2a1eebef4a6e
+Purpose: execute the Strategy Lab V6 combined research evidence scorecard tests.
+Scope: synthetic research only; no provider, broker, Paper order, or Live action.
