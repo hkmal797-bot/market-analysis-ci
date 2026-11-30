@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1a16ec3e3396f783fc944575ea21a225104507dc
+          ref: a732ddb1f4c43291df85952bc9c0c972004c7f05
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "1a16ec3e3396f783fc944575ea21a225104507dc"
+          test "$actual" = "a732ddb1f4c43291df85952bc9c0c972004c7f05"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -41,7 +41,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/identity_validation.py src/ma_engine/listing_identity_catalog_v1.py src/ma_engine/eodhd_daily_adapter_v1.py src/ma_engine/eodhd_snapshot_review_v1.py src/ma_engine/eodhd_intake_preparation_v1.py tools/market_data_intake.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile src/ma_engine/identity_validation.py src/ma_engine/listing_identity_catalog_v1.py src/ma_engine/eodhd_daily_adapter_v1.py src/ma_engine/eodhd_snapshot_review_v1.py src/ma_engine/eodhd_intake_preparation_v1.py src/ma_engine/eodhd_corporate_action_calendar_review_v1.py tools/market_data_intake.py tools/automatic_strategy_supervisor_service_v177.py
       - name: Run focused identity, preparation, API, and dashboard tests
         working-directory: private-source
         env:
@@ -49,7 +49,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_listing_identity_catalog_v1.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intake_preparation_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intake_preparation_v1.py" -v\n          python -m unittest discover -s tests -p "test_eodhd_corporate_action_calendar_review_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
           python -m unittest discover -s tests -p "test_research_dashboard_visual_v1.py" -v
       - name: Parse dashboard JavaScript and assert fail-closed preparation contract
