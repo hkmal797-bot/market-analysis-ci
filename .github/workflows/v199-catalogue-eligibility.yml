@@ -1,9 +1,10 @@
 name: V199 catalogue eligibility safety exact-source validation
+# Immutable source pin; update only alongside a reviewed source change.
 
 on:
   push:
     branches:
-      - feature/v199-catalogue-eligibility-validation
+      - main
     paths:
       - .github/workflows/v199-catalogue-eligibility.yml
   workflow_dispatch:
