@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f07944823bbbc669d24d6aab4e365aaa320c90c8
+          ref: acfa0ace48ce48acdc14d423968faaf0eadd03eb
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "f07944823bbbc669d24d6aab4e365aaa320c90c8"
+          test "$actual" = "acfa0ace48ce48acdc14d423968faaf0eadd03eb"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -47,7 +47,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile src/ma_engine/integrated_regime_control_v1.py
-          python -m py_compile tests/test_integrated_regime_control_v1.py
+          python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
+          python -m py_compile tests/test_integrated_regime_control_v1.py tests/test_automatic_strategy_supervisor_service_v180.py tests/test_integrated_regime_paper_dashboard_v1.py
 
       - name: Run integrated and existing regression suites
         working-directory: private-source
@@ -60,6 +61,27 @@ jobs:
           python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
           python -m unittest discover -s tests -p "test_paper_supervisor_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+          python -m unittest discover -s tests -p "test_integrated_regime_paper_dashboard_v1.py" -v
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Parse integrated dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          assert 'id="regime-paper-panel"' in html
+          assert '/api/regime-paper-control/status' in html
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
 
       - name: Enforce paper-only and evidence-blocked contract
         working-directory: private-source
