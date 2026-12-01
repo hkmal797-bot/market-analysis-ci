@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - .github/workflows/v204-sequence-decay-persistence.yml
+      - .github/workflows/v205-unified-assessment.yml
   workflow_dispatch:
 
 permissions:
