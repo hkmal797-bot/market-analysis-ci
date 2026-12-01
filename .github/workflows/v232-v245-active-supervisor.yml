@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   validate:
-    name: \${{ matrix.os }} — V232-V245 exact-source validation
-    runs-on: \${{ matrix.os }}
+    name: ${{ matrix.os }} — V232-V245 exact-source validation
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -26,7 +26,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: a90593131be32ce7c34adff94207e0ffe0c39618
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
