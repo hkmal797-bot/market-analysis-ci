@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 12bf6c1125909fd09d1aeaa630838cf2a5d9aea4
+          ref: 1dd8f4ea5f426e15a380d7966128802ad7f01ea3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "12bf6c1125909fd09d1aeaa630838cf2a5d9aea4"
+          test "$actual" = "1dd8f4ea5f426e15a380d7966128802ad7f01ea3"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -70,6 +70,8 @@ jobs:
           html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
+          for marker in ("v218-v219-evidence-panel", "v218-v219-refresh", "refreshV218V219Evidence"):
+              assert marker in html, marker
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check dashboard-check.js
@@ -84,7 +86,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 12bf6c1125909fd09d1aeaa630838cf2a5d9aea4
+          ref: 1dd8f4ea5f426e15a380d7966128802ad7f01ea3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -94,7 +96,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "12bf6c1125909fd09d1aeaa630838cf2a5d9aea4") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "1dd8f4ea5f426e15a380d7966128802ad7f01ea3") { throw "Private source SHA mismatch: $actual" }
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
