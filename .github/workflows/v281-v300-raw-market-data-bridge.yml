@@ -108,7 +108,7 @@ jobs:
               "raw-market-bind",
               "raw-market-replay",
               "/api/research-autonomy/raw-market-data",
-              "DATE_ONLY_TRADING_SESSION",
+              "daily trading date is preserved as a session date",
               "publisher authenticity and dataset admission remain unverified",
           ):
               assert marker in html, marker
