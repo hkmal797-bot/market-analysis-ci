@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - .github/workflows/v206-unified-assessment.yml
+      - .github/workflows/v206-unified-assessment-dashboard.yml
   workflow_dispatch:
 
 permissions:
@@ -145,6 +145,5 @@ jobs:
             "tests/test_unified_strategy_candidate_assessment_http_v205.py",
             "tests/test_strategy_sequence_persistence_preview_v204.py",
             "tests/test_strategy_sequence_persistence_preview_http_v204.py",
-            "apps/research-command-center/automatic-supervisor-v177.html",
             "docs/architecture/UNIFIED_STRATEGY_CANDIDATE_ASSESSMENT_V205.md"
           ) | ForEach-Object { Write-Output "$($_.Hash)  $($_.Path)" }
