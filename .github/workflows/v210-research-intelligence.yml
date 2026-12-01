@@ -1,5 +1,5 @@
 name: V210 central research intelligence orchestrator exact-source validation
-# Immutable source pin: 8025761034837e3b3f6a87cbaea09b0d91a9d749
+# Immutable source pin: 61008cf74e52a2d8b06c42fc1cb143f9451638b6
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8025761034837e3b3f6a87cbaea09b0d91a9d749
+          ref: 61008cf74e52a2d8b06c42fc1cb143f9451638b6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="8025761034837e3b3f6a87cbaea09b0d91a9d749"
+          expected="61008cf74e52a2d8b06c42fc1cb143f9451638b6"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
@@ -99,7 +99,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8025761034837e3b3f6a87cbaea09b0d91a9d749
+          ref: 61008cf74e52a2d8b06c42fc1cb143f9451638b6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -109,7 +109,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "8025761034837e3b3f6a87cbaea09b0d91a9d749"
+          $expected = "61008cf74e52a2d8b06c42fc1cb143f9451638b6"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
