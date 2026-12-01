@@ -137,6 +137,8 @@ jobs:
           html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
+          for marker in ("v218-v219-evidence-panel", "v218-v219-refresh", "refreshV218V219Evidence"):
+              assert marker in html, marker
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           '@ | python -
           node --check dashboard-check.js
