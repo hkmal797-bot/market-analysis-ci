@@ -12,8 +12,8 @@ permissions:
 
 jobs:
   validate:
-    name: \${{ matrix.os }} — V246-V260 exact-source validation
-    runs-on: \${{ matrix.os }}
+    name: ${{ matrix.os }} — V246-V260 exact-source validation
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -26,7 +26,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: 68114062c3d2094eb0309821cc70f3a7896ff015
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
@@ -77,6 +77,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_strategy_catalog_selection_preview_v202.py" -v
+          python -m unittest discover -s tests -p "test_strategy_catalog_evaluation_bridge_v201.py" -v
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          python -m unittest discover -s tests -p "test_strategy_evaluation_governance_v10.py" -v
           python -m unittest discover -s tests -p "test_strategy_catalog_robustness_preview_v203.py" -v
           python -m unittest discover -s tests -p "test_strategy_sequence_persistence_preview_v204.py" -v
           python -m unittest discover -s tests -p "test_unified_strategy_candidate_assessment_v205.py" -v
@@ -134,8 +137,8 @@ jobs:
               "strategy-validation-v260-history",
               "/api/research-autonomy/strategy-validation",
               "/api/research-autonomy/strategy-validation/reviews",
-              "final holdout",
-              "Final holdout is quarantined",
+              "final holdout quarantined",
+              "Final holdout is excluded from ranking",
           ):
               assert marker in html, marker
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
