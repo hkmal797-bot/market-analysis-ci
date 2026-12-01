@@ -1,4 +1,4 @@
-name: V224-V225 exact-source portable verifier validation
+name: V224-V227 exact-source signed receipt validation
 
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 85ead154efd9f81f0a6a2ca589bc4f8987441d54
+          ref: 5474d80fad369b00b72f9062d7002bb2ae16096f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "85ead154efd9f81f0a6a2ca589bc4f8987441d54"
+          test "$actual" = "5474d80fad369b00b72f9062d7002bb2ae16096f"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -41,13 +41,21 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/eodhd_archive_bundle_v223.py src/ma_engine/eodhd_portable_archive_verifier_v1.py
+        run: python -m py_compile src/ma_engine/eodhd_archive_bundle_v223.py src/ma_engine/eodhd_portable_archive_verifier_v1.py src/ma_engine/eodhd_external_attestation_v226_v227.py
       - name: Execute extracted portable verifier end to end
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
+      - name: Install Ed25519 test dependency
+        run: python -m pip install cryptography
+      - name: Run V226-V227 signed receipt intake tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_external_attestation_v226_v227.py" -v
       - name: Run portable export API integration
         working-directory: private-source
         env:
