@@ -11,8 +11,8 @@ permissions:
 
 jobs:
   validate:
-    name: \${{ matrix.os }} — exact-source trust lifecycle and human review
-    runs-on: \${{ matrix.os }}
+    name: ${{ matrix.os }} — exact-source trust lifecycle and human review
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     strategy:
       fail-fast: false
@@ -25,7 +25,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: 27c07ac3488d3036e266a9cae15762c121258f54
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
