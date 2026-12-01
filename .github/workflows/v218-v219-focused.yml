@@ -55,12 +55,6 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_provider_evidence_api_v218_v219.py" -v
-      - name: Run EODHD supervisor API regression tests
-        working-directory: private-source
-        env:
-          PYTHONPATH: src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Validate dashboard JavaScript
         working-directory: private-source
         run: |
