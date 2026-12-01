@@ -1,5 +1,5 @@
 name: V211-V214 adaptive research suite exact-source validation
-# Immutable source pin: 8b4c19ece92ec97a0b05f9d182d8d9e98a91a644
+# Immutable source pin: 24496186b2afa99dfcd1a149df9113166cce5fd6
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8b4c19ece92ec97a0b05f9d182d8d9e98a91a644
+          ref: 24496186b2afa99dfcd1a149df9113166cce5fd6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "8b4c19ece92ec97a0b05f9d182d8d9e98a91a644"
+          test "$actual" = "24496186b2afa99dfcd1a149df9113166cce5fd6"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -113,7 +113,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8b4c19ece92ec97a0b05f9d182d8d9e98a91a644
+          ref: 24496186b2afa99dfcd1a149df9113166cce5fd6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -123,7 +123,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "8b4c19ece92ec97a0b05f9d182d8d9e98a91a644"
+          $expected = "24496186b2afa99dfcd1a149df9113166cce5fd6"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
