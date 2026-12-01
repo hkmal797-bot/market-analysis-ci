@@ -49,6 +49,12 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+      - name: Run EODHD supervisor route regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Parse dashboard JavaScript and assert V216/V217 controls
         working-directory: private-source
         run: |
@@ -105,6 +111,12 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+      - name: Run EODHD supervisor route regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
       - name: Parse dashboard JavaScript and assert V216/V217 controls
         working-directory: private-source
         shell: pwsh
