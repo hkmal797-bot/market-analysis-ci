@@ -1,4 +1,4 @@
-name: V222-V223 exact-source archive recovery validation
+name: V224-V225 exact-source self-contained verifier validation
 
 on:
   push:
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e591693f0414196bf6d0ea396ef26af7812ea720
+          ref: 85ead154efd9f81f0a6a2ca589bc4f8987441d54
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "e591693f0414196bf6d0ea396ef26af7812ea720"
+          test "$actual" = "85ead154efd9f81f0a6a2ca589bc4f8987441d54"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -42,14 +42,14 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_archive_bundle_v223.py tools/automatic_strategy_supervisor_service_v177.py
-      - name: Run V222-V223 archive and bundle unit tests
+          python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_archive_bundle_v223.py src/ma_engine/eodhd_portable_archive_verifier_v1.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run V222-V224 archive and extracted-verifier end-to-end tests
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
-      - name: Run V223 dashboard export API integration test
+      - name: Run V223-V224 dashboard export API integration test
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -96,7 +96,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e591693f0414196bf6d0ea396ef26af7812ea720
+          ref: 85ead154efd9f81f0a6a2ca589bc4f8987441d54
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -106,7 +106,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "e591693f0414196bf6d0ea396ef26af7812ea720") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "85ead154efd9f81f0a6a2ca589bc4f8987441d54") { throw "Private source SHA mismatch: $actual" }
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -118,14 +118,14 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_archive_bundle_v223.py tools/automatic_strategy_supervisor_service_v177.py
-      - name: Run V222-V223 archive and bundle unit tests
+        run: python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_archive_bundle_v223.py src/ma_engine/eodhd_portable_archive_verifier_v1.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run V222-V224 archive and extracted-verifier end-to-end tests
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
-      - name: Run V223 dashboard export API integration test
+      - name: Run V223-V224 dashboard export API integration test
         working-directory: private-source
         env:
           PYTHONPATH: src
