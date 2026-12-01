@@ -1,0 +1,116 @@
+name: V232-V245 active supervisor research autonomy validation
+
+on:
+  push:
+    branches:
+      - main
+      - feature/v232-v245-exact-source-validation
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: \${{ matrix.os }} — V232-V245 exact-source validation
+    runs-on: \${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: a90593131be32ce7c34adff94207e0ffe0c39618
+          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "a90593131be32ce7c34adff94207e0ffe0c39618"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install cryptographic test dependency
+        run: python -m pip install cryptography
+      - name: Compile new control plane and active service
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/research_autonomy_fabric_v232_v245.py tools/automatic_strategy_supervisor_service_v177.py src/ma_engine/eodhd_trust_review_v230_v231.py
+      - name: Run V232-V245 research autonomy unit tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_research_autonomy_fabric_v232_v245.py" -v
+      - name: Run active V182 supervisor end-to-end integration tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_v232_v245_supervisor_integration.py" -v
+      - name: Run V230-V231 trust and manual-review regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_trust_review_v230_v231.py" -v
+          python -m unittest discover -s tests -p "test_v230_v231_api.py" -v
+      - name: Run V207-V214 Paper risk and adaptive research regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_paper_risk_intelligence_v209.py" -v
+          python -m unittest discover -s tests -p "test_adaptive_research_suite_http_v211_v214.py" -v
+          python -m unittest discover -s tests -p "test_research_intelligence_orchestrator_http_v210.py" -v
+      - name: Run signature, attestation, archive, and active-service regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_external_attestation_v226_v227.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_attestation_intake_v228_v229.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_bundle_api_v223.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+      - name: Validate dashboard JavaScript and V245 controls
+        working-directory: private-source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in (
+              "research-autonomy-v245-panel", "research-autonomy-v245-refresh",
+              "research-autonomy-v245-archive", "research-autonomy-v245-history",
+              "/api/research-autonomy/overview", "/api/research-autonomy/reviews",
+              "/api/research-intelligence/orchestrator", "/api/adaptive-research/suite",
+              "/api/paper-risk/receipts", "/api/paper-risk/policies",
+              "/api/paper-risk/assessments", "/api/paper-portfolio/assessments",
+          ):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
