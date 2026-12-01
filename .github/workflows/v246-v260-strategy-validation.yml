@@ -1,0 +1,143 @@
+name: V246-V260 independent strategy validation
+
+on:
+  push:
+    branches:
+      - main
+      - feature/v246-v260-validation-ci
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: \${{ matrix.os }} — V246-V260 exact-source validation
+    runs-on: \${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 68114062c3d2094eb0309821cc70f3a7896ff015
+          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "68114062c3d2094eb0309821cc70f3a7896ff015"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install cryptographic regression dependency
+        run: python -m pip install cryptography
+      - name: Compile validation engine, dashboard service and central fabric
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_validation_engine_v246_v260.py tools/adaptive_strategy_selection_v50.py tools/research_autonomy_fabric_v232_v245.py tools/automatic_strategy_supervisor_service_v177.py src/ma_engine/eodhd_trust_review_v230_v231.py
+      - name: Run V246-V260 validation engine invariants
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_validation_engine_v246_v260.py" -v
+      - name: Run V246-V260 active V182 supervisor API integration
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_v246_v260_active_supervisor_api.py" -v
+      - name: Verify final holdout never influences V50 candidate ranking
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_adaptive_strategy_selection_v50.py" -v
+      - name: Run V202-V205 robustness, persistence and unified candidate regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_catalog_selection_preview_v202.py" -v
+          python -m unittest discover -s tests -p "test_strategy_catalog_robustness_preview_v203.py" -v
+          python -m unittest discover -s tests -p "test_strategy_sequence_persistence_preview_v204.py" -v
+          python -m unittest discover -s tests -p "test_unified_strategy_candidate_assessment_v205.py" -v
+      - name: Run V232-V245 central research autonomy regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_research_autonomy_fabric_v232_v245.py" -v
+          python -m unittest discover -s tests -p "test_v232_v245_supervisor_integration.py" -v
+      - name: Run V230-V231 trust and reviewer-safety regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_trust_review_v230_v231.py" -v
+          python -m unittest discover -s tests -p "test_v230_v231_api.py" -v
+      - name: Run Paper risk and adaptive research regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_paper_risk_intelligence_v209.py" -v
+          python -m unittest discover -s tests -p "test_adaptive_research_suite_http_v211_v214.py" -v
+          python -m unittest discover -s tests -p "test_research_intelligence_orchestrator_http_v210.py" -v
+      - name: Run signature, attestation, archive and active-service regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_external_attestation_v226_v227.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_attestation_intake_v228_v229.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_bundle_api_v223.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+      - name: Validate dashboard JavaScript and V246-V260 controls
+        working-directory: private-source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in (
+              "research-autonomy-v245-panel",
+              "strategy-validation-v260-state",
+              "strategy-validation-v260-run",
+              "strategy-validation-v260-archive",
+              "strategy-validation-v260-history",
+              "/api/research-autonomy/strategy-validation",
+              "/api/research-autonomy/strategy-validation/reviews",
+              "final holdout",
+              "Final holdout is quarantined",
+          ):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
