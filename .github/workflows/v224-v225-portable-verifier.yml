@@ -1,0 +1,62 @@
+name: V224-V225 exact-source portable verifier validation
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 85ead154efd9f81f0a6a2ca589bc4f8987441d54
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "85ead154efd9f81f0a6a2ca589bc4f8987441d54"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile portable verifier and bundle modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile src/ma_engine/eodhd_archive_bundle_v223.py src/ma_engine/eodhd_portable_archive_verifier_v1.py
+      - name: Execute extracted portable verifier end to end
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
+      - name: Run portable export API integration
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_archive_bundle_api_v223.py" -v
+      - name: Run legacy archive API regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
