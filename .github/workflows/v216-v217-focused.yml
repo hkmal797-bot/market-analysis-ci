@@ -1,0 +1,134 @@
+name: V216-V217 exact-source focused validation
+
+on:
+  push:
+    branches:
+      - validate/v216-v217-exact-source
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-focused:
+    name: Ubuntu — V216/V217 API and dashboard
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout validation workflow
+        uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e0392f534026991d517f03078d8269d43a761a4c
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e0392f534026991d517f03078d8269d43a761a4c"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile changed Python service
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run focused supervisor API contract suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+      - name: Run EODHD supervisor route regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+      - name: Parse dashboard JavaScript and assert V216/V217 controls
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in ("provider-paper-connections-panel", "v217-paper-save", "v217-paper-connect", "v217-paper-delete"):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
+
+  windows-focused:
+    name: Windows — V216/V217 API and dashboard
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout validation workflow
+        uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e0392f534026991d517f03078d8269d43a761a4c
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne "e0392f534026991d517f03078d8269d43a761a4c") { throw "Private source SHA mismatch: $actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile changed Python service
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run focused supervisor API contract suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+      - name: Run EODHD supervisor route regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+      - name: Parse dashboard JavaScript and assert V216/V217 controls
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in ("provider-paper-connections-panel", "v217-paper-save", "v217-paper-connect", "v217-paper-delete"):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          '@ | python -
+          node --check dashboard-check.js
