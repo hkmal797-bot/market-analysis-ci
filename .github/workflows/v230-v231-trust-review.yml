@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - feature/v230-v231-exact-source-validation
   pull_request:
 
 permissions:
