@@ -129,3 +129,5 @@ jobs:
             "apps/research-command-center/automatic-supervisor-v177.html",
             "docs/architecture/STRATEGY_CATALOG_SELECTION_PREVIEW_V202.md"
           ) | ForEach-Object { Write-Output "$($_.Hash)  $($_.Path)" }
+
+# Trigger exact-source validation after helper workflow installation.
