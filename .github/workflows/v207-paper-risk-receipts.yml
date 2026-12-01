@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - .github/workflows/v207-paper-risk-receipts-dashboard.yml
+      - .github/workflows/v207-paper-risk-receipts.yml
   workflow_dispatch:
 
 permissions:
