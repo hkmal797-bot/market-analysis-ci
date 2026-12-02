@@ -2,49 +2,61 @@ name: EODHD demo connection test — exact source
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [ci/eodhd-demo-diagnostics-exact-source]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   exact-source:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/ci/eodhd-demo-diagnostics-exact-source') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            full_suite: true
+          - os: windows-latest
+            full_suite: false
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
     steps:
-      - name: Checkout exact main-repo source
+      - name: Checkout exact main-repo candidate source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d484104d46a776b20c26178e2e691e578a299d08
+          ref: e4be5e81bd57ef0b7a85d0bdb2e41bfb9f737ee5
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: source
           persist-credentials: false
           fetch-depth: 1
       - name: Verify exact source SHA
         working-directory: source
-        run: test "$(git rev-parse HEAD)" = "d484104d46a776b20c26178e2e691e578a299d08"
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e4be5e81bd57ef0b7a85d0bdb2e41bfb9f737ee5"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.13'
+          python-version: "3.13"
       - name: Install full-suite cryptographic dependency
+        if: matrix.full_suite
         run: python -m pip install cryptography
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - name: Focused demo probe tests
+      - name: Focused EODHD demo, adapter and archive tests
         working-directory: source
         env:
           PYTHONPATH: src:.
-        run: python -m unittest tests.test_eodhd_demo_connection_test_v1 -v
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest tests.test_eodhd_demo_connection_test_v1 tests.test_eodhd_intraday_adapter_v1 tests.test_eodhd_intraday_archive_v1 -v
       - name: Full Python test suite
+        if: matrix.full_suite
         working-directory: source
         env:
           PYTHONPATH: src:.
+          PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
       - name: Dashboard JavaScript syntax
+        if: matrix.full_suite
         working-directory: source
         run: |
           python -c "from pathlib import Path; import re; s=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(); Path('/tmp/dashboard.js').write_text('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>', s, re.S)))"
