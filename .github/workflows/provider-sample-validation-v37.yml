@@ -3,6 +3,8 @@ name: Provider Sample Validation V37 exact-source validation
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [ci/eodhd-source-gates-468-v1]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +12,7 @@ permissions:
 
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name == 'ci/eodhd-source-gates-468-v1') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -52,7 +54,7 @@ jobs:
           python -m unittest discover -s tests
 
   windows-contracts:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name == 'ci/eodhd-source-gates-468-v1') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
