@@ -2,7 +2,7 @@ name: MarketAnalysis_AI V56 Full Approved-Library Evaluation exact-source valida
 
 on:
   push:
-    branches: [main, feature/approved-library-evaluation-v56-ci]
+    branches: [main, feature/approved-library-evaluation-v56-ci, ci/v56-current-main-validation]
     paths: [".github/workflows/approved-library-evaluation-v56.yml"]
   pull_request:
     branches: [main]
@@ -12,13 +12,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: marketanalysis-v56-fa53b6c44a939285127802dbc8c7c411450a25c1
+  group: marketanalysis-v56-clean-validation-20261203
   cancel-in-progress: false
 
 jobs:
   ubuntu-full-suite:
     name: V56 — Ubuntu full deterministic suite
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/approved-library-evaluation-v56-ci')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V56]'))
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/approved-library-evaluation-v56-ci' || github.ref == 'refs/heads/ci/v56-current-main-validation')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V56]'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fa53b6c44a939285127802dbc8c7c411450a25c1
+          ref: 51115535aa49db2d4338c012a57d93935e988e11
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fa53b6c44a939285127802dbc8c7c411450a25c1"
+          test "$actual" = "51115535aa49db2d4338c012a57d93935e988e11"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -72,7 +72,7 @@ jobs:
 
   windows-v56-contracts:
     name: V56 — Windows full-library, provenance, HTTP and launcher contracts
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/approved-library-evaluation-v56-ci')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V56]'))
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/approved-library-evaluation-v56-ci' || github.ref == 'refs/heads/ci/v56-current-main-validation')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V56]'))
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
@@ -80,7 +80,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fa53b6c44a939285127802dbc8c7c411450a25c1
+          ref: 51115535aa49db2d4338c012a57d93935e988e11
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -90,7 +90,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "fa53b6c44a939285127802dbc8c7c411450a25c1") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "51115535aa49db2d4338c012a57d93935e988e11") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -113,4 +113,4 @@ jobs:
           python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
           python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
 
-# Exact immutable MarketAnalysis_AI source: fa53b6c44a939285127802dbc8c7c411450a25c1
+# Exact immutable MarketAnalysis_AI source: 51115535aa49db2d4338c012a57d93935e988e11
