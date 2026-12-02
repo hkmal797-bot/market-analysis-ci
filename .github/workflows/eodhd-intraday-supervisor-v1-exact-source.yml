@@ -1,4 +1,5 @@
 name: EODHD Intraday Supervisor V1 — exact-source validation
+# Contract revision: UTC-normalized snapshot binding
 
 on:
   pull_request:
