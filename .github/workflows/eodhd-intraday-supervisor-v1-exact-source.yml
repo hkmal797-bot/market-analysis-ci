@@ -1,4 +1,5 @@
 name: EODHD Intraday Supervisor V1 — exact-source validation
+# Contract revision: UTC-normalized snapshot binding
 
 on:
   pull_request:
@@ -17,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: dd75e3644d6d033d2a0664751295fcdd07fe5c3c
+          ref: a5b9dfa7578539ab217dfd914b0149c0484a1e27
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "dd75e3644d6d033d2a0664751295fcdd07fe5c3c"
+          test "$actual" = "a5b9dfa7578539ab217dfd914b0149c0484a1e27"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -39,6 +40,8 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m py_compile src/ma_engine/eodhd_intraday_admission_bridge_v1.py
+          python -m py_compile tests/test_eodhd_intraday_admission_bridge_v1.py
           python -m py_compile src/ma_engine/eodhd_intraday_adapter_v1.py
           python -m py_compile src/ma_engine/eodhd_intraday_archive_v1.py
           python -m py_compile src/ma_engine/intraday_decision_cycle_v1.py
@@ -60,7 +63,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: dd75e3644d6d033d2a0664751295fcdd07fe5c3c
+          ref: a5b9dfa7578539ab217dfd914b0149c0484a1e27
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -70,7 +73,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "dd75e3644d6d033d2a0664751295fcdd07fe5c3c") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "a5b9dfa7578539ab217dfd914b0149c0484a1e27") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -85,6 +88,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_archive_v1.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m unittest discover -s tests -p "test_eodhd_intraday_admission_bridge_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_adapter_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_archive_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_supervisor_api_v1.py" -v
