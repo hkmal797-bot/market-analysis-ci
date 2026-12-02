@@ -56,7 +56,6 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_provider_origin_intake_v473.py" -v
           python -m unittest discover -s tests -p "test_eodhd_provider_origin_service_v474.py" -v
           python -m unittest discover -s tests -p "test_eodhd_provider_origin_filesystem_v477.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_provider_origin_filesystem_v477.py" -v
       - name: Run complete deterministic repository suite
         working-directory: private-source
         env:
@@ -99,3 +98,4 @@ jobs:
         run: |
           python -m py_compile src/ma_engine/eodhd_provider_origin_filesystem_v477.py src/ma_engine/eodhd_provider_origin_attestation_v472.py src/ma_engine/eodhd_provider_origin_intake_v473.py tools/automatic_strategy_supervisor_service_v177.py tests/test_eodhd_provider_origin_filesystem_v477.py tests/test_eodhd_provider_origin_service_v474.py tests/test_eodhd_provider_origin_intake_v473.py
           python -m unittest discover -s tests -p "test_eodhd_provider_origin_service_v474.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_provider_origin_filesystem_v477.py" -v
