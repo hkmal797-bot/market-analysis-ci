@@ -1,0 +1,192 @@
+name: V197 Windows installer — exact current source
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [ci/v197-installer-current-main-f79852-v1]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/ci/v197-installer-current-main-f79852-v1') ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' &&
+       startsWith(github.event.pull_request.title, '[RUN_V197_INSTALLER]'))
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: f79852ba6f624a122bcef637387da6a8c3934376
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          $expected = "f79852ba6f624a122bcef637387da6a8c3934376"
+          if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2
+
+      - name: Validate V197 installer and application contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          $patterns = @(
+            "test_windows_installer_v197.py",
+            "test_data_admission_case_v301_v330.py",
+            "test_data_admission_case_api_v301_v330.py",
+            "test_strategy_evidence_replay_v261_v280.py",
+            "test_raw_market_data_bridge_v281_v300.py",
+            "test_raw_market_data_bridge_active_api_v281_v300.py",
+            "test_integrated_regime_control_v1.py",
+            "test_regime_aware_research_v1.py",
+            "test_regime_risk_v1.py",
+            "test_paper_risk_intelligence_v209.py",
+            "test_paper_risk_policy_v208.py",
+            "test_strategy_intelligence_lab_v1.py",
+            "test_eodhd_demo_connection_test_v1.py",
+            "test_eodhd_intraday_archive_v1.py"
+          )
+          foreach ($pattern in $patterns) {
+            $matches = Get-ChildItem -Path tests -Filter $pattern -File
+            if ($matches.Count -eq 0) { throw "EXPECTED_TEST_GROUP_MISSING=$pattern" }
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { throw "WINDOWS_TEST_GROUP_FAILED=$pattern" }
+            Write-Output "WINDOWS_TEST_GROUP=PASS PATTERN=$pattern"
+          }
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "INNO_SETUP_COMPILER_NOT_FOUND" }
+          Write-Output "INNO_SETUP_COMPILER=$iscc"
+
+      - name: Stage exact tracked application source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V197_Source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/packaging/windows/MarketAnalysis_AI_V197.iss",
+            "package/START_MARKETANALYSIS_AI.bat",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "package/tools/runtime_bootstrap_v183.py",
+            "package/tools/launch_marketanalysis_ai_v182.py",
+            "package/tools/automatic_strategy_supervisor_service_v177.py",
+            "package/src/ma_engine/eodhd_admission_case_v301_v330.py",
+            "package/tools/strategy_evidence_replay_v261_v280.py",
+            "package/tools/raw_market_data_bridge_v281_v300.py",
+            "package/apps/research-command-center/automatic-supervisor-v177.html",
+            "package/docs/EODHD_PRODUCT_SOURCE_MATRIX_V1.md"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "REQUIRED_PACKAGE_FILE_MISSING=$item" }
+          }
+          Write-Output "EXACT_SOURCE_STAGED=$((Resolve-Path package).Path)"
+
+      - name: Compile V197 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          $staging = (Resolve-Path package).Path
+          & $iscc "/DSourceDir=$staging" "packaging\windows\MarketAnalysis_AI_V197.iss"
+          if ($LASTEXITCODE -ne 0) { throw "INNO_SETUP_COMPILATION_FAILED" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V197_Setup.exe"
+          if (!(Test-Path $installer)) {
+            $installer = "MarketAnalysis_AI_V197_Setup.exe"
+            if (!(Test-Path $installer)) { throw "V197_INSTALLER_OUTPUT_MISSING" }
+          }
+          Copy-Item $installer "MarketAnalysis_AI_V197_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V197_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V197_Setup.exe" | Set-Content "MarketAnalysis_AI_V197_Setup.exe.sha256"
+          Write-Output "V197_INSTALLER_SHA256=$hash"
+
+      - name: Silent install, inspect, and uninstall
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V197_Setup.exe").Path
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V197_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysis_AI_V197_UserData_Sentinel.txt"
+          Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V197_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
+          $required = @(
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "tools/runtime_bootstrap_v183.py",
+            "tools/launch_marketanalysis_ai_v182.py",
+            "tools/automatic_strategy_supervisor_service_v177.py",
+            "src/ma_engine/eodhd_admission_case_v301_v330.py",
+            "tools/strategy_evidence_replay_v261_v280.py",
+            "tools/raw_market_data_bridge_v281_v300.py",
+            "apps/research-command-center/automatic-supervisor-v177.html",
+            "docs/EODHD_PRODUCT_SOURCE_MATRIX_V1.md"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installDir $relative))) {
+              throw "INSTALLED_FILE_MISSING=$relative"
+            }
+          }
+          $dashboard = Get-Content (Join-Path $installDir "apps/research-command-center/automatic-supervisor-v177.html") -Raw
+          foreach ($marker in @(
+            "ma-compact-shell",
+            "ma-focus-title",
+            "ma-advanced-workspace",
+            "SYNTHETIC • NOT MARKET DATA",
+            "Data Admission Case"
+          )) {
+            if (!$dashboard.Contains($marker)) { throw "INSTALLED_DASHBOARD_MARKER_MISSING=$marker" }
+          }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V197_UNINSTALLER_MISSING" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V197_SILENT_UNINSTALL_FAILED=$($remove.ExitCode)" }
+          if (Test-Path $installDir) { throw "V197_INSTALL_DIRECTORY_REMAINS" }
+          if (!(Test-Path $sentinel)) { throw "UNINSTALLER_TOUCHED_UNRELATED_USER_DATA" }
+          Write-Output "V197_SILENT_INSTALL_UNINSTALL=PASS"
+          Write-Output "USER_DATA_PRESERVATION=PASS"
+
+      - name: Upload verified installer and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V197_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V197_Setup.exe
+            private-source/MarketAnalysis_AI_V197_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
