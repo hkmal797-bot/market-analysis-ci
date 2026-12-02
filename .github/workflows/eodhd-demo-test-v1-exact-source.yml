@@ -16,7 +16,7 @@ jobs:
             full_suite: true
           - os: windows-latest
             full_suite: false
-    runs-on: \${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 35
     steps:
       - name: Checkout exact main-repo candidate source
@@ -24,7 +24,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: e4be5e81bd57ef0b7a85d0bdb2e41bfb9f737ee5
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: source
           persist-credentials: false
           fetch-depth: 1
