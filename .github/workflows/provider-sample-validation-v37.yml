@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4690430e7b1de1a467c02f3bc6145acd18345710
+          ref: e1bbc017f9b7360a0e595245f40a919e6376fc62
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,13 +27,21 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4690430e7b1de1a467c02f3bc6145acd18345710"
+          test "$actual" = "e1bbc017f9b7360a0e595245f40a919e6376fc62"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install existing crypto dependency
         run: python -m pip install "cryptography>=44,<48"
+      - name: Compile and run focused EODHD source-gate regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_dataset_admission_v1.py
+          python -m unittest tests.test_eodhd_rights_admission_readiness_v1 tests.test_eodhd_dataset_admission_v1 -v
       - name: Compile and run complete deterministic suite
         working-directory: private-source
         env:
@@ -52,7 +60,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4690430e7b1de1a467c02f3bc6145acd18345710
+          ref: e1bbc017f9b7360a0e595245f40a919e6376fc62
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -62,7 +70,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "4690430e7b1de1a467c02f3bc6145acd18345710") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "e1bbc017f9b7360a0e595245f40a919e6376fc62") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -81,3 +89,5 @@ jobs:
           python -m unittest discover -s tests -p "test_provider_research_shortlist_v36.py"
           python -m unittest discover -s tests -p "test_provider_evaluation_center_v35.py"
           python -m unittest discover -s tests -p "test_system_center_v20.py"
+          python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py"
+          python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py"
