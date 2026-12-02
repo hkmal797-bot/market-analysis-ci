@@ -1,0 +1,42 @@
+name: EODHD demo connection test — exact source
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact main-repo source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 59321286988a74691df942e96ba9418a85e77c3d
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: source
+        run: test "$(git rev-parse HEAD)" = "59321286988a74691df942e96ba9418a85e77c3d"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.13'
+      - name: Focused demo probe tests
+        working-directory: source
+        env:
+          PYTHONPATH: src:.
+        run: python -m unittest tests.test_eodhd_demo_connection_test_v1 -v
+      - name: Full Python test suite
+        working-directory: source
+        env:
+          PYTHONPATH: src:.
+        run: python -m unittest discover -s tests -v
+      - name: Dashboard JavaScript syntax
+        working-directory: source
+        run: node --check <(python -c "from pathlib import Path; import re; s=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(); print('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>', s, re.S)))")
