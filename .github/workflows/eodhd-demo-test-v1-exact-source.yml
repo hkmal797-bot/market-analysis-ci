@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 065121c3e5c2ac8ef48fe9228197f401c1954b43
+          ref: cbb571dec7af364f92b738d819654bf15d4010eb
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
       - name: Verify exact source SHA
         working-directory: source
         shell: bash
-        run: test "$(git rev-parse HEAD)" = "065121c3e5c2ac8ef48fe9228197f401c1954b43"
+        run: test "$(git rev-parse HEAD)" = "cbb571dec7af364f92b738d819654bf15d4010eb"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -72,7 +72,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 065121c3e5c2ac8ef48fe9228197f401c1954b43
+          ref: cbb571dec7af364f92b738d819654bf15d4010eb
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: source
           persist-credentials: false
@@ -80,7 +80,7 @@ jobs:
       - name: Verify exact source SHA
         working-directory: source
         shell: bash
-        run: test "$(git rev-parse HEAD)" = "065121c3e5c2ac8ef48fe9228197f401c1954b43"
+        run: test "$(git rev-parse HEAD)" = "cbb571dec7af364f92b738d819654bf15d4010eb"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
