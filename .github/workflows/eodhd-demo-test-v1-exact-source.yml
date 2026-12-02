@@ -2,6 +2,8 @@ name: EODHD demo connection test — exact source
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [ci/eodhd-identical-retry-exact-source-v1]
   workflow_dispatch:
 permissions:
   contents: read
@@ -9,6 +11,8 @@ jobs:
   ubuntu-full-suite:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/ci/eodhd-identical-retry-exact-source-v1') ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' &&
        startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
@@ -56,6 +60,8 @@ jobs:
   windows-archive-regressions:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/ci/eodhd-identical-retry-exact-source-v1') ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' &&
        startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
