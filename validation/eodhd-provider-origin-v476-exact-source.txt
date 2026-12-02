@@ -1,0 +1,1 @@
+Trigger-only validation. The merged workflow checks out MarketAnalysis_AI commit 9eca270d7eab052ae8fe3275d8fca72bfbd65885 and runs the V472–V476 contract tests plus the full deterministic suite.
