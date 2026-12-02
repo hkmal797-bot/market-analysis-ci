@@ -32,6 +32,7 @@ jobs:
           fetch-depth: 1
       - name: Verify exact source SHA
         working-directory: source
+        shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "e4be5e81bd57ef0b7a85d0bdb2e41bfb9f737ee5"
@@ -46,7 +47,7 @@ jobs:
       - name: Focused EODHD demo, adapter and archive tests
         working-directory: source
         env:
-          PYTHONPATH: src:.
+          PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest tests.test_eodhd_demo_connection_test_v1 tests.test_eodhd_intraday_adapter_v1 tests.test_eodhd_intraday_archive_v1 -v
@@ -54,7 +55,7 @@ jobs:
         if: matrix.full_suite
         working-directory: source
         env:
-          PYTHONPATH: src:.
+          PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
       - name: Dashboard JavaScript syntax
