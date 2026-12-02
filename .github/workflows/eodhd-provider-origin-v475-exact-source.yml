@@ -40,7 +40,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/automatic_strategy_supervisor_service_v177.py
-          python -m py_compile tests/test_eodhd_provider_origin_service_v475.py
+          python -m py_compile tests/test_eodhd_provider_origin_service_v474.py
       - name: Run V472–V475 provider-origin contracts
         working-directory: private-source
         env:
@@ -49,7 +49,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_eodhd_provider_origin_attestation_v472.py" -v
           python -m unittest discover -s tests -p "test_eodhd_provider_origin_intake_v473.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_provider_origin_service_v475.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_provider_origin_service_v474.py" -v
       - name: Run complete deterministic repository suite
         working-directory: private-source
         env:
@@ -90,5 +90,5 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/automatic_strategy_supervisor_service_v177.py tests/test_eodhd_provider_origin_service_v475.py
-          python -m unittest discover -s tests -p "test_eodhd_provider_origin_service_v475.py" -v
+          python -m py_compile tools/automatic_strategy_supervisor_service_v177.py tests/test_eodhd_provider_origin_service_v474.py
+          python -m unittest discover -s tests -p "test_eodhd_provider_origin_service_v474.py" -v
