@@ -3,6 +3,8 @@ name: V197 Windows installer — exact current source
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [ci/v197-installer-current-main-f79852-v1]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +14,8 @@ jobs:
   windows-installer:
     if: >-
       github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' &&
+       github.ref == 'refs/heads/ci/v197-installer-current-main-f79852-v1') ||
       (github.event_name == 'pull_request' &&
        github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' &&
        startsWith(github.event.pull_request.title, '[RUN_V197_INSTALLER]'))
