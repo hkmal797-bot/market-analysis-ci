@@ -1,0 +1,1 @@
+This marker commit exists only to ensure the exact-source validation PR has a concrete changed file. The test workflow checks out the pinned MarketAnalysis_AI source SHA; this note is not part of that source.
