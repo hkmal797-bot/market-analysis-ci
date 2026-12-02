@@ -49,3 +49,5 @@ jobs:
         run: |
           python -c "from pathlib import Path; import re; s=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(); Path('/tmp/dashboard.js').write_text('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>', s, re.S)))"
           node --check /tmp/dashboard.js
+
+# Exact-source run refresh for MarketAnalysis_AI diagnostics commit d484104d46a776b20c26178e2e691e578a299d08.
