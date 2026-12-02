@@ -17,14 +17,14 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d484104d46a776b20c26178e2e691e578a299d08
+          ref: c756a89a8fc4ff663a7bc1b2937031a5a5c5090f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: source
           persist-credentials: false
           fetch-depth: 1
       - name: Verify exact source SHA
         working-directory: source
-        run: test "$(git rev-parse HEAD)" = "d484104d46a776b20c26178e2e691e578a299d08"
+        run: test "$(git rev-parse HEAD)" = "c756a89a8fc4ff663a7bc1b2937031a5a5c5090f"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -50,4 +50,4 @@ jobs:
           python -c "from pathlib import Path; import re; s=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(); Path('/tmp/dashboard.js').write_text('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>', s, re.S)))"
           node --check /tmp/dashboard.js
 
-# Exact-source run refresh for MarketAnalysis_AI diagnostics commit d484104d46a776b20c26178e2e691e578a299d08.
+# Exact-source run refresh for MarketAnalysis_AI diagnostics commit c756a89a8fc4ff663a7bc1b2937031a5a5c5090f.
