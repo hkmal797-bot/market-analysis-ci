@@ -3,6 +3,8 @@ name: Provider Sample Validation V37 exact-source validation
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [ci/eodhd-source-gates-468-v1]
   workflow_dispatch:
 
 permissions:
@@ -10,7 +12,7 @@ permissions:
 
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name == 'ci/eodhd-source-gates-468-v1') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -18,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4690430e7b1de1a467c02f3bc6145acd18345710
+          ref: e8eecc9ab83ab95248787a91c15cd5e310edf381
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,13 +29,21 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4690430e7b1de1a467c02f3bc6145acd18345710"
+          test "$actual" = "e8eecc9ab83ab95248787a91c15cd5e310edf381"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install existing crypto dependency
         run: python -m pip install "cryptography>=44,<48"
+      - name: Compile and run focused EODHD source-gate regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_dataset_admission_v1.py
+          python -m unittest tests.test_eodhd_rights_admission_readiness_v1 tests.test_eodhd_dataset_admission_v1 -v
       - name: Compile and run complete deterministic suite
         working-directory: private-source
         env:
@@ -44,7 +54,7 @@ jobs:
           python -m unittest discover -s tests
 
   windows-contracts:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_name == 'ci/eodhd-source-gates-468-v1') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PROVIDER_SAMPLE_V37]'))
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -52,7 +62,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4690430e7b1de1a467c02f3bc6145acd18345710
+          ref: e8eecc9ab83ab95248787a91c15cd5e310edf381
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -62,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "4690430e7b1de1a467c02f3bc6145acd18345710") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "e8eecc9ab83ab95248787a91c15cd5e310edf381") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -81,3 +91,5 @@ jobs:
           python -m unittest discover -s tests -p "test_provider_research_shortlist_v36.py"
           python -m unittest discover -s tests -p "test_provider_evaluation_center_v35.py"
           python -m unittest discover -s tests -p "test_system_center_v20.py"
+          python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py"
+          python -m unittest discover -s tests -p "test_eodhd_dataset_admission_v1.py"
