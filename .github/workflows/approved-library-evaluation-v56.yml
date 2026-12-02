@@ -72,7 +72,7 @@ jobs:
 
   windows-v56-contracts:
     name: V56 — Windows full-library, provenance, HTTP and launcher contracts
-    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/approved-library-evaluation-v56-ci')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V56]'))
+    if: (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/approved-library-evaluation-v56-ci' || github.ref == 'refs/heads/ci/v56-current-main-validation')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V56]'))
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
