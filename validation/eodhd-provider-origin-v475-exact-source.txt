@@ -1,0 +1,1 @@
+Validation trigger only. The workflow in main pins MarketAnalysis_AI source SHA 16490c7bb172477730870301a11e3db70a1bacde. No source code is copied or modified in this helper repository.
