@@ -44,4 +44,6 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Dashboard JavaScript syntax
         working-directory: source
-        run: node --check <(python -c "from pathlib import Path; import re; s=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(); print('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>', s, re.S)))")
+        run: |
+          python -c "from pathlib import Path; import re; s=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(); Path('/tmp/dashboard.js').write_text('\\n'.join(re.findall(r'<script[^>]*>(.*?)</script>', s, re.S)))"
+          node --check /tmp/dashboard.js
