@@ -2,12 +2,14 @@ name: EODHD demo connection test — exact source
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [ci/eodhd-demo-diagnostics-exact-source]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   exact-source:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/ci/eodhd-demo-diagnostics-exact-source') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_EODHD_DEMO_TEST_V1]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
