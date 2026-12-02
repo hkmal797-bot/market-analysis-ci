@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: marketanalysis-v56-51115535aa49db2d4338c012a57d93935e988e11
+  group: marketanalysis-v56-clean-validation-20261203
   cancel-in-progress: false
 
 jobs:
