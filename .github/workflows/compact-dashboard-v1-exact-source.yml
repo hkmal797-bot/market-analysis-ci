@@ -20,7 +20,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: dbd96a2f7fdfcc0738edb0b9422a6e4843e938e0
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
@@ -85,7 +85,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: dbd96a2f7fdfcc0738edb0b9422a6e4843e938e0
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
