@@ -1,4 +1,4 @@
-name: V490 EODHD archive readiness exact-source validation
+name: V492 integrated research readiness exact-source validation
 # Immutable private source pin for this validation run.
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e5ce34a2b33f62125c583bfe28faf064a5b16a1c
+          ref: 46dfc03f4aae71b037a06a1a817e283c8b66bf6f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "e5ce34a2b33f62125c583bfe28faf064a5b16a1c"
+          test "$actual" = "46dfc03f4aae71b037a06a1a817e283c8b66bf6f"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -43,14 +43,14 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
-      - name: Compile V490 and local API
+      - name: Compile V492 and local API
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/eodhd_archive_readiness_v490.py tools/local_server.py tests/test_eodhd_archive_readiness_v490.py
-      - name: Run V490 and existing intraday/regime regressions
+          python -m py_compile tools/research_readiness_v492.py tools/eodhd_archive_readiness_v490.py tools/local_server.py tests/test_research_readiness_v492.py tests/test_eodhd_archive_readiness_v490.py
+      - name: Run V492 and existing intraday/regime regressions
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -59,6 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           patterns=(
+            "test_research_readiness_v492.py"
             "test_eodhd_archive_readiness_v490.py"
             "test_eodhd_archive_readiness_dashboard_v490.py"
             "test_eodhd_intraday_archive_v1.py"
@@ -71,6 +72,14 @@ jobs:
           for pattern in "${patterns[@]}"; do
             python -m unittest discover -s tests -p "$pattern" -v
           done
+      - name: Install deterministic test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
       - name: Validate compact dashboard JavaScript and four-button limit
         working-directory: private-source
         run: |
@@ -81,7 +90,7 @@ jobs:
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
           assert len(re.findall(r"<button\b", html, flags=re.IGNORECASE)) == 4
-          for marker in ("data-archive-state", "data-archive-note", "/api/eodhd/intraday-readiness", "V490"):
+          for marker in ("data-archive-state", "data-archive-note", "/api/eodhd/intraday-readiness", "/api/research-readiness?symbol=", "INTEGRATED_RESEARCH_READINESS_V492", "V490"):
               assert marker in html
           Path("/tmp/v490-dashboard.js").write_text(scripts[0], encoding="utf-8")
           print("V490_FOUR_BUTTON_DASHBOARD=PASS")
@@ -101,7 +110,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e5ce34a2b33f62125c583bfe28faf064a5b16a1c
+          ref: 46dfc03f4aae71b037a06a1a817e283c8b66bf6f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -111,7 +120,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "e5ce34a2b33f62125c583bfe28faf064a5b16a1c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "46dfc03f4aae71b037a06a1a817e283c8b66bf6f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -119,13 +128,13 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "22"
-      - name: Compile V490 and local API
+      - name: Compile V492 and local API
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/eodhd_archive_readiness_v490.py tools/local_server.py tests/test_eodhd_archive_readiness_v490.py
-      - name: Run V490 and existing intraday/regime regressions
+        run: python -m py_compile tools/research_readiness_v492.py tools/eodhd_archive_readiness_v490.py tools/local_server.py tests/test_research_readiness_v492.py tests/test_eodhd_archive_readiness_v490.py
+      - name: Run V492 and existing intraday/regime regressions
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -133,6 +142,7 @@ jobs:
         shell: pwsh
         run: |
           $patterns = @(
+            "test_research_readiness_v492.py",
             "test_eodhd_archive_readiness_v490.py",
             "test_eodhd_archive_readiness_dashboard_v490.py",
             "test_eodhd_intraday_archive_v1.py",
@@ -149,8 +159,8 @@ jobs:
       - name: Validate compact dashboard JavaScript and four-button limit
         working-directory: private-source
         run: |
-          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\b',h,flags=re.IGNORECASE))==4; assert 'data-archive-state' in h; assert '/api/eodhd/intraday-readiness' in h; Path('v490-dashboard.js').write_text(s[0],encoding='utf-8')"
-          node --check v490-dashboard.js
+          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\b',h,flags=re.IGNORECASE))==4; assert 'data-archive-state' in h; assert '/api/eodhd/intraday-readiness' in h; assert '/api/research-readiness?symbol=' in h; assert 'INTEGRATED_RESEARCH_READINESS_V492' in h; Path('v492-dashboard.js').write_text(s[0],encoding='utf-8')"
+          node --check v492-dashboard.js
       - name: Hash exact V490 deliverables
         working-directory: private-source
         shell: pwsh
