@@ -60,7 +60,7 @@ jobs:
         run: |
           set -euo pipefail
           patterns=(
-            "test_research_readiness_v492.py",
+            "test_research_readiness_v492.py"
             "test_v492_dashboard_integration.py"
             "test_regime_stability_v487.py"
             "test_adaptive_research_suite_v211_v214.py"
