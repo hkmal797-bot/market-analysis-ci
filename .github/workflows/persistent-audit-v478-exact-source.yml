@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 41e477e21bd9fa107d64e0f3db0b238675e2ffdd
+          ref: fa303e471371f1d7e06e544e10678409c44fb508
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "41e477e21bd9fa107d64e0f3db0b238675e2ffdd"
+          test "$actual" = "fa303e471371f1d7e06e544e10678409c44fb508"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -66,7 +66,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 41e477e21bd9fa107d64e0f3db0b238675e2ffdd
+          ref: fa303e471371f1d7e06e544e10678409c44fb508
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -77,7 +77,7 @@ jobs:
         run: |
           $sourcePath = Join-Path $env:GITHUB_WORKSPACE "private-source"
           $actual = git -C $sourcePath rev-parse HEAD
-          if ($actual -ne "41e477e21bd9fa107d64e0f3db0b238675e2ffdd") { throw "Unexpected private source SHA: $actual" }
+          if ($actual -ne "fa303e471371f1d7e06e544e10678409c44fb508") { throw "Unexpected private source SHA: $actual" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
