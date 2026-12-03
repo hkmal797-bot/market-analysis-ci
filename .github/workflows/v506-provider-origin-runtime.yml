@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c39718a25a98a2320a21fca1969d38e26e7b97a6
+          ref: ad9410c53c9be0f158e6f078db3e2b756744badc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "c39718a25a98a2320a21fca1969d38e26e7b97a6"
+          test "$actual" = "ad9410c53c9be0f158e6f078db3e2b756744badc"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -41,7 +41,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/provider_origin_service_v506.py tools/research_command_center_readiness_v501.py tools/local_server.py
+          python -m py_compile tools/provider_origin_service_v506.py tools/market_evidence_to_risk_gate_v506.py tools/research_command_center_readiness_v501.py tools/local_server.py
           python - <<'PY'
           from pathlib import Path
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
@@ -88,7 +88,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "c39718a25a98a2320a21fca1969d38e26e7b97a6") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "ad9410c53c9be0f158e6f078db3e2b756744badc") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
