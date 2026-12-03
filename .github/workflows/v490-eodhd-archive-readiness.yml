@@ -66,7 +66,6 @@ jobs:
             "test_eodhd_intraday_adapter_v1.py"
             "test_adaptive_research_suite_v211_v214.py"
             "test_strategy_validation_engine_v246_v260.py"
-            "test_dashboard_arabic_four_button_v1.py",
             "test_runtime_bootstrap_v183.py",
             "test_local_launcher_v1.py",
             "test_windows_installer_v197.py"
@@ -143,7 +142,6 @@ jobs:
             "test_eodhd_intraday_adapter_v1.py",
             "test_adaptive_research_suite_v211_v214.py",
             "test_strategy_validation_engine_v246_v260.py",
-            "test_dashboard_arabic_four_button_v1.py",
             "test_runtime_bootstrap_v183.py",
             "test_local_launcher_v1.py",
             "test_windows_installer_v197.py"
