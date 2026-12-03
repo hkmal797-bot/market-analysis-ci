@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e15493c01e0278b42b091af9ee5baa185d9b98ee
+          ref: 2574f4cadbff18ff600a0f394b75fd24beb634d3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "e15493c01e0278b42b091af9ee5baa185d9b98ee"
+          test "$actual" = "2574f4cadbff18ff600a0f394b75fd24beb634d3"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -61,7 +61,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
-          python -m unittest discover -s tests -p "test_v501_command_center_http.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
           python -m unittest discover -s tests -p "test_v500_independent_evidence_http.py" -v
           python -m unittest discover -s tests -p "test_v494_local_end_to_end.py" -v
       - name: Install deterministic suite dependencies
@@ -81,7 +81,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e15493c01e0278b42b091af9ee5baa185d9b98ee
+          ref: 2574f4cadbff18ff600a0f394b75fd24beb634d3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -91,7 +91,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "e15493c01e0278b42b091af9ee5baa185d9b98ee") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "2574f4cadbff18ff600a0f394b75fd24beb634d3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
@@ -105,7 +105,7 @@ jobs:
           python -m py_compile tools/research_command_center_readiness_v501.py tools/local_server.py
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V501_UNIT_TESTS_FAILED" }
-          python -m unittest discover -s tests -p "test_v501_command_center_http.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V501_HTTP_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_v500_independent_evidence_http.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V500_HTTP_TESTS_FAILED" }
