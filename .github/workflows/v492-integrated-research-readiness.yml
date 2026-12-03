@@ -1,4 +1,5 @@
 name: V492 integrated research readiness — exact-source validation
+# V492 exact-source trigger refresh
 
 on:
   push:
