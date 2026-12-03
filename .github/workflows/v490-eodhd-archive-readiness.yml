@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   ubuntu:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V490_EODHD_ARCHIVE_READINESS]'))
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V490_EODHD_ARCHIVE_READINESS]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -92,7 +92,7 @@ jobs:
         run: sha256sum tools/eodhd_archive_readiness_v490.py tools/local_server.py apps/research-command-center/index.html tests/test_eodhd_archive_readiness_v490.py tests/test_eodhd_archive_readiness_dashboard_v490.py docs/architecture/EODHD_ARCHIVE_READINESS_V490.md
 
   windows:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V490_EODHD_ARCHIVE_READINESS]'))
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V490_EODHD_ARCHIVE_READINESS]'))
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
