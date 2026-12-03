@@ -108,7 +108,7 @@ jobs:
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
-          assert len(re.findall(r"<button\\b", html, flags=re.IGNORECASE)) == 4
+          assert len(re.findall(r"<button\b", html, flags=re.IGNORECASE)) == 4
           for marker in ("current-regime-state", "regime_evidence", "بوابات V488", "V487"):
               assert marker in html
           Path("/tmp/marketanalysis-compact-dashboard.js").write_text(scripts[0], encoding="utf-8")
@@ -197,7 +197,7 @@ jobs:
         run: |
           python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; Path('dashboard-validation.js').write_text(s[0],encoding='utf-8'); assert 'adaptive-research-v211-v214-panel' in h; assert 'Paper orders · Disabled' in h; assert 'Live · Disabled' in h"
           node --check dashboard-validation.js
-          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\\b',h,flags=re.IGNORECASE))==4; assert 'current-regime-state' in h; assert 'regime_evidence' in h; Path('compact-dashboard-check.js').write_text(s[0],encoding='utf-8')"
+          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\b',h,flags=re.IGNORECASE))==4; assert 'current-regime-state' in h; assert 'regime_evidence' in h; Path('compact-dashboard-check.js').write_text(s[0],encoding='utf-8')"
           node --check compact-dashboard-check.js
       - name: Hash exact V211-V214 deliverables
         working-directory: private-source
