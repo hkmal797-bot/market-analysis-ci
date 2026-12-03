@@ -1,0 +1,1 @@
+Pinned MarketAnalysis_AI source SHA: 1592af4c7f958e71e4ec8b6d60f678ce3a3e1dee. This revision serves the Arabic four-button dashboard at root and preserves the previous full research UI at /workspaces.
