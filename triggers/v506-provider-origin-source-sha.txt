@@ -1,0 +1,2 @@
+MarketAnalysis_AI source SHA: c39718a25a98a2320a21fca1969d38e26e7b97a6
+Validation: V506 active provider-origin runtime bridge
