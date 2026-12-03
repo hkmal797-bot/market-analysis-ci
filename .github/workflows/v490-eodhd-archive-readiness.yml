@@ -1,6 +1,9 @@
 name: V490 EODHD archive readiness exact-source validation
 # Immutable private source pin for this validation run.
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/v490-eodhd-archive-readiness.yml]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -77,7 +80,7 @@ jobs:
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
-          assert len(re.findall(r"<button\\b", html, flags=re.IGNORECASE)) == 4
+          assert len(re.findall(r"<button\b", html, flags=re.IGNORECASE)) == 4
           for marker in ("data-archive-state", "data-archive-note", "/api/eodhd/intraday-readiness", "V490"):
               assert marker in html
           Path("/tmp/v490-dashboard.js").write_text(scripts[0], encoding="utf-8")
@@ -146,7 +149,7 @@ jobs:
       - name: Validate compact dashboard JavaScript and four-button limit
         working-directory: private-source
         run: |
-          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\\b',h,flags=re.IGNORECASE))==4; assert 'data-archive-state' in h; assert '/api/eodhd/intraday-readiness' in h; Path('v490-dashboard.js').write_text(s[0],encoding='utf-8')"
+          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\b',h,flags=re.IGNORECASE))==4; assert 'data-archive-state' in h; assert '/api/eodhd/intraday-readiness' in h; Path('v490-dashboard.js').write_text(s[0],encoding='utf-8')"
           node --check v490-dashboard.js
       - name: Hash exact V490 deliverables
         working-directory: private-source
