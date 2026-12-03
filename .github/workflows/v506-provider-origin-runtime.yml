@@ -101,11 +101,13 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/provider_origin_service_v506.py tools/research_command_center_readiness_v501.py tools/local_server.py
+          python -m py_compile tools/provider_origin_service_v506.py tools/market_evidence_to_risk_gate_v506.py tools/research_command_center_readiness_v501.py tools/local_server.py
           python -m unittest discover -s tests -p "test_provider_origin_service_v506.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V506_PROVIDER_ORIGIN_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V502_RISK_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V506_RISK_EVIDENCE_GATE_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V501_READINESS_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
