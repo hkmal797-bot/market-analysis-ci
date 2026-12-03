@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d21ddbe22a90b6f367538bb1c8c2b455a0cf5e34
+          ref: f4b14d155109b8ab3fee40b66440a2411819c5ed
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -29,7 +29,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d21ddbe22a90b6f367538bb1c8c2b455a0cf5e34"
+          test "$actual" = "f4b14d155109b8ab3fee40b66440a2411819c5ed"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -78,7 +78,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d21ddbe22a90b6f367538bb1c8c2b455a0cf5e34
+          ref: f4b14d155109b8ab3fee40b66440a2411819c5ed
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -89,7 +89,7 @@ jobs:
         run: |
           $sourcePath = Join-Path $env:GITHUB_WORKSPACE "private-source"
           $actual = git -C $sourcePath rev-parse HEAD
-          if ($actual -ne "d21ddbe22a90b6f367538bb1c8c2b455a0cf5e34") { throw "Unexpected private source SHA: $actual" }
+          if ($actual -ne "f4b14d155109b8ab3fee40b66440a2411819c5ed") { throw "Unexpected private source SHA: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -112,10 +112,15 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_dashboard_arabic_four_button_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_strategy_validation_engine_v246_v260.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_regime_stability_v487.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_regime_conditioned_strategy_selection_v332.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate dashboard JavaScript syntax
         working-directory: private-source
         shell: pwsh
