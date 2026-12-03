@@ -1,5 +1,5 @@
 name: V211-V214 adaptive research suite exact-source validation
-# Immutable source pin: 869271ef7bd510022a3ca4a97b7012cfe72f39d2
+# Immutable source pin: 056f9849cc52480c09dcc22894889ade4b1cf3f8
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 869271ef7bd510022a3ca4a97b7012cfe72f39d2
+          ref: 056f9849cc52480c09dcc22894889ade4b1cf3f8
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "869271ef7bd510022a3ca4a97b7012cfe72f39d2"
+          test "$actual" = "056f9849cc52480c09dcc22894889ade4b1cf3f8"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -48,7 +48,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/adaptive_research_suite_v211_v214.py tools/research_intelligence_orchestrator_v210.py tools/local_server.py tools/strategy_validation_engine_v246_v260.py src/marketanalysis_ai/regime_stability_v487.py
+        run: python -m py_compile tools/adaptive_research_suite_v211_v214.py tools/research_intelligence_orchestrator_v210.py tools/local_server.py tools/strategy_validation_engine_v246_v260.py src/marketanalysis_ai/regime_stability_v487.py tools/strategy_validation_engine_v246_v260.py src/marketanalysis_ai/regime_stability_v487.py
       - name: Run V211-V214 and V210-V207 regression tests
         working-directory: private-source
         env:
@@ -129,7 +129,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 869271ef7bd510022a3ca4a97b7012cfe72f39d2
+          ref: 056f9849cc52480c09dcc22894889ade4b1cf3f8
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -139,7 +139,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "869271ef7bd510022a3ca4a97b7012cfe72f39d2"
+          $expected = "056f9849cc52480c09dcc22894889ade4b1cf3f8"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
