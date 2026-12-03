@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fda532fb15f124935c5fb287e2dfa82be6fa0722
+          ref: b5626956ec9ae30658c4e588be99b3b3efb31e41
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fda532fb15f124935c5fb287e2dfa82be6fa0722"
+          test "$actual" = "b5626956ec9ae30658c4e588be99b3b3efb31e41"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -51,6 +51,7 @@ jobs:
           assert html.count("<button") == 4
           assert "/api/research-command-center/readiness?symbol=" in html
           assert "paper-plan-budget" in html and "paper-risk-policy-status" in html
+          assert "value===null||value===undefined||value===\"\"" in html, "UNKNOWN_METRICS_MUST_NOT_RENDER_AS_ZERO"
           Path("/tmp/market-analysis-v501.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check /tmp/market-analysis-v501.js
@@ -81,7 +82,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fda532fb15f124935c5fb287e2dfa82be6fa0722
+          ref: b5626956ec9ae30658c4e588be99b3b3efb31e41
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -91,7 +92,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "fda532fb15f124935c5fb287e2dfa82be6fa0722") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "b5626956ec9ae30658c4e588be99b3b3efb31e41") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
