@@ -1,4 +1,4 @@
-name: V501 unified research command center — exact source
+name: V502 virtual risk decision integration — exact source
 on:
   push:
     branches: [main]
@@ -9,11 +9,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v501-command-center-${{ github.sha }}
+  group: v502-risk-decision-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V501_COMMAND_CENTER]'))
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V502_COMMAND_CENTER]'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: b5626956ec9ae30658c4e588be99b3b3efb31e41
+          ref: 062a5bc7eee965d3bd6333f40349b0fc69ea4f31
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,18 +30,18 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "b5626956ec9ae30658c4e588be99b3b3efb31e41"
+          test "$actual" = "062a5bc7eee965d3bd6333f40349b0fc69ea4f31"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile V501 and validate dashboard
+      - name: Compile V502 and validate dashboard
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_command_center_readiness_v501.py tools/local_server.py
+          python -m py_compile tools/research_command_center_readiness_v501.py tools/virtual_paper_risk_decision_v502.py tools/local_server.py
           python - <<'PY'
           import re
           from pathlib import Path
@@ -50,17 +50,21 @@ jobs:
           assert len(scripts) == 1
           assert html.count("<button") == 4
           assert "/api/research-command-center/readiness?symbol=" in html
-          assert "paper-plan-budget" in html and "paper-risk-policy-status" in html
+          assert "paper-plan-budget" in html and "paper-risk-policy-status" in html and "paper-risk-decision" in html
+          assert "riskDecisionData=commandComponents.risk_decision" in html
           assert "value===null||value===undefined||value===\"\"" in html, "UNKNOWN_METRICS_MUST_NOT_RENDER_AS_ZERO"
-          Path("/tmp/market-analysis-v501.js").write_text(scripts[0], encoding="utf-8")
+          Path("/tmp/market-analysis-v502.js").write_text(scripts[0], encoding="utf-8")
           PY
-          node --check /tmp/market-analysis-v501.js
-      - name: Run V501 unit and real loopback HTTP acceptance
+          node --check /tmp/market-analysis-v502.js
+      - name: Run V502 risk engine, V501 composition and loopback HTTP acceptance
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V502_UNIT_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
           python -m unittest discover -s tests -p "test_v500_independent_evidence_http.py" -v
@@ -74,7 +78,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
   windows-focused-contract:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V501_COMMAND_CENTER]'))
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V502_COMMAND_CENTER]'))
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -82,7 +86,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: b5626956ec9ae30658c4e588be99b3b3efb31e41
+          ref: 062a5bc7eee965d3bd6333f40349b0fc69ea4f31
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -92,18 +96,21 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "b5626956ec9ae30658c4e588be99b3b3efb31e41") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "062a5bc7eee965d3bd6333f40349b0fc69ea4f31") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run Windows focused contracts
+      - name: Compile and run V502 Windows focused contracts
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_command_center_readiness_v501.py tools/local_server.py
+          python -m py_compile tools/research_command_center_readiness_v501.py tools/virtual_paper_risk_decision_v502.py tools/local_server.py
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V502_UNIT_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V501_UNIT_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
