@@ -1,5 +1,5 @@
 name: V211-V214 adaptive research suite exact-source validation
-# Immutable source pin: 128006a0143fbeacd86efd6dda8163006b064688
+# Immutable source pin: 869271ef7bd510022a3ca4a97b7012cfe72f39d2
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 128006a0143fbeacd86efd6dda8163006b064688
+          ref: 869271ef7bd510022a3ca4a97b7012cfe72f39d2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "128006a0143fbeacd86efd6dda8163006b064688"
+          test "$actual" = "869271ef7bd510022a3ca4a97b7012cfe72f39d2"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -48,7 +48,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/adaptive_research_suite_v211_v214.py tools/research_intelligence_orchestrator_v210.py tools/local_server.py
+        run: python -m py_compile tools/adaptive_research_suite_v211_v214.py tools/research_intelligence_orchestrator_v210.py tools/local_server.py tools/strategy_validation_engine_v246_v260.py src/marketanalysis_ai/regime_stability_v487.py
       - name: Run V211-V214 and V210-V207 regression tests
         working-directory: private-source
         env:
@@ -61,6 +61,9 @@ jobs:
             "test_adaptive_research_suite_v211_v214.py"
             "test_adaptive_research_suite_http_v211_v214.py"
             "test_adaptive_research_suite_dashboard_v211_v214.py"
+            "test_regime_stability_v487.py"
+            "test_strategy_validation_engine_v246_v260.py"
+            "test_dashboard_arabic_four_button_v1.py"
             "test_research_intelligence_orchestrator_v210.py"
             "test_research_intelligence_orchestrator_http_v210.py"
             "test_research_intelligence_orchestrator_dashboard_v210.py"
@@ -99,9 +102,22 @@ jobs:
           print("V211_V214_DASHBOARD_SAFETY=PASS")
           PY
           node --check /tmp/marketanalysis-dashboard.js
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          assert len(re.findall(r"<button\\b", html, flags=re.IGNORECASE)) == 4
+          for marker in ("current-regime-state", "regime_evidence", "بوابات V488", "V487"):
+              assert marker in html
+          Path("/tmp/marketanalysis-compact-dashboard.js").write_text(scripts[0], encoding="utf-8")
+          print("V489_COMPACT_DASHBOARD=PASS")
+          PY
+          node --check /tmp/marketanalysis-compact-dashboard.js
       - name: Hash exact V211-V214 deliverables
         working-directory: private-source
-        run: sha256sum tools/adaptive_research_suite_v211_v214.py tools/research_intelligence_orchestrator_v210.py tools/local_server.py apps/research-command-center/automatic-supervisor-v177.html tests/test_adaptive_research_suite_v211_v214.py tests/test_adaptive_research_suite_http_v211_v214.py tests/test_adaptive_research_suite_dashboard_v211_v214.py docs/architecture/ADAPTIVE_RESEARCH_SUITE_V211_V214.md
+        run: sha256sum tools/adaptive_research_suite_v211_v214.py tools/research_intelligence_orchestrator_v210.py tools/strategy_validation_engine_v246_v260.py src/marketanalysis_ai/regime_stability_v487.py tools/local_server.py apps/research-command-center/index.html apps/research-command-center/automatic-supervisor-v177.html tests/test_adaptive_research_suite_v211_v214.py tests/test_adaptive_research_suite_http_v211_v214.py tests/test_adaptive_research_suite_dashboard_v211_v214.py tests/test_regime_stability_v487.py tests/test_strategy_validation_engine_v246_v260.py tests/test_dashboard_arabic_four_button_v1.py docs/architecture/ADAPTIVE_RESEARCH_SUITE_V211_V214.md
 
   windows:
     runs-on: windows-latest
@@ -113,7 +129,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 128006a0143fbeacd86efd6dda8163006b064688
+          ref: 869271ef7bd510022a3ca4a97b7012cfe72f39d2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -123,7 +139,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "128006a0143fbeacd86efd6dda8163006b064688"
+          $expected = "869271ef7bd510022a3ca4a97b7012cfe72f39d2"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -149,6 +165,9 @@ jobs:
             "test_adaptive_research_suite_v211_v214.py",
             "test_adaptive_research_suite_http_v211_v214.py",
             "test_adaptive_research_suite_dashboard_v211_v214.py",
+            "test_regime_stability_v487.py",
+            "test_strategy_validation_engine_v246_v260.py",
+            "test_dashboard_arabic_four_button_v1.py",
             "test_research_intelligence_orchestrator_v210.py",
             "test_research_intelligence_orchestrator_http_v210.py",
             "test_research_intelligence_orchestrator_dashboard_v210.py",
@@ -178,6 +197,8 @@ jobs:
         run: |
           python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/automatic-supervisor-v177.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; Path('dashboard-validation.js').write_text(s[0],encoding='utf-8'); assert 'adaptive-research-v211-v214-panel' in h; assert 'Paper orders · Disabled' in h; assert 'Live · Disabled' in h"
           node --check dashboard-validation.js
+          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\\b',h,flags=re.IGNORECASE))==4; assert 'current-regime-state' in h; assert 'regime_evidence' in h; Path('compact-dashboard-check.js').write_text(s[0],encoding='utf-8')"
+          node --check compact-dashboard-check.js
       - name: Hash exact V211-V214 deliverables
         working-directory: private-source
         shell: pwsh
@@ -187,8 +208,14 @@ jobs:
             "tools/research_intelligence_orchestrator_v210.py",
             "tools/local_server.py",
             "apps/research-command-center/automatic-supervisor-v177.html",
+            "apps/research-command-center/index.html",
+            "src/marketanalysis_ai/regime_stability_v487.py",
+            "tools/strategy_validation_engine_v246_v260.py",
             "tests/test_adaptive_research_suite_v211_v214.py",
             "tests/test_adaptive_research_suite_http_v211_v214.py",
             "tests/test_adaptive_research_suite_dashboard_v211_v214.py",
+            "tests/test_regime_stability_v487.py",
+            "tests/test_strategy_validation_engine_v246_v260.py",
+            "tests/test_dashboard_arabic_four_button_v1.py",
             "docs/architecture/ADAPTIVE_RESEARCH_SUITE_V211_V214.md"
           ) | ForEach-Object { Write-Output "$($_.Hash)  $($_.Path)" }
