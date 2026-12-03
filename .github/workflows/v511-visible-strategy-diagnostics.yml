@@ -1,4 +1,5 @@
 name: V511 visible strategy diagnostics — exact source
+# PR-triggered validation uses the immutable private-source SHA below.
 on:
   pull_request:
     branches: [main]
