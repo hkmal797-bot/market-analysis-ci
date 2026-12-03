@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# V505 exact-source validation trigger contract.
 concurrency:
   group: v505-authenticated-risk-${{ github.sha }}
   cancel-in-progress: false
