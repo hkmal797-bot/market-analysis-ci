@@ -87,7 +87,7 @@ concurrency:
 jobs:
   unit-tests:
     name: Standard-library unit tests (Ubuntu) — ${{ matrix.source.name }}
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V3]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V4]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_RESEARCH_ARCHIVE_V1]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]'))
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V3]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V4]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_RESEARCH_ARCHIVE_V1]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]'))
     strategy:
       fail-fast: false
       matrix:
@@ -1678,3 +1678,114 @@ jobs:
           python -m unittest discover -s tests -p "test_intraday_planner_v1.py" -v
           python -m unittest discover -s tests -p "test_intraday_planner_dashboard_v2.py" -v
           python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+
+
+  arabic-four-button-command-center-ubuntu:
+    name: Arabic four-button command center — Ubuntu full exact-source suite
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: a24cbde1b9e26d876e5014365d6fd84d3a2e91e3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "a24cbde1b9e26d876e5014365d6fd84d3a2e91e3"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Compile integrated research services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/research_sessions.py tools/strategy_validation_engine_v246_v260.py
+      - name: Run complete deterministic test suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+      - name: Validate four-button Arabic dashboard and JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          assert html.count("<button") == 4
+          assert '<html lang="ar" dir="rtl">' in html
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          assert 'getJSON("/api/sessions")' in scripts[0]
+          assert 'getJSON("/api/strategy-validation?symbol="+encodeURIComponent(symbol))' in scripts[0]
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
+
+  arabic-four-button-command-center-windows:
+    name: Arabic four-button command center — Windows focused contracts
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: a24cbde1b9e26d876e5014365d6fd84d3a2e91e3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "a24cbde1b9e26d876e5014365d6fd84d3a2e91e3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Compile exact-source research services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/research_sessions.py tools/strategy_validation_engine_v246_v260.py
+      - name: Run Windows dashboard and session reliability contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_dashboard_arabic_four_button_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
+      - name: Validate dashboard JavaScript syntax
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $html = Get-Content -Raw "apps/research-command-center/index.html"
+          $match = [regex]::Match($html, '(?s)<script>(.*?)</script>')
+          if (-not $match.Success) { throw "DASHBOARD_SCRIPT_MISSING" }
+          Set-Content -NoNewline -Encoding utf8 dashboard-check.js $match.Groups[1].Value
+          node --check dashboard-check.js
