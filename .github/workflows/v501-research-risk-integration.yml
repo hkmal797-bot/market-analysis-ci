@@ -63,8 +63,6 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
-          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V502_UNIT_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
           python -m unittest discover -s tests -p "test_v500_independent_evidence_http.py" -v
@@ -108,7 +106,6 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/research_command_center_readiness_v501.py tools/virtual_paper_risk_decision_v502.py tools/local_server.py
-          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
           python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V502_UNIT_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
