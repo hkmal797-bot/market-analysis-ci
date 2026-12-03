@@ -1,4 +1,4 @@
-name: V503 command center glass UI — exact source
+name: V504 command center glass UI — exact source
 on:
   push:
     branches: [main]
@@ -9,11 +9,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v503-glass-ui-${{ github.sha }}
+  group: v504-glass-ui-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V503_GLASS_UI]'))
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V504_GLASS_UI]'))
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 17b3c910d48297d60548f3f514bb2ea17eb38728
+          ref: d878763755721448d6a528db61609a6f42974804
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,12 +30,12 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "17b3c910d48297d60548f3f514bb2ea17eb38728"
+          test "$actual" = "d878763755721448d6a528db61609a6f42974804"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile V502 and validate dashboard
+      - name: Compile V504 budget-bound risk engine and validate dashboard
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -56,10 +56,10 @@ jobs:
           assert "prefers-reduced-motion:reduce" in html
           assert "backdrop-filter:blur(1px)" in html, "GLASS_FALLBACK_MUST_BE_PRESENT"
           assert "value===null||value===undefined||value===\"\"" in html, "UNKNOWN_METRICS_MUST_NOT_RENDER_AS_ZERO"
-          Path("/tmp/market-analysis-v503.js").write_text(scripts[0], encoding="utf-8")
+          Path("/tmp/market-analysis-v504.js").write_text(scripts[0], encoding="utf-8")
           PY
-          node --check /tmp/market-analysis-v503.js
-      - name: Run V502 risk engine, V501 composition and loopback HTTP acceptance
+          node --check /tmp/market-analysis-v504.js
+      - name: Run V504 budget-bound risk engine, V501 composition and loopback HTTP acceptance
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -79,7 +79,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
   windows-focused-contract:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V503_GLASS_UI]'))
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V504_GLASS_UI]'))
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 17b3c910d48297d60548f3f514bb2ea17eb38728
+          ref: d878763755721448d6a528db61609a6f42974804
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -97,11 +97,11 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "17b3c910d48297d60548f3f514bb2ea17eb38728") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "d878763755721448d6a528db61609a6f42974804") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V502 Windows focused contracts
+      - name: Compile and run V504 Windows focused contracts
         working-directory: private-source
         shell: pwsh
         env:
