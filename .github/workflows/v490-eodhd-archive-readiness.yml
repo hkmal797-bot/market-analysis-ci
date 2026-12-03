@@ -72,6 +72,14 @@ jobs:
           for pattern in "${patterns[@]}"; do
             python -m unittest discover -s tests -p "$pattern" -v
           done
+      - name: Install deterministic test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
       - name: Validate compact dashboard JavaScript and four-button limit
         working-directory: private-source
         run: |
@@ -151,8 +159,8 @@ jobs:
       - name: Validate compact dashboard JavaScript and four-button limit
         working-directory: private-source
         run: |
-          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\b',h,flags=re.IGNORECASE))==4; assert 'data-archive-state' in h; assert '/api/eodhd/intraday-readiness' in h; Path('v490-dashboard.js').write_text(s[0],encoding='utf-8')"
-          node --check v490-dashboard.js
+          python -c "from pathlib import Path; import re; h=Path('apps/research-command-center/index.html').read_text(encoding='utf-8'); s=re.findall(r'<script>(.*?)</script>',h,flags=re.DOTALL); assert len(s)==1; assert len(re.findall(r'<button\b',h,flags=re.IGNORECASE))==4; assert 'data-archive-state' in h; assert '/api/eodhd/intraday-readiness' in h; assert '/api/research-readiness?symbol=' in h; assert 'INTEGRATED_RESEARCH_READINESS_V492' in h; Path('v492-dashboard.js').write_text(s[0],encoding='utf-8')"
+          node --check v492-dashboard.js
       - name: Hash exact V490 deliverables
         working-directory: private-source
         shell: pwsh
