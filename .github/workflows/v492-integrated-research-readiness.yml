@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 46dfc03f4aae71b037a06a1a817e283c8b66bf6f
+          ref: a3cb7f480802e56dbde57422c368697f2641183e
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "46dfc03f4aae71b037a06a1a817e283c8b66bf6f"
+          test "$actual" = "a3cb7f480802e56dbde57422c368697f2641183e"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -50,7 +50,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_readiness_v492.py tools/local_server.py tests/test_research_readiness_v492.py
+          python -m py_compile tools/research_readiness_v492.py tools/local_server.py tests/test_research_readiness_v492.py tests/test_v492_dashboard_integration.py
       - name: Run focused V492 and upstream regression contracts
         working-directory: private-source
         env:
@@ -60,7 +60,8 @@ jobs:
         run: |
           set -euo pipefail
           patterns=(
-            "test_research_readiness_v492.py"
+            "test_research_readiness_v492.py",
+            "test_v492_dashboard_integration.py"
             "test_regime_stability_v487.py"
             "test_adaptive_research_suite_v211_v214.py"
             "test_strategy_validation_engine_v246_v260.py"
@@ -106,7 +107,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 46dfc03f4aae71b037a06a1a817e283c8b66bf6f
+          ref: a3cb7f480802e56dbde57422c368697f2641183e
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -116,7 +117,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "46dfc03f4aae71b037a06a1a817e283c8b66bf6f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "a3cb7f480802e56dbde57422c368697f2641183e") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -126,7 +127,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_readiness_v492.py tools/local_server.py tests/test_research_readiness_v492.py
+        run: python -m py_compile tools/research_readiness_v492.py tools/local_server.py tests/test_research_readiness_v492.py tests/test_v492_dashboard_integration.py
       - name: Run focused V492 and upstream regression contracts
         working-directory: private-source
         shell: pwsh
@@ -136,6 +137,7 @@ jobs:
         run: |
           $patterns = @(
             "test_research_readiness_v492.py",
+            "test_v492_dashboard_integration.py",
             "test_regime_stability_v487.py",
             "test_adaptive_research_suite_v211_v214.py",
             "test_strategy_validation_engine_v246_v260.py",
