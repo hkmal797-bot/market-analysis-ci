@@ -1,0 +1,112 @@
+name: V499 verified archive row adapter — exact source
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/v499-verified-archive-row-adapter.yml]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v499-verified-archive-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V499_ARCHIVE_ROWS]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 38d14566bcb7fffefd3954a5a2d81801d1b8be69
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "38d14566bcb7fffefd3954a5a2d81801d1b8be69"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile runtime and dashboard
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_archive_rows_v499.py tools/market_coverage_archive_evidence_v499.py tools/local_server.py
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert len(scripts) == 1, "DASHBOARD_INLINE_SCRIPT_COUNT_MISMATCH"
+          assert html.count('<button') == 4, "DASHBOARD_MUST_KEEP_FOUR_BUTTONS"
+          assert '/api/market-coverage/readiness' in html, "V499_DASHBOARD_ENDPOINT_MISSING"
+          assert 'MARKET_COVERAGE_ARCHIVE_EVIDENCE_V499' in html, "V499_DASHBOARD_SCHEMA_MISSING"
+          Path("/tmp/market-analysis-dashboard-v499.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/market-analysis-dashboard-v499.js
+      - name: Run V499 and adjacent evidence contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_archive_rows_v499.py" -v
+          python -m unittest discover -s tests -p "test_market_coverage_archive_evidence_v499.py" -v
+          python -m unittest discover -s tests -p "test_market_coverage_readiness_v498.py" -v
+          python -m unittest discover -s tests -p "test_market_coverage_price_reference_v497.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_admission_readiness_v496.py" -v
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V499_ARCHIVE_ROWS]'))
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 38d14566bcb7fffefd3954a5a2d81801d1b8be69
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "38d14566bcb7fffefd3954a5a2d81801d1b8be69") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run V499 Windows contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_archive_rows_v499.py tools/market_coverage_archive_evidence_v499.py tools/local_server.py
+          python -m unittest discover -s tests -p "test_eodhd_archive_rows_v499.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V499_ARCHIVE_ROWS_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_coverage_archive_evidence_v499.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V499_COVERAGE_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_coverage_price_reference_v497.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V497_REFERENCE_TESTS_FAILED" }
