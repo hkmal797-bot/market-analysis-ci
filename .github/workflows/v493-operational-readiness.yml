@@ -72,7 +72,7 @@ jobs:
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
-          assert len(re.findall(r"<button\\b", html, flags=re.IGNORECASE)) == 4
+          assert len(re.findall(r"<button\b", html, flags=re.IGNORECASE)) == 4
           assert "/api/research-readiness?symbol=" in html
           assert "INTEGRATED_RESEARCH_READINESS_V492" in html
           Path("/tmp/v493-dashboard.js").write_text(scripts[0], encoding="utf-8")
