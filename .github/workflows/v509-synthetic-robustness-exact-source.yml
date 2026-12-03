@@ -1,0 +1,117 @@
+name: V509 synthetic robustness command-center — exact source
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/v509-synthetic-robustness-exact-source.yml]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v509-synthetic-robustness-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V509_SYNTHETIC_ROBUSTNESS]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: de3986422104b724417b3cb00dff16edd6bea25d
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "de3986422104b724417b3cb00dff16edd6bea25d"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile V509 integration and validate four-tab dashboard
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/synthetic_walk_forward_readiness_v509.py tools/synthetic_walk_forward_robustness_v508.py tools/research_command_center_readiness_v501.py tools/local_server.py
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert len(scripts) == 1
+          assert html.lower().count("<button") == 4
+          assert "synthetic-robustness-state" in html
+          assert "syntheticRobustnessData=commandComponents.synthetic_walk_forward_robustness" in html
+          assert "NOT_MARKET_EVIDENCE" in Path("tools/synthetic_walk_forward_readiness_v509.py").read_text(encoding="utf-8")
+          Path("/tmp/market-analysis-v509.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check /tmp/market-analysis-v509.js
+      - name: Run V509, V508, V501, risk and loopback HTTP contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_synthetic_walk_forward_readiness_v509.py" -v
+          python -m unittest discover -s tests -p "test_synthetic_walk_forward_robustness_v508.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V509_SYNTHETIC_ROBUSTNESS]'))
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: de3986422104b724417b3cb00dff16edd6bea25d
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "de3986422104b724417b3cb00dff16edd6bea25d") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run Windows focused contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/synthetic_walk_forward_readiness_v509.py tools/synthetic_walk_forward_robustness_v508.py tools/research_command_center_readiness_v501.py tools/local_server.py
+          python -m unittest discover -s tests -p "test_synthetic_walk_forward_readiness_v509.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V509_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_synthetic_walk_forward_robustness_v508.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V508_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V501_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V501_HTTP_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V502_TESTS_FAILED" }
