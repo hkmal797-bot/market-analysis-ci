@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 365168ac45ad7293c45ce4ee4249949964446c24
+          ref: f1fbb110db39c8f063f8750661d2620000c70dbd
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "365168ac45ad7293c45ce4ee4249949964446c24"
+          test "$actual" = "f1fbb110db39c8f063f8750661d2620000c70dbd"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -66,7 +66,10 @@ jobs:
             "test_eodhd_intraday_adapter_v1.py"
             "test_adaptive_research_suite_v211_v214.py"
             "test_strategy_validation_engine_v246_v260.py"
-            "test_dashboard_arabic_four_button_v1.py"
+            "test_dashboard_arabic_four_button_v1.py",
+            "test_runtime_bootstrap_v183.py",
+            "test_local_launcher_v1.py",
+            "test_windows_installer_v197.py"
           )
           for pattern in "${patterns[@]}"; do
             python -m unittest discover -s tests -p "$pattern" -v
@@ -101,7 +104,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 365168ac45ad7293c45ce4ee4249949964446c24
+          ref: f1fbb110db39c8f063f8750661d2620000c70dbd
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -111,7 +114,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "365168ac45ad7293c45ce4ee4249949964446c24") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "f1fbb110db39c8f063f8750661d2620000c70dbd") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -140,7 +143,10 @@ jobs:
             "test_eodhd_intraday_adapter_v1.py",
             "test_adaptive_research_suite_v211_v214.py",
             "test_strategy_validation_engine_v246_v260.py",
-            "test_dashboard_arabic_four_button_v1.py"
+            "test_dashboard_arabic_four_button_v1.py",
+            "test_runtime_bootstrap_v183.py",
+            "test_local_launcher_v1.py",
+            "test_windows_installer_v197.py"
           )
           foreach ($pattern in $patterns) {
             python -m unittest discover -s tests -p $pattern -v
