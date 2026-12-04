@@ -79,12 +79,14 @@ jobs:
         working-directory: private-source
         shell: pwsh
         env:
-          PYTHONPATH: src
+          PYTHONPATH: src;tests
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tests/test_v533_full_research_cycle_contract.py
-          if ($LASTEXITCODE -ne 0) { throw "V533_COMPILE_FAILED" }
+          python -m py_compile tests/test_v533_full_research_cycle_contract.py tests/test_v534_full_cycle_http_surface.py
+          if ($LASTEXITCODE -ne 0) { throw "V534_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_v533_full_research_cycle_contract.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V533_FULL_CYCLE_FAILED" }
+          python -m unittest discover -s tests -p "test_v534_full_cycle_http_surface.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V534_HTTP_SURFACE_FAILED" }
           python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V512_HTTP_ACCEPTANCE_FAILED" }
