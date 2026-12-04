@@ -1,0 +1,3 @@
+Trigger exact-source validation for market-analysis-system V527.
+Pinned source SHA: fa5a8a092b6e00eed4424d06ec7f1d412a7c1011
+Trigger-only file; do not merge this pull request.
