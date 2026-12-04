@@ -1,0 +1,2 @@
+private-source-sha=85d87a3e205eafc65d08568cc53edcca106d3774
+validation-scope=V542 EODHD admission readiness diagnostic integration
