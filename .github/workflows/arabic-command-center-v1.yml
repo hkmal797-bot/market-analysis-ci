@@ -7,13 +7,14 @@ on:
   push:
     branches:
       - validation/command-center-arabic-v1
+      - validation/v555-plain-language-status
 
 permissions:
   contents: read
 
 jobs:
   ubuntu-full-suite:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && github.ref == 'refs/heads/validation/command-center-arabic-v1')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && (github.ref == 'refs/heads/validation/command-center-arabic-v1' || github.ref == 'refs/heads/validation/v555-plain-language-status'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -74,7 +75,7 @@ jobs:
           node --check dashboard-check.js
 
   windows-focused-contract:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && github.ref == 'refs/heads/validation/command-center-arabic-v1')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && (github.ref == 'refs/heads/validation/command-center-arabic-v1' || github.ref == 'refs/heads/validation/v555-plain-language-status'))
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
