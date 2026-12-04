@@ -118,7 +118,6 @@ jobs:
           python -m unittest discover -s tests -p "test_dashboard_arabic_four_button_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
           python -m unittest discover -s tests -p "test_strategy_validation_engine_v246_v260.py" -v
-          python -m unittest discover -s tests -p "test_dashboard_arabic_four_button_v1.py" -v
           python -m unittest discover -s tests -p "test_research_cycle_contract_v544_adversarial.py" -v
       - name: Validate dashboard JavaScript syntax
         working-directory: private-source
