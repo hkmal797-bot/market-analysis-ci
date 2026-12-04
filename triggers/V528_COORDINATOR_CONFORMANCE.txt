@@ -1,0 +1,3 @@
+Trigger V528 exact-source coordinator receipt conformance validation.
+Source SHA: 317bf185ae2308d9009f63b56a6da378e4ff8bd1
+Temporary trigger only; do not merge.
