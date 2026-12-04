@@ -54,6 +54,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
           python -m unittest discover -s tests -p "test_v511_strategy_diagnostics_dashboard.py" -v
           python -m unittest discover -s tests -p "test_unified_strategy_evaluation_v510.py" -v
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
