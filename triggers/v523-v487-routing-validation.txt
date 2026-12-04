@@ -1,0 +1,2 @@
+Validate V523 with V487 routing gate.
+Pinned source: 0639272728dc6bf4cf4fdd053d414b33d8187a8e
