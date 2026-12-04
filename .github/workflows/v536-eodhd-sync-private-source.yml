@@ -1,6 +1,10 @@
 name: V536 EODHD sync V2 — exact private source validation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v536-eodhd-sync-private-source.yml"
   pull_request:
     branches: [main]
     paths:
