@@ -1,4 +1,4 @@
-name: V534 full research-cycle HTTP integration — exact source
+name: V535 live readiness HTTP composition — exact source
 on:
   pull_request:
     branches: [main]
@@ -6,11 +6,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v534-full-cycle-http-${{ github.sha }}
+  group: v535-live-readiness-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V534_GATE]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V535_GATE]'))
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: acbacf6d68a75a1add5f80527eff7c10da62281d
+          ref: 0dc31d5ac9243ec3203c3d4a695b1e59b266a979
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,20 +27,21 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "acbacf6d68a75a1add5f80527eff7c10da62281d"
+          test "$actual" = "0dc31d5ac9243ec3203c3d4a695b1e59b266a979"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run full-cycle integration contracts
+      - name: Compile and run integrated research-cycle HTTP contracts
         working-directory: private-source
         env:
           PYTHONPATH: src:tests
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tests/test_v533_full_research_cycle_contract.py tests/test_v534_full_cycle_http_surface.py
+          python -m py_compile tests/test_v533_full_research_cycle_contract.py tests/test_v534_full_cycle_http_surface.py tests/test_v535_live_readiness_http_composition.py
           python -m unittest discover -s tests -p "test_v533_full_research_cycle_contract.py" -v
           python -m unittest discover -s tests -p "test_v534_full_cycle_http_surface.py" -v
+          python -m unittest discover -s tests -p "test_v535_live_readiness_http_composition.py" -v
           python -m unittest discover -s tests -p "test_research_orchestration_coordinator_receipt_conformance_v528.py" -v
           python -m unittest discover -s tests -p "test_virtual_research_risk_review_gate_v525.py" -v
           python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
@@ -53,7 +54,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
   windows-focused-contract:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V534_GATE]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V535_GATE]'))
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -61,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: acbacf6d68a75a1add5f80527eff7c10da62281d
+          ref: 0dc31d5ac9243ec3203c3d4a695b1e59b266a979
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -71,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "acbacf6d68a75a1add5f80527eff7c10da62281d") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "0dc31d5ac9243ec3203c3d4a695b1e59b266a979") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
@@ -82,11 +83,13 @@ jobs:
           PYTHONPATH: src;tests
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tests/test_v533_full_research_cycle_contract.py tests/test_v534_full_cycle_http_surface.py
-          if ($LASTEXITCODE -ne 0) { throw "V534_COMPILE_FAILED" }
+          python -m py_compile tests/test_v533_full_research_cycle_contract.py tests/test_v534_full_cycle_http_surface.py tests/test_v535_live_readiness_http_composition.py
+          if ($LASTEXITCODE -ne 0) { throw "V535_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_v533_full_research_cycle_contract.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V533_FULL_CYCLE_FAILED" }
           python -m unittest discover -s tests -p "test_v534_full_cycle_http_surface.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V534_HTTP_SURFACE_FAILED" }
+          python -m unittest discover -s tests -p "test_v535_live_readiness_http_composition.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V535_LIVE_READINESS_FAILED" }
           python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V512_HTTP_ACCEPTANCE_FAILED" }
