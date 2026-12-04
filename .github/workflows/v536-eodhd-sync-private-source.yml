@@ -102,3 +102,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "V536_EODHD_SYNC_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V536_SERVICE_INTEGRATION_TESTS_FAILED" }
+
+# Trigger exact-source validation PR for MarketAnalysis_AI V2 sync.
