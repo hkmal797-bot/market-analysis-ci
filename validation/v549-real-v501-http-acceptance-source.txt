@@ -1,0 +1,5 @@
+V549 exact private source for real V501/V544 local HTTP acceptance
+repository=hkmal797-bot/market-analysis-system
+private_source_sha=6e3fc7e18b8a7b56e8fd15a179457ce155c43e01
+private_pull_request=548
+scope=test-only
