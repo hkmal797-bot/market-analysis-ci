@@ -1,0 +1,3 @@
+Run V527 exact-source contracts after malformed-stage hardening.
+Source SHA: 862f152208a6c7f4c0340206ff4f026c0112fc1b
+Temporary trigger only; do not merge.
