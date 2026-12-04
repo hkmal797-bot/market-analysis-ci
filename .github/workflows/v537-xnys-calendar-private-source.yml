@@ -1,4 +1,4 @@
-name: V539 default runtime — exact private source validation
+name: V540 bundled timezone — exact private source validation
 
 on:
   push:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v539-default-runtime-${{ github.sha }}
+  group: v540-bundled-timezone-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 55e11a6f452efa03ec45e991092cddfe8f89b0b0
+          ref: 313447ec5661c29d654a311f74d907d9fa2d9a61
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "55e11a6f452efa03ec45e991092cddfe8f89b0b0"
+          test "$actual" = "313447ec5661c29d654a311f74d907d9fa2d9a61"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -50,7 +50,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_intraday_sync_v2.py src/ma_engine/eodhd_exchange_calendar_v1.py tests/test_eodhd_intraday_sync_v2.py tests/test_eodhd_exchange_calendar_v1.py tools/automatic_strategy_supervisor_v177.py tools/automatic_strategy_supervisor_service_v177.py tools/launch_marketanalysis_ai_v181.py tools/launch_local.py tools/local_server.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py
+          python -m py_compile src/ma_engine/eodhd_intraday_sync_v2.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/market_timezone_v1.py tests/test_market_timezone_v1.py tests/test_eodhd_intraday_sync_v2.py tests/test_eodhd_exchange_calendar_v1.py tools/automatic_strategy_supervisor_v177.py tools/automatic_strategy_supervisor_service_v177.py tools/launch_marketanalysis_ai_v181.py tools/launch_local.py tools/local_server.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py
       - name: Run XNYS calendar and V2 sync contracts
         working-directory: private-source
         env:
@@ -58,6 +58,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_eodhd_exchange_calendar_v1.py" -v
+          python -m unittest discover -s tests -p "test_market_timezone_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_sync_v2.py" -v
           python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
           python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
@@ -79,7 +80,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 55e11a6f452efa03ec45e991092cddfe8f89b0b0
+          ref: 313447ec5661c29d654a311f74d907d9fa2d9a61
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -89,7 +90,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "55e11a6f452efa03ec45e991092cddfe8f89b0b0") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "313447ec5661c29d654a311f74d907d9fa2d9a61") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
@@ -102,9 +103,10 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_intraday_sync_v2.py src/ma_engine/eodhd_exchange_calendar_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tools/local_server.py tests/test_eodhd_intraday_sync_v2.py tests/test_eodhd_exchange_calendar_v1.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py
-          if ($LASTEXITCODE -ne 0) { throw "V539_COMPILE_FAILED" }
+          python -m py_compile src/ma_engine/eodhd_intraday_sync_v2.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/market_timezone_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tools/local_server.py tests/test_eodhd_intraday_sync_v2.py tests/test_eodhd_exchange_calendar_v1.py tests/test_market_timezone_v1.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py
+          if ($LASTEXITCODE -ne 0) { throw "V540_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_eodhd_exchange_calendar_v1.py" -v
+          python -m unittest discover -s tests -p "test_market_timezone_v1.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V537_XNYS_CALENDAR_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_eodhd_intraday_sync_v2.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V537_EODHD_SYNC_TESTS_FAILED" }
