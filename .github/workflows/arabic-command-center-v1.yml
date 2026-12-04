@@ -1,5 +1,5 @@
 name: Arabic four-button command center — exact-source validation
-# V553 exact-source rerun after preserving four actual navigation buttons.
+# V554 exact-source validation for cross-layer evidence-admission consistency.
 
 on:
   pull_request:
@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 76a1dd8bbf3a74ff14a0b6e66f84accf145102e1
+          ref: 77f5b72d780e54ba154b640afd0471cbb442d2e9
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "76a1dd8bbf3a74ff14a0b6e66f84accf145102e1"
+          test "$actual" = "77f5b72d780e54ba154b640afd0471cbb442d2e9"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 76a1dd8bbf3a74ff14a0b6e66f84accf145102e1
+          ref: 77f5b72d780e54ba154b640afd0471cbb442d2e9
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -90,7 +90,7 @@ jobs:
         run: |
           $sourcePath = Join-Path $env:GITHUB_WORKSPACE "private-source"
           $actual = git -C $sourcePath rev-parse HEAD
-          if ($actual -ne "76a1dd8bbf3a74ff14a0b6e66f84accf145102e1") { throw "Unexpected private source SHA: $actual" }
+          if ($actual -ne "77f5b72d780e54ba154b640afd0471cbb442d2e9") { throw "Unexpected private source SHA: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -104,7 +104,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/research_sessions.py tools/strategy_validation_engine_v246_v260.py
+          python -m py_compile tools/local_server.py tools/research_sessions.py tools/strategy_validation_engine_v246_v260.py tools/research_cycle_contract_v544.py
       - name: Run focused dashboard, session, and validation contracts
         working-directory: private-source
         shell: pwsh
