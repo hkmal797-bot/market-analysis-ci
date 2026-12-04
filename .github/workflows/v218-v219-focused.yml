@@ -1,0 +1,132 @@
+name: V218-V219 exact-source evidence validation
+
+on:
+  push:
+    branches:
+      - validate/v216-v217-exact-source
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu:
+    name: Ubuntu — V218/V219 evidence APIs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 1dd8f4ea5f426e15a380d7966128802ad7f01ea3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "1dd8f4ea5f426e15a380d7966128802ad7f01ea3"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile V218/V219 modules and service
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/provider_evidence_register_v218_v219.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run V218/V219 immutable evidence tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_provider_evidence_register_v218_v219.py" -v
+      - name: Run V218/V219 loopback API tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_provider_evidence_api_v218_v219.py" -v
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in ("v218-v219-evidence-panel", "v218-v219-refresh", "refreshV218V219Evidence"):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js
+
+  windows:
+    name: Windows — V218/V219 evidence APIs
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 1dd8f4ea5f426e15a380d7966128802ad7f01ea3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne "1dd8f4ea5f426e15a380d7966128802ad7f01ea3") { throw "Private source SHA mismatch: $actual" }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile V218/V219 modules and service
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile tools/provider_evidence_register_v218_v219.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run V218/V219 immutable evidence tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_provider_evidence_register_v218_v219.py" -v
+      - name: Run V218/V219 loopback API tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_provider_evidence_api_v218_v219.py" -v
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in ("v218-v219-evidence-panel", "v218-v219-refresh", "refreshV218V219Evidence"):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          '@ | python -
+          node --check dashboard-check.js

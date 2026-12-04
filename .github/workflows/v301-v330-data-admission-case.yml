@@ -1,0 +1,70 @@
+name: V301-V330 data admission case
+
+on:
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.os }} — V301-V330 exact-source validation
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_DATA_ADMISSION_V301]'))
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 88ea0f29e0036b189f57e94cf77d83a5d2fceff4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "88ea0f29e0036b189f57e94cf77d83a5d2fceff4"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Compile service and run admission-case tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_admission_case_v301_v330.py tools/automatic_strategy_supervisor_service_v177.py
+          python -m unittest discover -s tests -p "test_data_admission_case_v301_v330.py" -v
+          python -m unittest discover -s tests -p "test_data_admission_case_api_v301_v330.py" -v
+          python -m unittest discover -s tests -p "test_windows_installer_v197.py" -v
+      - name: Parse dashboard JavaScript and check the new panel
+        working-directory: private-source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          assert 'id="v301-admission-case-panel"' in html
+          assert 'fetch("/api/eodhd/admission/case"' in html
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js

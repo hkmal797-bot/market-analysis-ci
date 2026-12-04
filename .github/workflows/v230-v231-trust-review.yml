@@ -1,0 +1,97 @@
+name: V230-V231 exact-source trust lifecycle and human review
+
+on:
+  push:
+    branches:
+      - main
+      - feature/v230-v231-exact-source-validation
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: ${{ matrix.os }} — exact-source trust lifecycle and human review
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 71e5ada9af197bdf6e5b7d1afc2a0b84236f56c6
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "71e5ada9af197bdf6e5b7d1afc2a0b84236f56c6"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install cryptographic test dependency
+        run: python -m pip install cryptography
+      - name: Compile exact V230/V231 modules and integrated service
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_trust_review_v230_v231.py src/ma_engine/eodhd_attestation_intake_v228_v229.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run V230 trust lifecycle and V231 review integrity tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_trust_review_v230_v231.py" -v
+      - name: Run V230/V231 loopback API integration tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_v230_v231_api.py" -v
+      - name: Run signed attestation and archive regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_external_attestation_v226_v227.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_attestation_intake_v228_v229.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_bundle_api_v223.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+      - name: Validate dashboard controls and JavaScript
+        working-directory: private-source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          for marker in (
+              "v230-key-operation", "v230-key-submit", "v231-record",
+              "v231-review-submit", "/api/eodhd/trust-keys/status",
+              "/api/eodhd/attestation/reviews",
+              "/api/eodhd/trust-keys/lifecycle", "/api/eodhd/attestation/review",
+          ):
+              assert marker in html, marker
+          Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-check.js

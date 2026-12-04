@@ -1,0 +1,1 @@
+Exact-source V1 integration validation for MarketAnalysis_AI commit dd75e3644d6d033d2a0664751295fcdd07fe5c3c. Runs the complete deterministic Python suite on Ubuntu and focused EODHD intraday, supervisor API, and decision-cycle contracts on Windows.

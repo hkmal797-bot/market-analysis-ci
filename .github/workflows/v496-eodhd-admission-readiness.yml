@@ -1,0 +1,118 @@
+name: V496 EODHD admission readiness — exact source
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/v496-eodhd-admission-readiness.yml]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v496-eodhd-admission-readiness-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V496_EODHD_ADMISSION]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 15c92067def4ee69e0d20783949acca1c913114f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "15c92067def4ee69e0d20783949acca1c913114f"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Compile V496 runtime
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile tools/local_server.py tools/eodhd_admission_readiness_v496.py tools/eodhd_archive_readiness_v490.py tools/research_readiness_v492.py src/ma_engine/eodhd_rights_admission_readiness_v1.py
+      - name: Run V496 and adjacent regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_admission_readiness_v496.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_rights_admission_readiness_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_readiness_v492.py" -v
+          python -m unittest discover -s tests -p "test_v495_production_archive_runtime.py" -v
+          python -m unittest discover -s tests -p "test_v492_dashboard_integration.py" -v
+      - name: Validate dashboard JavaScript and four-button contract
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          assert len(re.findall(r"<button\b", html, flags=re.IGNORECASE)) == 4
+          assert 'lang="ar" dir="rtl"' in html
+          assert "/api/eodhd/admission-readiness" in html
+          Path("/tmp/v496-dashboard.js").write_text(scripts[0], encoding="utf-8")
+          print("V496_DASHBOARD_AND_FOUR_BUTTONS=PASS")
+          PY
+          node --check /tmp/v496-dashboard.js
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V496_EODHD_ADMISSION]'))
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 15c92067def4ee69e0d20783949acca1c913114f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "15c92067def4ee69e0d20783949acca1c913114f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run Windows focused contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/eodhd_admission_readiness_v496.py tools/eodhd_archive_readiness_v490.py tools/research_readiness_v492.py
+          $patterns = @("test_eodhd_admission_readiness_v496.py","test_eodhd_archive_readiness_v490.py","test_eodhd_rights_admission_readiness_v1.py","test_research_readiness_v492.py","test_v495_production_archive_runtime.py","test_v492_dashboard_integration.py","test_v491_launcher_alignment.py")
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { throw "TEST_GROUP_FAILED=$pattern" }
+          }

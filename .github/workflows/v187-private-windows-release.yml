@@ -1,0 +1,229 @@
+name: V187 Private Windows installer delivery
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "ci-runs/v187-build-trigger.txt"
+  workflow_dispatch:
+    inputs:
+      publish_private_release:
+        description: "Publish the verified installer to the PRIVATE source repository"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v187-private-windows-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-private-delivery:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V187]'))
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PRIVATE_SOURCE_SHA: 9c3054ec8beae342d9df53e4e7ce23d4a2d9167a
+      PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
+    steps:
+      - name: Checkout exact private source revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9c3054ec8beae342d9df53e4e7ce23d4a2d9167a
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify private source identity and revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = git rev-parse HEAD
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "Private source SHA mismatch: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Run package safety tests
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/build_desktop_bundle_v185.py tests/test_desktop_bundle_v185.py
+          python -m unittest discover -s tests -p "test_desktop_bundle_v185.py" -v
+
+      - name: Build private portable package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Portable.zip"
+          python tools/build_desktop_bundle_v185.py --output $zip
+          if (!(Test-Path $zip)) { throw "Portable package was not created" }
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysisPackage"
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          foreach ($required in @("START_MARKETANALYSIS_AI.bat", "start_marketanalysis_ai.sh", "PACKAGE-MANIFEST.json")) {
+            if (!(Test-Path (Join-Path $staging $required))) { throw "Package file missing: $required" }
+          }
+          "PORTABLE_PACKAGE_VERIFIED=$zip"
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler was not found" }
+          "INNO_SETUP_COMPILER_READY"
+
+      - name: Compile Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysisPackage"
+          $iss = Join-Path (Get-Location) "packaging\windows\MarketAnalysis_AI_V187.iss"
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"
+          if (!(Test-Path $installer)) { throw "Windows installer output is missing" }
+          "WINDOWS_INSTALLER_COMPILED=$installer"
+
+      - name: Smoke-test install and uninstall
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V187_CI_SENTINEL.txt"
+          Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
+          $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir", "/TASKS=desktopicon") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Silent install failed with exit code $($install.ExitCode)" }
+          foreach ($required in @("START_MARKETANALYSIS_AI.bat", "start_marketanalysis_ai.sh", "README.md", "PACKAGE-MANIFEST.json", "tools\\runtime_bootstrap_v183.py", "tools\\launch_marketanalysis_ai_v182.py", "apps\\research-command-center\\automatic-supervisor-v177.html")) {
+            if (!(Test-Path (Join-Path $installDir $required))) { throw "Installed file missing: $required" }
+          }
+          $startMenu = Join-Path $env:APPDATA "Microsoft\\Windows\\Start Menu\\Programs\\MarketAnalysis AI.lnk"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "MarketAnalysis AI.lnk"
+          if (!(Test-Path $startMenu)) { throw "Start Menu shortcut missing" }
+          if (!(Test-Path $desktop)) { throw "Desktop shortcut missing" }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "Uninstaller missing" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART") -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "Uninstall failed with exit code $($remove.ExitCode)" }
+          if (Test-Path $startMenu) { throw "Start Menu shortcut remained after uninstall" }
+          if (Test-Path $desktop) { throw "Desktop shortcut remained after uninstall" }
+          if (!(Test-Path $sentinel)) { throw "Uninstaller touched unrelated user data" }
+          "WINDOWS_INSTALL_UNINSTALL_SMOKE_TEST=PASS"
+          "USER_DATA_PRESERVATION=PASS"
+
+      - name: Verify installer and create checksums
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Portable.zip"
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"
+          foreach ($file in @($zip, $installer)) {
+            if (!(Test-Path $file)) { throw "Release asset missing: $file" }
+          }
+          $sumFile = Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt"
+          $lines = @()
+          foreach ($file in @($installer, $zip)) {
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $lines += "$hash  $(Split-Path $file -Leaf)"
+          }
+          Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
+          Get-Content -LiteralPath $sumFile
+
+      - name: Upload verified V187 build artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MarketAnalysis_AI_V187_Windows_Build
+          path: |
+            ${{ runner.temp }}/MarketAnalysis_AI_V187_Setup.exe
+            ${{ runner.temp }}/MarketAnalysis_AI_V187_Portable.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish assets to the private source repository
+        if: ${{ inputs.publish_private_release == 'yes' }}
+        shell: pwsh
+        env:
+          PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_RELEASE_TOKEN)) { throw "PRIVATE_RELEASE_TOKEN secret is missing" }
+          $headers = @{
+            Authorization = "Bearer $env:PRIVATE_RELEASE_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
+          $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
+          if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) {
+            throw "Release target is not the expected private repository; refusing publication"
+          }
+
+          $tag = "marketanalysis-ai-v187-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $releasePayload = @{
+            tag_name = $tag
+            target_commitish = $env:PRIVATE_SOURCE_SHA
+            name = "MarketAnalysis AI V187 Windows Installer ($tag)"
+            body = "Private Windows installer and portable package. Source revision: $env:PRIVATE_SOURCE_SHA. Built and install/uninstall smoke-validated by GitHub Actions run $env:GITHUB_RUN_ID. Requires Python 3.13 or newer; Python is not bundled."
+            draft = $true
+            prerelease = $false
+          } | ConvertTo-Json -Depth 8
+
+          $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
+          if (!$release.id -or !$release.upload_url) { throw "GitHub did not return a valid draft release" }
+
+          $uploadPath = "/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets"
+          $assets = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V187_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
+          )
+          foreach ($asset in $assets) {
+            if (!(Test-Path $asset)) { throw "Cannot publish missing asset: $asset" }
+            $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
+            $uploadUriBuilder = [System.UriBuilder]::new("https://uploads.github.com")
+            $uploadUriBuilder.Path = $uploadPath
+            $uploadUriBuilder.Query = "name=$assetName"
+            $uploadUri = $uploadUriBuilder.Uri.AbsoluteUri
+            if (!$uploadUriBuilder.Uri.IsAbsoluteUri -or $uploadUriBuilder.Uri.Host -ne "uploads.github.com") {
+              throw "Refusing malformed GitHub asset upload URI"
+            }
+            "ASSET_UPLOAD_ENDPOINT=$($uploadUriBuilder.Uri.GetLeftPart([System.UriPartial]::Authority))"
+            Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
+            "PRIVATE_ASSET_UPLOADED=$assetName"
+          }
+
+          $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
+          $expected = @("MarketAnalysis_AI_V187_Setup.exe", "MarketAnalysis_AI_V187_Portable.zip", "SHA256SUMS.txt")
+          $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) {
+            if ($uploaded -notcontains $name) { throw "Draft release is missing asset: $name" }
+          }
+          $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
+          if ($published.draft -ne $false) { throw "Release did not leave draft state" }
+          $expected = @("MarketAnalysis_AI_V187_Setup.exe", "MarketAnalysis_AI_V187_Portable.zip", "SHA256SUMS.txt")
+          $actual = @($published.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) {
+            if ($actual -notcontains $name) { throw "Published release is missing asset: $name" }
+          }
+          "PRIVATE_RELEASE_PUBLISHED=$($published.html_url)"
+          "PRIVATE_RELEASE_ASSET_COUNT=$($published.assets.Count)"
+
+      - name: Record validation-only outcome when publication was not requested
+        if: ${{ inputs.publish_private_release != 'yes' }}
+        shell: pwsh
+        run: |
+          "BUILD_AND_VALIDATION_ONLY=PASS"
+          "NO_RELEASE_CREATED"

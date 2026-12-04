@@ -1,0 +1,1 @@
+V196 Windows installer validation trigger. Exact source: b458b04b01af09d322df44d3f42d0d4c07fb1b15.

@@ -1,0 +1,66 @@
+name: V178 automatic competition validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  v178-competition:
+    if: startsWith(github.event.pull_request.title, 'V178:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 17c93f88eb02be8e427491d4498f277f5282987c
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "17c93f88eb02be8e427491d4498f277f5282987c"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Compile V178 pipeline and supervisor
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/automatic_strategy_competition_v178.py tools/automatic_strategy_supervisor_v177.py tools/automatic_strategy_supervisor_service_v177.py tools/launch_automatic_supervisor_v177.py tests/test_automatic_strategy_competition_v178.py tests/test_automatic_strategy_supervisor_v177.py
+
+      - name: Run V178 classifier and supervisor safety tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+
+      - name: Verify one-page single-control dashboard
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          page = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          assert page.count("<button") == 1
+          assert 'id="control"' in page
+          assert 'id="regime-note"' in page
+          assert '"/api/status"' in page
+          print("V178_ONE_PAGE_ONE_CONTROL=PASS")
+          PY

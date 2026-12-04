@@ -1,0 +1,66 @@
+name: Listing identity catalog V1 exact-source validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/listing-identity-catalog-v1-trigger.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  listing-identity-catalog:
+    name: Listing identity catalog — integrity and temporal resolution
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 06e88676a00e5c54190b63b42af77ea2328416da
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "06e88676a00e5c54190b63b42af77ea2328416da"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile identity modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/identity_validation.py src/ma_engine/listing_identity_catalog_v1.py
+      - name: Run identity catalog and temporal listing regression tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_listing_identity_catalog_v1.py" -v
+          python -m unittest discover -s tests -p "test_stage09_identity_validation.py" -v
+          python -m unittest discover -s tests -p "test_stage09_identity_bar_binding.py" -v
+      - name: Verify fail-closed source and execution boundaries
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("src/ma_engine/listing_identity_catalog_v1.py").read_text(encoding="utf-8")
+          assert "CALLER_SUPPLIED_NOT_AUTHENTICATED" in source
+          assert "BLOCKED_UNVERIFIED_SOURCE" in source
+          assert "research_decisions_enabled" in source
+          assert "paper_order_submission_enabled" in source
+          assert "live_trading_enabled" in source
+          assert "os.O_EXCL" in source
+          assert "os.fsync" in source
+          print("IDENTITY_CATALOG_FAIL_CLOSED_CONTRACT=PASS")
+          PY

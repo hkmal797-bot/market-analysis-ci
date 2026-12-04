@@ -1,0 +1,115 @@
+name: V514 local evidence inventory — exact source
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v514-local-evidence-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V514_LOCAL_EVIDENCE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 1e3f794c0f8739cd36e5e8e268e0b5971a4b54fd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "1e3f794c0f8739cd36e5e8e268e0b5971a4b54fd"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile V514 and verify dashboard contract
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_market_evidence_inventory_v514.py tools/research_command_center_readiness_v501.py tools/local_server.py tests/test_local_market_evidence_inventory_v514.py
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          assert html.lower().count("<button") == 4
+          assert "evidence-inventory-status" in html
+          assert "evidence-inventory-summary" in html
+          assert "evidence-inventory-items" in html
+          assert "local_market_evidence_inventory" in html
+          PY
+      - name: Run V514 and integrated safety contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_local_market_evidence_inventory_v514.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_preflight_v513.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_preflight_v513_dashboard.py" -v
+          python -m unittest discover -s tests -p "test_market_data_evidence_artifact_integrity_v4.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
+          python -m unittest discover -s tests -p "test_virtual_paper_risk_decision_v502.py" -v
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V514_LOCAL_EVIDENCE]'))
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 1e3f794c0f8739cd36e5e8e268e0b5971a4b54fd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "1e3f794c0f8739cd36e5e8e268e0b5971a4b54fd") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run focused Windows contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_market_evidence_inventory_v514.py tools/research_command_center_readiness_v501.py tools/local_server.py tests/test_local_market_evidence_inventory_v514.py
+          if ($LASTEXITCODE -ne 0) { throw "V514_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_local_market_evidence_inventory_v514.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V514_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V501_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V512_RUNTIME_ACCEPTANCE_FAILED" }
+          python -m unittest discover -s tests -p "test_market_evidence_preflight_v513.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V513_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_data_evidence_artifact_integrity_v4.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V4_ARTIFACT_TESTS_FAILED" }

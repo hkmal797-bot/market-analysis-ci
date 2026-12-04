@@ -1,0 +1,85 @@
+name: V182 first-run preflight and runtime validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  v182-runtime:
+    if: startsWith(github.event.pull_request.title, 'V182:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 1e9fc1d28786185b5224842f6e0f4d1ae9c90638
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "1e9fc1d28786185b5224842f6e0f4d1ae9c90638"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Compile runtime, preflight and research pipeline
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/runtime_preflight_v182.py tools/launch_marketanalysis_ai_v182.py tools/runtime_launcher_v181.py tools/launch_marketanalysis_ai_v181.py tools/automatic_strategy_competition_v178.py tools/strategy_performance_monitor_v179.py tools/automatic_strategy_supervisor_v177.py tools/automatic_strategy_supervisor_service_v177.py tests/test_runtime_preflight_v182.py tests/test_runtime_launcher_v181.py tests/test_automatic_strategy_supervisor_service_v180.py
+
+      - name: Test V182 first-run checks and V181 launch lock
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_runtime_preflight_v182.py" -v
+          python -m unittest discover -s tests -p "test_runtime_launcher_v181.py" -v
+
+      - name: Run service and research pipeline regression suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+
+      - name: Verify actual one-action entrypoint and product contract
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          launcher = Path("tools/launch_marketanalysis_ai_v182.py").read_text(encoding="utf-8")
+          preflight = Path("tools/runtime_preflight_v182.py").read_text(encoding="utf-8")
+          batch = Path("START_MARKETANALYSIS_AI.bat").read_text(encoding="utf-8")
+          shell = Path("start_marketanalysis_ai.sh").read_text(encoding="utf-8")
+          readme = Path("README.md").read_text(encoding="utf-8")
+          page = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          assert 'sys.path.insert(0, str(ROOT))' in launcher
+          assert 'prepare_import_paths' in preflight
+          assert 'port=0' in launcher
+          assert 'launch_marketanalysis_ai_v182.py' in batch
+          assert 'launch_marketanalysis_ai_v182.py' in shell
+          assert page.count("<button") == 1 and 'id="control"' in page
+          assert "GitHub Pages is a static visual preview" in readme
+          print("V182_ONE_ACTION_RUNTIME_CONTRACT=PASS")
+          PY

@@ -1,0 +1,70 @@
+name: V224-V227 clean exact-source signed receipt validation
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e88c38e1f723ff8f342c54e3b0c906c9d8dd2720
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e88c38e1f723ff8f342c54e3b0c906c9d8dd2720"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Compile portable verifier and bundle modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile src/ma_engine/eodhd_archive_bundle_v223.py src/ma_engine/eodhd_portable_archive_verifier_v1.py src/ma_engine/eodhd_external_attestation_v226_v227.py
+      - name: Execute extracted portable verifier end to end
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -v
+      - name: Install Ed25519 test dependency
+        run: python -m pip install cryptography
+      - name: Run V226-V227 signed receipt intake tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_external_attestation_v226_v227.py" -v
+      - name: Run portable export API integration
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_archive_bundle_api_v223.py" -v
+      - name: Run legacy archive API regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v

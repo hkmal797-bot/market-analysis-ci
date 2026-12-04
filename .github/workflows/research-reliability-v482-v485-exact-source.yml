@@ -1,0 +1,110 @@
+name: Research reliability V482–V485 — exact-source validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-full-suite:
+    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_RESEARCH_RELIABILITY_V482_V485]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 464df57c3c509294a22f83ca32e2a31d38fc3bb3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "464df57c3c509294a22f83ca32e2a31d38fc3bb3"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile session, launcher, and regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/research_sessions.py tools/launch_local.py tests/test_research_session_controller_v1.py tests/test_research_session_http_v1.py tests/test_local_launcher_v1.py tests/test_runtime_v1.py tests/test_persistent_audit_v1.py tests/test_persistent_audit_filesystem_v478.py tests/test_local_runtime_status_v2.py tests/test_stages_08.py tests/test_research_session_reliability_v482_v485.py tests/test_strategy_validation_engine_v246_v260.py
+      - name: Run focused session, lifecycle, persistence, and safety contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_session_http_v1.py" -v
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          python -m unittest discover -s tests -p "test_runtime_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
+          python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
+          python -m unittest discover -s tests -p "test_stages_08.py" -v
+          python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
+          python -m unittest discover -s tests -p "test_strategy_validation_engine_v246_v260.py" -v
+          python -m unittest discover -s tests -p "test_v232_v245_supervisor_integration.py" -v
+      - name: Install deterministic test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  windows-focused-contract:
+    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_RESEARCH_RELIABILITY_V482_V485]')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 464df57c3c509294a22f83ca32e2a31d38fc3bb3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $sourcePath = Join-Path $env:GITHUB_WORKSPACE "private-source"
+          $actual = git -C $sourcePath rev-parse HEAD
+          if ($actual -ne "464df57c3c509294a22f83ca32e2a31d38fc3bb3") { throw "Unexpected private source SHA: $actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run focused session, lifecycle, persistence, and safety contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/research_sessions.py tools/launch_local.py tests/test_research_session_controller_v1.py tests/test_research_session_http_v1.py tests/test_local_launcher_v1.py tests/test_runtime_v1.py tests/test_persistent_audit_v1.py tests/test_persistent_audit_filesystem_v478.py tests/test_local_runtime_status_v2.py tests/test_stages_08.py tests/test_research_session_reliability_v482_v485.py tests/test_strategy_validation_engine_v246_v260.py
+          python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_session_http_v1.py" -v
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          python -m unittest discover -s tests -p "test_runtime_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
+          python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
+          python -m unittest discover -s tests -p "test_stages_08.py" -v
+          python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
+          python -m unittest discover -s tests -p "test_strategy_validation_engine_v246_v260.py" -v
+          python -m unittest discover -s tests -p "test_v232_v245_supervisor_integration.py" -v

@@ -1,0 +1,97 @@
+name: Persistent application V479 — exact-source validation
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-full-suite:
+    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PERSISTENT_FACADE_V479]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9e61d87617f008f8f182fe5b1462126c951b3ed3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "9e61d87617f008f8f182fe5b1462126c951b3ed3"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile persistent application implementation and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_persistence.py tools/persistent_application.py
+          python -m py_compile tests/test_persistent_audit_v1.py tests/test_persistent_audit_filesystem_v478.py tests/test_persistent_application_v479.py tests/test_stages_08.py
+      - name: Run persistent application and regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
+          python -m unittest discover -s tests -p "test_stages_08.py" -v
+      - name: Install deterministic test dependency
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  windows-focused-contract:
+    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_PERSISTENT_FACADE_V479]')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9e61d87617f008f8f182fe5b1462126c951b3ed3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $sourcePath = Join-Path $env:GITHUB_WORKSPACE "private-source"
+          $actual = git -C $sourcePath rev-parse HEAD
+          if ($actual -ne "9e61d87617f008f8f182fe5b1462126c951b3ed3") { throw "Unexpected private source SHA: $actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run focused persistent application contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_persistence.py tools/persistent_application.py tests/test_persistent_audit_v1.py tests/test_persistent_audit_filesystem_v478.py tests/test_persistent_application_v479.py tests/test_stages_08.py
+          python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
+          python -m unittest discover -s tests -p "test_stages_08.py" -v
