@@ -1,26 +1,26 @@
-name: V546 command-center cycle integration — exact source
+name: V548 command-center cycle integration — exact source
 
 on:
   pull_request:
     branches: [main]
     paths:
-      - "validation/v544-integrated-research-cycle-source.txt"
+      - "validation/v548-integrated-cycle-dashboard-source.txt"
   push:
     branches: [main]
     paths:
-      - "validation/v544-integrated-research-cycle-source.txt"
+      - "validation/v548-integrated-cycle-dashboard-source.txt"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: v546-command-center-cycle-${{ github.sha }}
+  group: v548-command-center-cycle-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   ubuntu-full-suite:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V546_AUDIT]'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V548_AUDIT]'))
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: bae23d6c425855173824585a42ea93e6371790a3
+          ref: bc53ee6f18f9be89a25af24683f326bbd83b4d10
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,12 +37,12 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "bae23d6c425855173824585a42ea93e6371790a3"
+          test "$actual" = "bc53ee6f18f9be89a25af24683f326bbd83b4d10"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V546 focused contracts
+      - name: Compile and run V548 focused contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -62,7 +62,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   windows-focused-contract:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V546_AUDIT]'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V548_AUDIT]'))
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: bae23d6c425855173824585a42ea93e6371790a3
+          ref: bc53ee6f18f9be89a25af24683f326bbd83b4d10
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -80,11 +80,11 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "bae23d6c425855173824585a42ea93e6371790a3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "bc53ee6f18f9be89a25af24683f326bbd83b4d10") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V546 focused contracts
+      - name: Compile and run V548 focused contracts
         working-directory: private-source
         shell: pwsh
         env:
@@ -92,7 +92,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py tools/research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501.py
-          if ($LASTEXITCODE -ne 0) { throw "V546_COMPILE_FAILED" }
+          if ($LASTEXITCODE -ne 0) { throw "V548_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V546_TESTS_FAILED" }
+          if ($LASTEXITCODE -ne 0) { throw "V548_TESTS_FAILED" }
