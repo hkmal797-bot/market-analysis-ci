@@ -1,0 +1,109 @@
+name: V517 bounded evidence inventory — exact source
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v517-bounded-evidence-inventory-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V517_BOUNDED_EVIDENCE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: fbe436a4ca2c82d71cfa3bd1afcb23667c8f9404
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "fbe436a4ca2c82d71cfa3bd1afcb23667c8f9404"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile V517 and validate four-button dashboard contract
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_market_evidence_integrity_v515.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v515.py tests/test_v516_live_http_evidence_audit.py tests/test_v517_bounded_evidence_inventory.py tests/test_research_command_center_readiness_v501.py
+          python - <<'PY'
+          from pathlib import Path
+          html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          assert html.lower().count("<button") == 4
+          PY
+      - name: Run V516 HTTP, V515 integrity, V514 inventory and command-center contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_v517_bounded_evidence_inventory.py" -v
+          python -m unittest discover -s tests -p "test_v516_live_http_evidence_audit.py" -v
+          python -m unittest discover -s tests -p "test_local_market_evidence_integrity_v515.py" -v
+          python -m unittest discover -s tests -p "test_local_market_evidence_inventory_v514.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V517_BOUNDED_EVIDENCE]'))
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: fbe436a4ca2c82d71cfa3bd1afcb23667c8f9404
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "fbe436a4ca2c82d71cfa3bd1afcb23667c8f9404") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run focused Windows contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_market_evidence_integrity_v515.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v515.py tests/test_v516_live_http_evidence_audit.py tests/test_v517_bounded_evidence_inventory.py tests/test_research_command_center_readiness_v501.py
+          if ($LASTEXITCODE -ne 0) { throw "V517_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_local_market_evidence_integrity_v515.py" -v
+          python -m unittest discover -s tests -p "test_v517_bounded_evidence_inventory.py" -v
+          python -m unittest discover -s tests -p "test_v516_live_http_evidence_audit.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V517_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_local_market_evidence_inventory_v514.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V514_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V501_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V512_RUNTIME_ACCEPTANCE_FAILED" }
