@@ -1,0 +1,4 @@
+private_source_repository=hkmal797-bot/market-analysis-system
+private_source_commit=bc53ee6f18f9be89a25af24683f326bbd83b4d10
+private_source_pull_request=547
+validation_scope=ubuntu-full-suite,windows-focused-contract
