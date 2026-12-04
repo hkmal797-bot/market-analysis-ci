@@ -1,4 +1,5 @@
 name: Arabic four-button command center — exact-source validation
+# V553 exact-source rerun after preserving four actual navigation buttons.
 
 on:
   pull_request:
