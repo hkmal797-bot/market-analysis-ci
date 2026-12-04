@@ -1,0 +1,2 @@
+Validate V524 regime-matched strategy routing.
+Pinned source: 12e66ea1df1b2474664fe1839f74ae3c372a5cff
