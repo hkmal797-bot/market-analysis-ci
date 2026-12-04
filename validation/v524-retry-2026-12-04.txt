@@ -1,0 +1,1 @@
+Retry V524 exact-source validation after correcting the unittest discovery filename in the workflow. CI marker only; no production source change.
