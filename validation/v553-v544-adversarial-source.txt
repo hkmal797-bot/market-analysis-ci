@@ -1,0 +1,8 @@
+V553 exact private source for V544 strict-count adversarial validation
+repository=hkmal797-bot/market-analysis-system
+private_source_sha=adb9a2893a0b38678372b5076311a0f6492423ac
+private_pull_request=552
+scope=ubuntu-full-deterministic-suite-and-windows-focused-v544-adversarial-tests
+additional_checks=compile-V544-contract;verify-exact-private-source-SHA-on-both-operating-systems
+safety=no-market-data-admission-no-strategy-approval-no-paper-orders-no-live-trading
+validation_trigger=RUN_COMMAND_CENTER_ARABIC_V1
