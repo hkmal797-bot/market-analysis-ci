@@ -96,3 +96,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "V526_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_orchestration_stage_contract_v527.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V527_TESTS_FAILED" }
+
+# Diagnostic rerun: expose the underlying V210 archive validation message.
