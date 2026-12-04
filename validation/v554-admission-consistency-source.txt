@@ -1,6 +1,6 @@
 V555 exact private source for plain-language research readiness and evidence-first next action
 repository=hkmal797-bot/market-analysis-system
-private_source_sha=ecaa9d2216fb59bf52c7d21fbe0ee2192db2df65
+private_source_sha=c4376639687e0f79a581829a5fc0828f7c111d6e
 private_pull_request=554
 scope=ubuntu-full-deterministic-suite-and-windows-focused-dashboard-session-v544-contracts
 additional_checks=compile-research-services;four-button-rtl-dashboard;plain-status-evidence-consistency;node-syntax;exact-private-source-SHA-on-both-operating-systems
