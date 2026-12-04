@@ -1,2 +1,6 @@
 V544 private source SHA: 18cf354d253f0b54dda52f27abb8e49921c41f2c
 Purpose: trigger exact-source V544 focused and full-suite validation.
+
+Trigger revision: V545 77ef611d48dd75ee690a468c45f7a50de4293a9e
+
+Retry revision: V545 exact-source
