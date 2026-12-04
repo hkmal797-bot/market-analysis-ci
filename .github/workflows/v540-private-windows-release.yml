@@ -1,0 +1,253 @@
+name: V540 private Windows installer and portable release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v540-private-windows-release.yml"
+      - "ci-runs/v540-build-trigger.txt"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v540-private-windows-release.yml"
+      - "ci-runs/v540-build-trigger.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v540-private-windows-release
+  cancel-in-progress: false
+
+jobs:
+  build-validate-and-publish:
+    if: github.event_name == 'push' || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V540]'))
+    runs-on: windows-latest
+    timeout-minutes: 50
+    env:
+      PRIVATE_SOURCE_SHA: 313447ec5661c29d654a311f74d907d9fa2d9a61
+      PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
+    steps:
+      - name: Checkout private application source at exact main commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 313447ec5661c29d654a311f74d907d9fa2d9a61
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify private repository and exact source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Validate V540 calendar, supervisor, default launcher, and package safety
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/market_timezone_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tools/local_server.py tools/runtime_bootstrap_v183.py tools/build_desktop_bundle_v185.py tests/test_eodhd_exchange_calendar_v1.py tests/test_market_timezone_v1.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py tests/test_desktop_bundle_v185.py tests/test_windows_installer_v197.py
+          if ($LASTEXITCODE -ne 0) { throw "V540_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_eodhd_exchange_calendar_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_XNYS_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_timezone_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_TIMEZONE_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_SUPERVISOR_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_SERVER_INTEGRATION_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_DEFAULT_LAUNCHER_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_runtime_bootstrap_v183.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_BOOTSTRAP_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_desktop_bundle_v185.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_PACKAGE_SAFETY_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_windows_installer_v197.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V540_INSTALLER_CONTRACT_TESTS_FAILED" }
+
+      - name: Build V540 portable package with secret exclusions and manifest
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $builder = "tools/build_desktop_bundle_v185.py"
+          $source = Get-Content -LiteralPath $builder -Raw
+          if (!$source.Contains('VERSION = "V185"')) { throw "Unexpected portable builder version marker" }
+          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V540"')
+          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v540-')
+          Set-Content -LiteralPath $builder -Value $source -Encoding utf8
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Portable.zip"
+          python $builder --output $zip
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $zip)) { throw "V540_PORTABLE_PACKAGE_BUILD_FAILED" }
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Staging"
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          $manifest = Get-Content (Join-Path $staging "PACKAGE-MANIFEST.json") -Raw | ConvertFrom-Json
+          if ($manifest.version -ne "V540") { throw "Portable manifest version mismatch" }
+          foreach ($required in @(
+            "START_MARKETANALYSIS_AI.bat",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "PACKAGE-MANIFEST.json",
+            "tools\runtime_bootstrap_v183.py",
+            "tools\launch_local.py",
+            "tools\local_server.py",
+            "tools\automatic_strategy_supervisor_v177.py",
+            "tools\runtime_launcher_v181.py",
+            "src\ma_engine\eodhd_exchange_calendar_v1.py",
+            "src\ma_engine\market_timezone_v1.py",
+            "src\ma_engine\xnys_sessions_snapshot_v1.json",
+            "apps\research-command-center\index.html"
+          )) {
+            if (!(Test-Path (Join-Path $staging $required))) { throw "V540_PORTABLE_MISSING=$required" }
+          }
+          "V540_PORTABLE_PACKAGE_VERIFIED=$zip"
+          "V540_PORTABLE_FILE_COUNT=$($manifest.files.Count)"
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "INNO_SETUP_NOT_FOUND" }
+          "INNO_SETUP_COMPILER_READY"
+
+      - name: Compile V540 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Staging"
+          $sourceIss = Get-Content "packaging\windows\MarketAnalysis_AI_V197.iss" -Raw
+          $sourceIss = $sourceIss.Replace('#define AppVersion "197.0.0"', '#define AppVersion "540.0.0"')
+          $sourceIss = $sourceIss.Replace('OutputBaseFilename=MarketAnalysis_AI_V197_Setup', 'OutputBaseFilename=MarketAnalysis_AI_V540_Setup')
+          $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540.iss"
+          Set-Content -LiteralPath $iss -Value $sourceIss -Encoding utf8
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw "V540_INNO_SETUP_COMPILE_FAILED" }
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V540_INSTALLER_OUTPUT_MISSING" }
+          "V540_INSTALLER_COMPILED=$installer"
+
+      - name: Silent install, verify default V183 files, and uninstall
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V540_UserData_Sentinel.txt"
+          Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir", "/TASKS=desktopicon"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V540_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
+          foreach ($relative in @(
+            "START_MARKETANALYSIS_AI.bat",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "tools\runtime_bootstrap_v183.py",
+            "tools\launch_local.py",
+            "tools\local_server.py",
+            "tools\automatic_strategy_supervisor_v177.py",
+            "tools\runtime_launcher_v181.py",
+            "src\ma_engine\eodhd_exchange_calendar_v1.py",
+            "src\ma_engine\market_timezone_v1.py",
+            "src\ma_engine\xnys_sessions_snapshot_v1.json",
+            "apps\research-command-center\index.html"
+          )) {
+            if (!(Test-Path (Join-Path $installDir $relative))) { throw "V540_INSTALLED_FILE_MISSING=$relative" }
+          }
+          $bootstrap = Get-Content (Join-Path $installDir "tools\runtime_bootstrap_v183.py") -Raw
+          if (!$bootstrap.Contains('launcher = project / "tools" / "launch_local.py"')) { throw "V183_DEFAULT_LAUNCHER_MISMATCH" }
+          $dashboard = Get-Content (Join-Path $installDir "apps\research-command-center\index.html") -Raw
+          $buttonCount = [regex]::Matches($dashboard, '<button\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
+          if ($buttonCount -ne 4) { throw "V540_DASHBOARD_BUTTON_COUNT=$buttonCount" }
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\MarketAnalysis AI.lnk"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "MarketAnalysis AI.lnk"
+          if (!(Test-Path $startMenu) -or !(Test-Path $desktop)) { throw "V540_SHORTCUTS_MISSING" }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V540_UNINSTALLER_MISSING" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V540_SILENT_UNINSTALL_FAILED=$($remove.ExitCode)" }
+          if (Test-Path $installDir) { throw "V540_INSTALL_DIRECTORY_REMAINS" }
+          if ((Test-Path $startMenu) -or (Test-Path $desktop)) { throw "V540_SHORTCUTS_REMAIN" }
+          if (!(Test-Path $sentinel)) { throw "V540_UNINSTALLER_TOUCHED_UNRELATED_USER_DATA" }
+          "V540_INSTALL_UNINSTALL_SMOKE_TEST=PASS"
+          "V540_USER_DATA_PRESERVATION=PASS"
+
+      - name: Create installer checksums
+        shell: pwsh
+        run: |
+          $files = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Portable.zip")
+          )
+          $sumFile = Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt"
+          $lines = @()
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) { throw "V540_RELEASE_ASSET_MISSING=$file" }
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $lines += "$hash  $(Split-Path $file -Leaf)"
+          }
+          Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
+          Get-Content -LiteralPath $sumFile
+
+      - name: Publish verified installer privately to MarketAnalysis AI
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_RELEASE_TOKEN)) { throw "PRIVATE_RELEASE_TOKEN_SECRET_MISSING" }
+          $headers = @{
+            Authorization = "Bearer $env:PRIVATE_RELEASE_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
+          $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
+          if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) {
+            throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY"
+          }
+          $tag = "marketanalysis-ai-v540-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $releasePayload = @{
+            tag_name = $tag
+            target_commitish = $env:PRIVATE_SOURCE_SHA
+            name = "MarketAnalysis AI V540 Windows Installer"
+            body = "Private Windows installer and portable bundle. Exact source revision: $env:PRIVATE_SOURCE_SHA. Built with the private repository read token and install/uninstall smoke-validated in a Windows runner. Trading remains disabled; no EODHD or broker API calls are performed."
+            draft = $true
+            prerelease = $false
+          } | ConvertTo-Json -Depth 8
+          $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
+          if (!$release.id -or !$release.upload_url) { throw "PRIVATE_DRAFT_RELEASE_CREATE_FAILED" }
+          $assets = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V540_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
+          )
+          foreach ($asset in $assets) {
+            if (!(Test-Path $asset)) { throw "V540_PRIVATE_ASSET_MISSING=$asset" }
+            $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
+            $uploadUri = "https://uploads.github.com/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets?name=$assetName"
+            Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
+            "V540_PRIVATE_ASSET_UPLOADED=$assetName"
+          }
+          $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
+          $expected = @("MarketAnalysis_AI_V540_Setup.exe", "MarketAnalysis_AI_V540_Portable.zip", "SHA256SUMS.txt")
+          $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) {
+            if ($uploaded -notcontains $name) { throw "V540_PRIVATE_RELEASE_ASSET_MISSING=$name" }
+          }
+          $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
+          if ($published.draft -ne $false) { throw "V540_PRIVATE_RELEASE_PUBLISH_FAILED" }
+          "V540_PRIVATE_RELEASE_PUBLISHED=$($published.html_url)"
+          "V540_PRIVATE_RELEASE_ASSETS=$($published.assets.Count)"
