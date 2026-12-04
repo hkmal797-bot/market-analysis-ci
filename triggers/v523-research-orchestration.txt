@@ -1,0 +1,2 @@
+Exact-source V523 validation trigger.
+Pinned source: 86270e8edd595afcb0e354b38ad4e8978f20d4e8
