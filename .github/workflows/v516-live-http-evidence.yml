@@ -1,4 +1,4 @@
-name: V516 local evidence byte-integrity audit — exact source
+name: V516 live HTTP evidence audit — exact source
 on:
   pull_request:
     branches: [main]
@@ -38,7 +38,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_market_evidence_integrity_v516.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v516.py tests/test_research_command_center_readiness_v501.py
+          python -m py_compile tools/local_market_evidence_integrity_v515.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v515.py tests/test_v516_live_http_evidence_audit.py tests/test_research_command_center_readiness_v501.py
           python - <<'PY'
           from pathlib import Path
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
@@ -50,6 +50,8 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m unittest discover -s tests -p "test_v516_live_http_evidence_audit.py" -v
+          python -m unittest discover -s tests -p "test_local_market_evidence_integrity_v515.py" -v
           python -m unittest discover -s tests -p "test_local_market_evidence_inventory_v514.py" -v
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
@@ -92,7 +94,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_market_evidence_integrity_v516.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v516.py tests/test_research_command_center_readiness_v501.py
+          python -m py_compile tools/local_market_evidence_integrity_v515.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v515.py tests/test_v516_live_http_evidence_audit.py tests/test_research_command_center_readiness_v501.py
           if ($LASTEXITCODE -ne 0) { throw "V516_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_local_market_evidence_integrity_v515.py" -v
           python -m unittest discover -s tests -p "test_v516_live_http_evidence_audit.py" -v
