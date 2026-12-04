@@ -103,7 +103,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/eodhd_intraday_sync_v2.py src/ma_engine/eodhd_exchange_calendar_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tools/local_server.py tests/test_eodhd_intraday_sync_v2.py tests/test_eodhd_exchange_calendar_v1.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py
+          python -m py_compile src/ma_engine/eodhd_intraday_sync_v2.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/market_timezone_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tools/local_server.py tests/test_eodhd_intraday_sync_v2.py tests/test_eodhd_exchange_calendar_v1.py tests/test_market_timezone_v1.py tests/test_automatic_strategy_supervisor_v177.py tests/test_local_runtime_status_v2.py tests/test_local_launcher_v1.py tests/test_runtime_bootstrap_v183.py
           if ($LASTEXITCODE -ne 0) { throw "V540_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_eodhd_exchange_calendar_v1.py" -v
           python -m unittest discover -s tests -p "test_market_timezone_v1.py" -v
