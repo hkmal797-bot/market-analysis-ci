@@ -1,4 +1,4 @@
-name: V544 integrated research cycle — exact source
+name: V545 command-center cycle integration — exact source
 
 on:
   pull_request:
@@ -15,12 +15,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: v544-integrated-cycle-${{ github.sha }}
+  group: v545-command-center-cycle-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
   ubuntu-full-suite:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V544_AUDIT]'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V545_AUDIT]'))
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 18cf354d253f0b54dda52f27abb8e49921c41f2c
+          ref: 77ef611d48dd75ee690a468c45f7a50de4293a9e
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,19 +37,20 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "18cf354d253f0b54dda52f27abb8e49921c41f2c"
+          test "$actual" = "77ef611d48dd75ee690a468c45f7a50de4293a9e"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V544 focused contracts
+      - name: Compile and run V545 focused contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py
+          python -m py_compile tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py tools/research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501.py
           python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
       - name: Install deterministic suite dependencies
         run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
       - name: Run complete deterministic repository suite
@@ -60,7 +61,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   windows-focused-contract:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V544_AUDIT]'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V545_AUDIT]'))
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -68,7 +69,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 18cf354d253f0b54dda52f27abb8e49921c41f2c
+          ref: 77ef611d48dd75ee690a468c45f7a50de4293a9e
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -78,18 +79,19 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "18cf354d253f0b54dda52f27abb8e49921c41f2c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "77ef611d48dd75ee690a468c45f7a50de4293a9e") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V544 focused contracts
+      - name: Compile and run V545 focused contracts
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py
-          if ($LASTEXITCODE -ne 0) { throw "V544_COMPILE_FAILED" }
+          python -m py_compile tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py tools/research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501.py
+          if ($LASTEXITCODE -ne 0) { throw "V545_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V544_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V545_TESTS_FAILED" }
