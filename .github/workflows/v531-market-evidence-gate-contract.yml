@@ -1,0 +1,97 @@
+name: V531 exact market-evidence gate contract — exact source
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v531-market-evidence-gate-contract-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V531_GATE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 0b8b6d0a0de6b4f37edfbd70bc9ee6de6fe375ca
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "0b8b6d0a0de6b4f37edfbd70bc9ee6de6fe375ca"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run V531 plus upstream risk contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/market_evidence_gate_contract_verifier_v531.py tools/virtual_research_risk_review_gate_v525.py tests/test_market_evidence_gate_contract_verifier_v531.py tests/test_virtual_research_risk_review_gate_v525.py
+          python -m unittest discover -s tests -p "test_market_evidence_gate_contract_verifier_v531.py" -v
+          python -m unittest discover -s tests -p "test_virtual_research_risk_review_gate_v525.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
+          python -m unittest discover -s tests -p "test_research_orchestration_receipt_verifier_v526.py" -v
+          python -m unittest discover -s tests -p "test_research_orchestration_stage_contract_v527.py" -v
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V531_GATE]'))
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 0b8b6d0a0de6b4f37edfbd70bc9ee6de6fe375ca
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "0b8b6d0a0de6b4f37edfbd70bc9ee6de6fe375ca") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run focused contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/market_evidence_gate_contract_verifier_v531.py tools/virtual_research_risk_review_gate_v525.py tests/test_market_evidence_gate_contract_verifier_v531.py tests/test_virtual_research_risk_review_gate_v525.py
+          if ($LASTEXITCODE -ne 0) { throw "V531_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_market_evidence_gate_contract_verifier_v531.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V531_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_virtual_research_risk_review_gate_v525.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V525_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V506_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_orchestration_receipt_verifier_v526.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V526_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_orchestration_stage_contract_v527.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V527_TESTS_FAILED" }
