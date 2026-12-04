@@ -100,11 +100,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "V518_COMPILE_FAILED" }
           python -m unittest discover -s tests -p "test_v518_http_bounded_inventory_acceptance.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V518_HTTP_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_v517_bounded_evidence_inventory.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V517_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_local_market_evidence_integrity_v515.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V515_TESTS_FAILED" }
-          python -m unittest discover -s tests -p "test_v518_http_bounded_inventory_acceptance.py" -v
-          python -m unittest discover -s tests -p "test_v517_bounded_evidence_inventory.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V518_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_v516_live_http_evidence_audit.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V516_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_local_market_evidence_inventory_v514.py" -v
