@@ -111,3 +111,5 @@ jobs:
           python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V512_RUNTIME_ACCEPTANCE_FAILED" }
           python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
+
+# Retry trigger after dependency-order correction; tested source SHA unchanged.
