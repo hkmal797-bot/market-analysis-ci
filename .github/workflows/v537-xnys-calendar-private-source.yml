@@ -28,7 +28,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 313447ec5661c29d654a311f74d907d9fa2d9a61
+          ref: 9664899b6ff4bf1c42e1593d64b4768dd00815fc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "313447ec5661c29d654a311f74d907d9fa2d9a61"
+          test "$actual" = "9664899b6ff4bf1c42e1593d64b4768dd00815fc"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -64,6 +64,12 @@ jobs:
           python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
           python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
           python -m unittest discover -s tests -p "test_runtime_bootstrap_v183.py" -v
+      - name: Run V232-V245 supervisor integration diagnostic contract
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_v232_v245_supervisor_integration.py" -v
       - name: Run complete deterministic repository suite
         working-directory: private-source
         env:
@@ -80,7 +86,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 313447ec5661c29d654a311f74d907d9fa2d9a61
+          ref: 9664899b6ff4bf1c42e1593d64b4768dd00815fc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -90,7 +96,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "313447ec5661c29d654a311f74d907d9fa2d9a61") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "9664899b6ff4bf1c42e1593d64b4768dd00815fc") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
