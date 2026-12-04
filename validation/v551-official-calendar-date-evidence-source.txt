@@ -4,4 +4,4 @@ private_source_sha=20369ddbfd11d93305fc796ad486264033046e08
 private_pull_request=550
 scope=focused-calendar-coverage-stage-contract-and-receipt-conformance-plus-ubuntu-full-suite
 
-audit_trigger=PR-rerun-after-pin-fix
+audit_trigger=PR-fallback-task-contract-fix
