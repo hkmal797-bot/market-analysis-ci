@@ -1,4 +1,5 @@
 name: V512 full local runtime acceptance — exact source
+# The pinned private-source commit is verified before any acceptance command runs.
 on:
   pull_request:
     branches: [main]
