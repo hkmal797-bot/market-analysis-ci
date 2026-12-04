@@ -4,4 +4,4 @@ private_source_sha=bca2677c10a012fcfedde68a53662168814079e5
 private_pull_request=550
 scope=focused-calendar-coverage-stage-contract-and-receipt-conformance-plus-ubuntu-full-suite
 
-audit_trigger=pr-after-workflow-install
+audit_trigger=rerun-after-both-os-pins-corrected
