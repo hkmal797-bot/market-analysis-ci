@@ -1,0 +1,2 @@
+Validate exact V523 source.
+Pinned source: 94f5ea5e22c4815bb0a670ec348b82ffe7446698
