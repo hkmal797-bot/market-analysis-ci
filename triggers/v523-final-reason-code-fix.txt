@@ -1,0 +1,2 @@
+Validate V523 source after reason-code correction.
+Pinned source: c96360f0a9016087a5a2fcc22062be3609ed9b21
