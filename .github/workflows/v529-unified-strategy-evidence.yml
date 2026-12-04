@@ -1,4 +1,4 @@
-name: V527 orchestration stage contract — exact source
+name: V529 unified strategy evidence — exact source
 on:
   pull_request:
     branches: [main]
@@ -6,11 +6,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v527-orchestration-stage-contract-${{ github.sha }}
+  group: v529-unified-strategy-evidence-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V527_STAGE_CONTRACT]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V529_UNIFIED_EVIDENCE]'))
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 93c4466a2a79b79b46e69cb986f7974de9625255
+          ref: 3866bf69b89a5f2f82053b71c48ff68383663a8f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,22 +27,24 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "93c4466a2a79b79b46e69cb986f7974de9625255"
+          test "$actual" = "3866bf69b89a5f2f82053b71c48ff68383663a8f"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V527, V526, V525, and V524 focused contracts
+      - name: Compile and run V529 plus upstream orchestration contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_orchestration_stage_contract_v527.py tools/research_orchestration_receipt_verifier_v526.py tools/virtual_research_risk_review_gate_v525.py tools/research_orchestration_coordinator_v523.py tests/test_research_orchestration_stage_contract_v527.py tests/test_research_orchestration_receipt_verifier_v526.py tests/test_virtual_research_risk_review_gate_v525.py tests/test_research_orchestration_coordinator_v523.py tests/test_v512_full_runtime_acceptance.py
+          python -m py_compile tools/unified_strategy_evaluation_verifier_v529.py tools/research_orchestration_coordinator_v523.py tools/research_orchestration_stage_contract_v527.py tools/research_orchestration_receipt_verifier_v526.py tools/virtual_research_risk_review_gate_v525.py tests/test_unified_strategy_evaluation_verifier_v529.py tests/test_research_orchestration_coordinator_v523.py tests/test_research_orchestration_coordinator_receipt_conformance_v528.py
+          python -m unittest discover -s tests -p "test_unified_strategy_evaluation_verifier_v529.py" -v
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_receipt_conformance_v528.py" -v
           python -m unittest discover -s tests -p "test_research_orchestration_stage_contract_v527.py" -v
           python -m unittest discover -s tests -p "test_research_orchestration_receipt_verifier_v526.py" -v
           python -m unittest discover -s tests -p "test_virtual_research_risk_review_gate_v525.py" -v
-          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
       - name: Install deterministic suite dependencies
         run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
       - name: Run complete deterministic repository suite
@@ -52,7 +54,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
   windows-focused-contract:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V527_STAGE_CONTRACT]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V529_UNIFIED_EVIDENCE]'))
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
@@ -60,7 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 93c4466a2a79b79b46e69cb986f7974de9625255
+          ref: 3866bf69b89a5f2f82053b71c48ff68383663a8f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -70,24 +72,28 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "93c4466a2a79b79b46e69cb986f7974de9625255") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "3866bf69b89a5f2f82053b71c48ff68383663a8f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Compile and run V527, V526, V525, and V524 focused contracts
+      - name: Compile and run focused contracts
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/research_orchestration_stage_contract_v527.py tools/research_orchestration_receipt_verifier_v526.py tools/virtual_research_risk_review_gate_v525.py tools/research_orchestration_coordinator_v523.py tests/test_research_orchestration_stage_contract_v527.py tests/test_research_orchestration_receipt_verifier_v526.py tests/test_virtual_research_risk_review_gate_v525.py tests/test_research_orchestration_coordinator_v523.py tests/test_v512_full_runtime_acceptance.py
-          if ($LASTEXITCODE -ne 0) { throw "V527_COMPILE_FAILED" }
+          python -m py_compile tools/unified_strategy_evaluation_verifier_v529.py tools/research_orchestration_coordinator_v523.py tools/research_orchestration_stage_contract_v527.py tools/research_orchestration_receipt_verifier_v526.py tools/virtual_research_risk_review_gate_v525.py tests/test_unified_strategy_evaluation_verifier_v529.py tests/test_research_orchestration_coordinator_v523.py tests/test_research_orchestration_coordinator_receipt_conformance_v528.py
+          if ($LASTEXITCODE -ne 0) { throw "V529_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_unified_strategy_evaluation_verifier_v529.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V529_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V524_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_receipt_conformance_v528.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V528_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_orchestration_stage_contract_v527.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V527_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_orchestration_receipt_verifier_v526.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V526_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_virtual_research_risk_review_gate_v525.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V525_TESTS_FAILED" }
-          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V524_TESTS_FAILED" }
