@@ -1,0 +1,105 @@
+name: V550 evidence-first orchestration and dashboard — exact source
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v550-evidence-first-next-action-source.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v550-evidence-first-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-focused-contract:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V550_AUDIT]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e79203df04aeb253c186a7c3f43f6c4615073946
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e79203df04aeb253c186a7c3f43f6c4615073946"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile changed runtime, UI contracts, and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/research_orchestration_coordinator_v523.py tests/test_research_orchestration_coordinator_v523.py tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py tools/research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501_http.py
+      - name: Run V523, V544, V501, and real local HTTP contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
+          python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+
+  windows-focused-contract:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V550_AUDIT]'))
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e79203df04aeb253c186a7c3f43f6c4615073946
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "e79203df04aeb253c186a7c3f43f6c4615073946") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile changed runtime, UI contracts, and tests
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/research_orchestration_coordinator_v523.py tests/test_research_orchestration_coordinator_v523.py tools/research_cycle_contract_v544.py tests/test_research_cycle_contract_v544.py tools/research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501.py tests/test_research_command_center_readiness_v501_http.py
+          if ($LASTEXITCODE -ne 0) { throw "V550_COMPILE_FAILED" }
+      - name: Run V523, V544, V501, and real local HTTP contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_v523.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V523_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V544_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V501_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V550_HTTP_ACCEPTANCE_FAILED" }

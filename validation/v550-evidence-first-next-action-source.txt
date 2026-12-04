@@ -1,0 +1,5 @@
+V550 exact private source for evidence-first orchestration and dashboard validation
+repository=hkmal797-bot/market-analysis-system
+private_source_sha=e79203df04aeb253c186a7c3f43f6c4615073946
+private_pull_request=549
+scope=focused-tests-only
