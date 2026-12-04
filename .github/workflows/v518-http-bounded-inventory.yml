@@ -98,6 +98,8 @@ jobs:
         run: |
           python -m py_compile tools/local_market_evidence_integrity_v515.py tools/research_command_center_readiness_v501.py tests/test_local_market_evidence_integrity_v515.py tests/test_v516_live_http_evidence_audit.py tests/test_v517_bounded_evidence_inventory.py tests/test_v518_http_bounded_inventory_acceptance.py tests/test_research_command_center_readiness_v501.py
           if ($LASTEXITCODE -ne 0) { throw "V518_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_v518_http_bounded_inventory_acceptance.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V518_HTTP_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_local_market_evidence_integrity_v515.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V515_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_v518_http_bounded_inventory_acceptance.py" -v
