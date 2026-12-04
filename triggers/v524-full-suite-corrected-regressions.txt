@@ -1,0 +1,1 @@
+Trigger exact-source V524 regression retry after aligning the runtime schema expectation and exposing adaptive-cycle rejection details.
