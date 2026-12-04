@@ -1,0 +1,89 @@
+name: V533 full research-cycle integration — exact source
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v533-full-research-cycle-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V533_GATE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 36c10d80eea6a97d5f31910ba8f5c0123bf7dba1
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "36c10d80eea6a97d5f31910ba8f5c0123bf7dba1"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run full-cycle integration contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tests/test_v533_full_research_cycle_contract.py
+          python -m unittest discover -s tests -p "test_v533_full_research_cycle_contract.py" -v
+          python -m unittest discover -s tests -p "test_research_orchestration_coordinator_receipt_conformance_v528.py" -v
+          python -m unittest discover -s tests -p "test_virtual_research_risk_review_gate_v525.py" -v
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
+      - name: Install deterministic suite dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6
+      - name: Run complete deterministic repository suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+  windows-focused-contract:
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V533_GATE]'))
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 36c10d80eea6a97d5f31910ba8f5c0123bf7dba1
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "36c10d80eea6a97d5f31910ba8f5c0123bf7dba1") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run focused integration contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tests/test_v533_full_research_cycle_contract.py
+          if ($LASTEXITCODE -ne 0) { throw "V533_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_v533_full_research_cycle_contract.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V533_FULL_CYCLE_FAILED" }
+          python -m unittest discover -s tests -p "test_v512_full_runtime_acceptance.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V512_HTTP_ACCEPTANCE_FAILED" }
