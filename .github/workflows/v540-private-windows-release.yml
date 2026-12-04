@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build-validate-and-publish:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V540]'))
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[PUBLISH_V540]')) || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V540]'))
     runs-on: windows-latest
     timeout-minutes: 50
     env:
@@ -202,7 +202,7 @@ jobs:
           Get-Content -LiteralPath $sumFile
 
       - name: Publish verified installer privately to MarketAnalysis AI
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[PUBLISH_V540]')
         shell: pwsh
         env:
           PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
