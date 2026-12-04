@@ -113,3 +113,5 @@ jobs:
 # Trigger V537 exact-source validation after workflow activation.
 
 # V538 authorization-boundary regression validation trigger.
+
+# Re-trigger after V538 planner authorization boundary test was added.
