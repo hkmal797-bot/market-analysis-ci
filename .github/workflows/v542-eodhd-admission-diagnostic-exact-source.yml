@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - "validation/v542-eodhd-admission-source.txt"
+  push:
+    branches: [main]
+    paths:
+      - "validation/v542-eodhd-admission-source.txt"
 permissions:
   contents: read
 concurrency:
@@ -11,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   ubuntu-full-suite:
-    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V542_ADMISSION]')
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V542_ADMISSION]'))
     runs-on: ubuntu-latest
     timeout-minutes: 110
     steps:
@@ -51,7 +55,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
   windows-focused-contract:
-    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V542_ADMISSION]')
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V542_ADMISSION]'))
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
