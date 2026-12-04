@@ -1,0 +1,3 @@
+Trigger strict V527 stage-contract exact-source validation.
+Source SHA: 93c4466a2a79b79b46e69cb986f7974de9625255
+Temporary validation trigger; do not merge.
