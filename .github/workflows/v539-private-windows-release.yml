@@ -170,7 +170,7 @@ jobs:
           ) -Wait -PassThru
           if ($remove.ExitCode -ne 0) { throw "V539_SILENT_UNINSTALL_FAILED=$($remove.ExitCode)" }
           if (Test-Path $installDir) { throw "V539_INSTALL_DIRECTORY_REMAINS" }
-          if (Test-Path $startMenu -or Test-Path $desktop) { throw "V539_SHORTCUTS_REMAIN" }
+          if ((Test-Path $startMenu) -or (Test-Path $desktop)) { throw "V539_SHORTCUTS_REMAIN" }
           if (!(Test-Path $sentinel)) { throw "V539_UNINSTALLER_TOUCHED_UNRELATED_USER_DATA" }
           "V539_INSTALL_UNINSTALL_SMOKE_TEST=PASS"
           "V539_USER_DATA_PRESERVATION=PASS"
