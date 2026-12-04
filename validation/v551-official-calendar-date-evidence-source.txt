@@ -3,3 +3,5 @@ repository=hkmal797-bot/market-analysis-system
 private_source_sha=c6d8b99e4e303fe6ac62ffe1b8f2ddc3e8fbf3af
 private_pull_request=550
 scope=focused-contracts-and-ubuntu-full-suite
+
+audit_trigger=pr-after-workflow-install
