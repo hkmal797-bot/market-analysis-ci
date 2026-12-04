@@ -72,7 +72,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   windows-focused-contract:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V537_GATE]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[RUN_V537_GATE]')) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V537_GATE]'))
     runs-on: windows-latest
     timeout-minutes: 75
     steps:
