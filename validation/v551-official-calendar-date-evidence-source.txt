@@ -1,7 +1,7 @@
 V551 exact private source for official calendar date evidence
 repository=hkmal797-bot/market-analysis-system
-private_source_sha=c6d8b99e4e303fe6ac62ffe1b8f2ddc3e8fbf3af
+private_source_sha=5a7254a841adcadb9c03f2508be1ab6f258c87fe
 private_pull_request=550
-scope=focused-contracts-and-ubuntu-full-suite
+scope=focused-calendar-and-coverage-contracts-plus-ubuntu-full-suite
 
 audit_trigger=pr-after-workflow-install
