@@ -112,3 +112,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "V512_RUNTIME_ACCEPTANCE_FAILED" }
           python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V506_RISK_GATE_TESTS_FAILED" }
+
+# Trigger-only branch change; pinned private source remains unchanged.
