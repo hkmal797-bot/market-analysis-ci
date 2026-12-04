@@ -111,3 +111,5 @@ jobs:
 # Validates the exact private source SHA without copying private source into this public repository.
 
 # Trigger V537 exact-source validation after workflow activation.
+
+# V538 exact-source supervisor planning PR validation trigger.
