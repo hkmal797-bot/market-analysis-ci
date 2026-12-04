@@ -60,12 +60,12 @@ jobs:
           from pathlib import Path
           import re
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
-          assert html.count("<button") == 4
+          assert len(re.findall(r'<button[^>]*role="tab"', html)) == 4
           assert '<html lang="ar" dir="rtl">' in html
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
           assert 'getJSON("/api/sessions")' in scripts[0]
-          assert 'getJSON("/api/strategy-validation?symbol="+encodeURIComponent(symbol))' in scripts[0]
+          assert "/api/research-command-center/readiness" in scripts[0]
           Path("dashboard-check.js").write_text(scripts[0], encoding="utf-8")
           PY
           node --check dashboard-check.js
