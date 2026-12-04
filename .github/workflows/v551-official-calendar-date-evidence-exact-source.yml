@@ -1,6 +1,10 @@
 name: V551 official calendar evidence — exact private source
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v551-official-calendar-date-evidence-source.txt"
   pull_request:
     branches: [main]
     paths:
