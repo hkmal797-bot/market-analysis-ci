@@ -1,0 +1,2 @@
+private-source-sha=2a0bb15ae248287a1abd51c6cd9746f5a3db742b
+validation-scope=V541 evidence gate inventory diagnostics
