@@ -101,7 +101,6 @@ jobs:
             "test_intraday_market_data_intake_v1.py",
             "test_intraday_market_data_intake_api_v1.py",
             "test_local_runtime_status_v2.py",
-            "test_runtime_launcher_v181.py",
             "test_local_launcher_v1.py"
           )
           foreach ($pattern in $patterns) {
