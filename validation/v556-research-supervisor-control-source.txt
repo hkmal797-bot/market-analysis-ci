@@ -1,0 +1,4 @@
+V556 exact private source commit: fc534d3ec49efd664c77f428df09bae68dd99724
+Scope: main local dashboard explicit Start/Stop integration for the existing V177 supervisor.
+Safety: no startup auto-run; four readiness gates remain mandatory; provider calls are only possible inside an admitted research cycle; paper and live order submission remain disabled.
+Validation: compile launcher/server/supervisor modules; run V177 supervisor tests; run V501 local HTTP acceptance including V556 control API; full deterministic repository suite on Ubuntu and focused Windows acceptance.
