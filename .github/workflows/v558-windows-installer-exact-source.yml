@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v558-windows-installer-50549318cf94fea1a5d1a749db67c9b9eb4023ca
+  group: v558-windows-installer-2d87041babfda544aa6b7348c5cf5af99e879201
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 50549318cf94fea1a5d1a749db67c9b9eb4023ca
+          ref: 2d87041babfda544aa6b7348c5cf5af99e879201
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -42,7 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "50549318cf94fea1a5d1a749db67c9b9eb4023ca") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          if ($actual -ne "2d87041babfda544aa6b7348c5cf5af99e879201") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Set up Python
@@ -82,6 +82,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "V558_API_AND_DASHBOARD_FAILED" }
           python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
           if ($LASTEXITCODE -ne 0) { throw "EVIDENCE_PACK_REGRESSION_FAILED" }
+          python -m unittest discover -s tests -p "test_market_reference_crosscheck_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V201_PRIMARY_ROW_NORMALIZATION_REGRESSION_FAILED" }
 
       - name: Validate startup and data-admission contracts
         working-directory: private-source
