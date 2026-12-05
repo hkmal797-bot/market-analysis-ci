@@ -177,7 +177,7 @@ jobs:
           if (!$page.Contains("/api/research-supervisor")) { throw "Installed supervisor API call missing" }
           if (!$page.Contains("/api/eodhd/independent-reference/status") -or !$page.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference UI/API missing" }
           if (!$page.Contains("v558-reference-card")) { throw "Installed V558 compact dashboard panel missing" }
-          $installedButtons = [regex]::Matches($page, '<button\\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
+          $installedButtons = [regex]::Matches($page, '<button\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
           if ($installedButtons -ne 4) { throw "Installed compact dashboard has $installedButtons buttons; expected four" }
           $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
           if (!$server.Contains("/api/research-supervisor")) { throw "Installed supervisor API endpoint missing" }
