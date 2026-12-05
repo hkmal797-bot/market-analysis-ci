@@ -22,3 +22,4 @@ VALIDATION_TRIGGER=v203-workflow-path-consistency
 VALIDATION_TRIGGER=v204-runtime-v558-module-fingerprint
 
 VALIDATION_TRIGGER=v204-installer-script-and-runtime-fingerprint-fix
+VALIDATION_TRIGGER=v204-final-source-sha-build
