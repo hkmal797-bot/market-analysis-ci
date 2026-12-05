@@ -1,5 +1,5 @@
 PRIVATE_REPO=hkmal797-bot/market-analysis-system
-PRIVATE_SOURCE_COMMIT=bd4a518cff21e3a1a9ae2d8a8ac98150ef8c5f3b
+PRIVATE_SOURCE_COMMIT=60055487dc3e244c9abd124813cab667667fa18f
 VALIDATION_TRIGGER=explicit-v558-exact-source-rerun
 SMOKE_CHECK=single-backslash-word-boundary
 VALIDATION_TRIGGER=compact-import-test-corrected
