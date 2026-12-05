@@ -1,7 +1,7 @@
 PRIVATE_REPO=hkmal797-bot/market-analysis-system
-PRIVATE_SOURCE_COMMIT=39ff72ca3790be9a4aab653752aedcb4a33d2e6a
+PRIVATE_SOURCE_COMMIT=06ac9fd96170638af5b0578bedb8547ec7c950ea
 PRIVATE_PULL_REQUEST=559
-VALIDATION_TRIGGER=explicit-v559-exact-source-windows-v200-retry1
+VALIDATION_TRIGGER=explicit-v559-exact-merged-source-windows-v200-rebuild
 SCOPE=V200-runtime-version-handshake-safe-evidence-diagnostics-and-Windows-installer
-SMOKE_CHECK=exact-private-source-sha;runtime-api-version;diagnostic-code-allowlist;V558-regression-tests;silent-install-uninstall
+SMOKE_CHECK=merged-private-source-sha;runtime-api-version-route-present;diagnostic-code-allowlist;V558-regression-tests;silent-install-uninstall
 SAFETY=no-market-data-admission-no-strategy-approval-no-paper-orders-no-live-trading
