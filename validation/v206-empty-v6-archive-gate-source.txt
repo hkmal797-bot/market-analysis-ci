@@ -1,0 +1,2 @@
+Private source commit: d42a7646e153bc0dd5568a195a1f549bef058286
+Purpose: Verify V206 empty V6 archive gate correction, full deterministic test suite, and Windows installer.
