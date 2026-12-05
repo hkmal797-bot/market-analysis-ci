@@ -1,0 +1,1 @@
+Temporary trigger for exact-source V531 market evidence gate validation. Do not merge; close after validation.
