@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v558-windows-installer-ebd8f0d8789284851cba77387b5a01a649e7d3a2
+  group: v558-windows-installer-40378156c9fb62c94b2d5eb0106d2747007f04ff
   cancel-in-progress: false
 
 jobs:
