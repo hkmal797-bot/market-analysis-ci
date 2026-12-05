@@ -1,0 +1,4 @@
+V557 exact private source commit: 55f1cc2824fdbb8834b0b55ca850dd1081217bcd
+Scope: V198 Windows installer packaging for the V556 main-dashboard research supervisor integration.
+Validation: Windows V198 installer contract; V177 supervisor tests; V556 local HTTP acceptance; runtime bootstrap; data-admission contract; Inno Setup compile; silent install/uninstall; installed Start/Stop controls and loopback API checks.
+Safety: explicit user start only; no auto-start at app boot; no broker connection; paper order submission and live trading remain disabled.
