@@ -1,6 +1,10 @@
 name: V556 main-dashboard research supervisor — exact private source
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v556-research-supervisor-control-source.txt"
   pull_request:
     branches: [main]
     paths:
