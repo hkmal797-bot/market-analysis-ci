@@ -1,5 +1,5 @@
 PRIVATE_REPO=hkmal797-bot/market-analysis-system
-PRIVATE_SOURCE_COMMIT=40378156c9fb62c94b2d5eb0106d2747007f04ff
+PRIVATE_SOURCE_COMMIT=cbe0bbdd67113abe88f2fe57e67addb3d54e7e64
 VALIDATION_TRIGGER=explicit-v558-exact-source-rerun
 SMOKE_CHECK=single-backslash-word-boundary
 VALIDATION_TRIGGER=compact-import-test-corrected
@@ -18,3 +18,5 @@ VALIDATION_TRIGGER=v203-installer-version-metadata-and-filename
 VALIDATION_TRIGGER=v203-legacy-workflow-name-alignment
 
 VALIDATION_TRIGGER=v203-workflow-path-consistency
+
+VALIDATION_TRIGGER=v204-runtime-v558-module-fingerprint
