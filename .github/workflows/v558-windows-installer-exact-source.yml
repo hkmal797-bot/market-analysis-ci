@@ -1,4 +1,4 @@
-name: V558 Windows installer — exact private source
+name: V559 / V200 Windows installer — exact private source
 
 on:
   push:
@@ -15,12 +15,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: v558-windows-installer-50549318cf94fea1a5d1a749db67c9b9eb4023ca
+  group: v559-windows-installer-06ac9fd96170638af5b0578bedb8547ec7c950ea
   cancel-in-progress: false
 
 jobs:
   windows-installer:
-    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V558_AUDIT]'))
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V559_AUDIT]'))
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 50549318cf94fea1a5d1a749db67c9b9eb4023ca
+          ref: 06ac9fd96170638af5b0578bedb8547ec7c950ea
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -42,7 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "50549318cf94fea1a5d1a749db67c9b9eb4023ca") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          if ($actual -ne "06ac9fd96170638af5b0578bedb8547ec7c950ea") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Set up Python
@@ -53,7 +53,7 @@ jobs:
       - name: Install deterministic runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
 
-      - name: Validate V199 installer and V556 supervisor contracts
+      - name: Validate V200 installer and V556 supervisor contracts
         working-directory: private-source
         shell: pwsh
         env:
@@ -61,7 +61,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_windows_installer_v199.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V199_INSTALLER_CONTRACT_FAILED" }
+          if ($LASTEXITCODE -ne 0) { throw "V200_INSTALLER_CONTRACT_FAILED" }
+          python -m unittest discover -s tests -p "test_windows_installer_v200.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V200_RUNTIME_DIAGNOSTIC_CONTRACT_FAILED" }
           python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V177_SUPERVISOR_TESTS_FAILED" }
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
@@ -106,7 +108,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v199-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v200-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
           $required = @(
@@ -120,44 +122,45 @@ jobs:
             "package/src/ma_engine/eodhd_exchange_calendar_v1.py",
             "package/src/ma_engine/xnys_sessions_snapshot_v1.json",
             "package/src/ma_engine/market_timezone_v1.py",
-            "package/packaging/windows/MarketAnalysis_AI_V199.iss"
+            "package/packaging/windows/MarketAnalysis_AI_V200.iss"
           )
           foreach ($item in $required) {
-            if (!(Test-Path $item)) { throw "Required V199 package file missing: $item" }
+            if (!(Test-Path $item)) { throw "Required V200 package file missing: $item" }
           }
           $page = Get-Content "package/apps/research-command-center/index.html" -Raw
           if (!$page.Contains("supervisor-start") -or !$page.Contains("supervisor-stop")) { throw "V556 dashboard controls missing from package" }
           if (!$page.Contains("/api/research-supervisor")) { throw "V556 dashboard API call missing from package" }
           if (!$page.Contains("/api/eodhd/independent-reference/status") -or !$page.Contains("/api/eodhd/independent-reference/import")) { throw "V558 reference UI/API missing from package" }
           if (!$page.Contains("v558-reference-card")) { throw "V558 compact dashboard panel missing from package" }
+          if (!$page.Contains("v558-runtime-diagnostic") -or !$page.Contains("/api/runtime/version")) { throw "V200 runtime version diagnostics missing from package" }
 
-      - name: Compile V199 Windows installer
+      - name: Compile V200 Windows installer
         working-directory: private-source
         shell: pwsh
         run: |
           $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
           $iscc = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
-          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V199.iss"
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V200.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V199_Setup.exe"
-          if (!(Test-Path $installer)) { throw "V199 installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V199_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V199_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V199_Setup.exe" | Set-Content "MarketAnalysis_AI_V199_Setup.exe.sha256"
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V200_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V200 installer output was not created" }
+          Copy-Item $installer "MarketAnalysis_AI_V200_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V200_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V200_Setup.exe" | Set-Content "MarketAnalysis_AI_V200_Setup.exe.sha256"
           }
 
       - name: Silent install and verify installed supervisor controls
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V199_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V199_Smoke"
+          $installer = (Resolve-Path "MarketAnalysis_AI_V200_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V200_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
           ) -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "V199 silent install failed: $($install.ExitCode)" }
+          if ($install.ExitCode -ne 0) { throw "V200 silent install failed: $($install.ExitCode)" }
           $required = @(
             "tools/launch_local.py",
             "tools/local_server.py",
@@ -177,25 +180,27 @@ jobs:
           if (!$page.Contains("/api/research-supervisor")) { throw "Installed supervisor API call missing" }
           if (!$page.Contains("/api/eodhd/independent-reference/status") -or !$page.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference UI/API missing" }
           if (!$page.Contains("v558-reference-card")) { throw "Installed V558 compact dashboard panel missing" }
+          if (!$page.Contains("v558-runtime-diagnostic") -or !$page.Contains("/api/runtime/version")) { throw "Installed V200 runtime version diagnostics missing" }
           $installedButtons = [regex]::Matches($page, '<button\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
           if ($installedButtons -ne 4) { throw "Installed compact dashboard has $installedButtons buttons; expected four" }
           $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
           if (!$server.Contains("/api/research-supervisor")) { throw "Installed supervisor API endpoint missing" }
           if (!$server.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference import endpoint missing" }
+          if (!$server.Contains('/api/runtime/version') -or !$server.Contains('BUILD_VERSION = "V200"')) { throw "Installed V200 runtime version endpoint missing" }
           $uninstaller = Join-Path $installRoot "unins000.exe"
-          if (!(Test-Path $uninstaller)) { throw "V199 uninstaller missing" }
+          if (!(Test-Path $uninstaller)) { throw "V200 uninstaller missing" }
           $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
           ) -Wait -PassThru
-          if ($remove.ExitCode -ne 0) { throw "V199 silent uninstall failed: $($remove.ExitCode)" }
-          if (Test-Path $installRoot) { throw "V199 smoke install directory remains after uninstall" }
+          if ($remove.ExitCode -ne 0) { throw "V200 silent uninstall failed: $($remove.ExitCode)" }
+          if (Test-Path $installRoot) { throw "V200 smoke install directory remains after uninstall" }
 
       - name: Upload installer and SHA-256 checksum
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V199_Windows_Installer
+          name: MarketAnalysis_AI_V200_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V199_Setup.exe
-            private-source/MarketAnalysis_AI_V199_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V200_Setup.exe
+            private-source/MarketAnalysis_AI_V200_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
