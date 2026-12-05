@@ -1,0 +1,200 @@
+name: V205 session and archive audit — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths: ["validation/v205-session-archive-audit-source.txt"]
+  pull_request:
+    branches: [main]
+    paths: ["validation/v205-session-archive-audit-source.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v205-session-archive-audit-aa4d4c6550dbc669c7204ce11ddea22c6c36b3ca
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V205_AUDIT]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout public validation harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout exact private source
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: aa4d4c6550dbc669c7204ce11ddea22c6c36b3ca
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source commit
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "aa4d4c6550dbc669c7204ce11ddea22c6c36b3ca"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        name: Set up Python
+        with:
+          python-version: "3.13"
+      - name: Install deterministic dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
+      - name: Run focused V560/V558/archive regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_market_session_archive_audit_v560.py" -v
+          python -m unittest discover -s tests -p "test_market_reference_crosscheck_v558.py" -v
+          python -m unittest discover -s tests -p "test_market_reference_admission_v558.py" -v
+          python -m unittest discover -s tests -p "test_market_reference_api_v558.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_archive_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
+      - name: Run complete deterministic test suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  windows-installer:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V205_AUDIT]'))
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout public validation harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout exact private source
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: aa4d4c6550dbc669c7204ce11ddea22c6c36b3ca
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source commit
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "aa4d4c6550dbc669c7204ce11ddea22c6c36b3ca") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        name: Set up Python
+        with:
+          python-version: "3.13"
+      - name: Install deterministic dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
+      - name: Run focused V560/V558/Windows tests
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_market_session_archive_audit_v560.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V560_SESSION_ARCHIVE_AUDIT_FAILED" }
+          python -m unittest discover -s tests -p "test_market_reference_crosscheck_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V558_REFERENCE_CROSSCHECK_FAILED" }
+          python -m unittest discover -s tests -p "test_market_reference_admission_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V558_ADMISSION_INTEGRATION_FAILED" }
+          python -m unittest discover -s tests -p "test_market_reference_api_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V560_API_AND_DASHBOARD_FAILED" }
+          python -m unittest discover -s tests -p "test_eodhd_intraday_archive_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "RAW_ARCHIVE_REGRESSION_FAILED" }
+          python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "EVIDENCE_PACK_REGRESSION_FAILED" }
+          python -m unittest discover -s tests -p "test_windows_installer_v199.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "WINDOWS_INSTALLER_CONTRACT_FAILED" }
+          python -m unittest discover -s tests -p "test_runtime_bootstrap_v183.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "RUNTIME_BOOTSTRAP_FAILED" }
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "LOCAL_LAUNCHER_FAILED" }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact source package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v205-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/tools/launch_local.py",
+            "package/tools/local_server.py",
+            "package/apps/research-command-center/index.html",
+            "package/src/ma_engine/market_reference_crosscheck_v558.py",
+            "package/src/ma_engine/market_session_archive_audit_v560.py",
+            "package/src/ma_engine/eodhd_exchange_calendar_v1.py",
+            "package/src/ma_engine/xnys_sessions_snapshot_v1.json",
+            "package/src/ma_engine/market_timezone_v1.py",
+            "package/tests/test_market_session_archive_audit_v560.py",
+            "package/packaging/windows/MarketAnalysis_AI_V205.iss"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V205 package file missing: $item" }
+          }
+          $server = Get-Content "package/tools/local_server.py" -Raw
+          if (!$server.Contains('BUILD_VERSION = "V205"')) { throw "V205 runtime marker missing" }
+          if (!$server.Contains("V560_SESSION_ARCHIVE_AUDIT")) { throw "V560 runtime capability missing" }
+          $page = Get-Content "package/apps/research-command-center/index.html" -Raw
+          foreach ($marker in @("v560-session-summary", "v560-primary-archive-summary", "v560-reference-archive-summary")) {
+            if (!$page.Contains($marker)) { throw "V560 dashboard marker missing: $marker" }
+          }
+      - name: Compile V205 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+          $iscc = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V205.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V205 installer compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V205_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V205 installer output missing" }
+          Copy-Item $installer "MarketAnalysis_AI_V205_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V205_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V205_Setup.exe" | Set-Content "MarketAnalysis_AI_V205_Setup.exe.sha256"
+          }
+      - name: Silent install, verify, and uninstall
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V205_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V205_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V205 silent install failed: $($install.ExitCode)" }
+          foreach ($relative in @("tools/local_server.py", "apps/research-command-center/index.html", "src/ma_engine/market_session_archive_audit_v560.py", "src/ma_engine/xnys_sessions_snapshot_v1.json")) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V205 file missing: $relative" }
+          }
+          $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
+          if (!$server.Contains('BUILD_VERSION = "V205"')) { throw "Installed V205 build marker missing" }
+          $page = Get-Content (Join-Path $installRoot "apps/research-command-center/index.html") -Raw
+          if (!$page.Contains("v560-session-summary")) { throw "Installed V560 dashboard missing" }
+          $uninstaller = Join-Path $installRoot "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V205 uninstaller missing" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-") -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V205 silent uninstall failed: $($remove.ExitCode)" }
+          if (Test-Path $installRoot) { throw "V205 smoke install directory remains" }
+      - name: Upload V205 installer and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V205_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V205_Setup.exe
+            private-source/MarketAnalysis_AI_V205_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
