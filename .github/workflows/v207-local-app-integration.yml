@@ -1,0 +1,191 @@
+name: V207 local intraday app integration — exact-source validation
+
+on:
+  push:
+    branches: [main]
+    paths: ["validation/v207-local-app-integration-source.txt"]
+  pull_request:
+    branches: [main]
+    paths: ["validation/v207-local-app-integration-source.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v207-local-app-integration-93c44157d9c4ebeec23c2369bf28171638929ae6
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-full-suite:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V207_INTRADAY_INTAKE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout validation harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout exact private source
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 93c44157d9c4ebeec23c2369bf28171638929ae6
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source commit
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "93c44157d9c4ebeec23c2369bf28171638929ae6"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        name: Set up Python
+        with:
+          python-version: "3.13"
+      - name: Install deterministic dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
+      - name: Run V207 intraday intake and local HTTP integration tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_intraday_market_data_intake_v1.py" -v
+          python -m unittest discover -s tests -p "test_intraday_market_data_intake_api_v1.py" -v
+          python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
+      - name: Run complete deterministic test suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  windows-installer:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V207_INTRADAY_INTAKE]'))
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout validation harness
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        name: Checkout exact private source
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 93c44157d9c4ebeec23c2369bf28171638929ae6
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source commit
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "93c44157d9c4ebeec23c2369bf28171638929ae6") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        name: Set up Python
+        with:
+          python-version: "3.13"
+      - name: Install deterministic dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
+      - name: Run V207 intake, HTTP API, and launcher regressions
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          $patterns = @(
+            "test_intraday_market_data_intake_v1.py",
+            "test_intraday_market_data_intake_api_v1.py",
+            "test_local_runtime_status_v2.py",
+            "test_runtime_launcher_v181.py",
+            "test_local_launcher_v1.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { throw "WINDOWS_REGRESSION_FAILED=$pattern" }
+          }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage and verify V207 private source package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v207-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/tools/launch_local.py",
+            "package/tools/local_server.py",
+            "package/tools/intraday_market_data_intake_v1.py",
+            "package/apps/research-command-center/index.html",
+            "package/tests/test_intraday_market_data_intake_api_v1.py",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "package/packaging/windows/MarketAnalysis_AI_V207.iss"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V207 package file missing: $item" }
+          }
+          $server = Get-Content "package/tools/local_server.py" -Raw
+          if (!$server.Contains('BUILD_VERSION = "V207"')) { throw "V207 runtime marker missing" }
+          if (!$server.Contains("V207_INTRADAY_CSV_INTAKE")) { throw "V207 API capability missing" }
+          $page = Get-Content "package/apps/research-command-center/index.html" -Raw
+          if (!$page.Contains("intraday-csv-file") -or !$page.Contains("/api/intraday-data/intake")) { throw "V207 dashboard import control missing" }
+      - name: Compile V207 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+          $iscc = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V207.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V207 installer compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V207_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V207 installer output missing" }
+          Copy-Item $installer "MarketAnalysis_AI_V207_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V207_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V207_Setup.exe" | Set-Content "MarketAnalysis_AI_V207_Setup.exe.sha256"
+          }
+      - name: Silent install, verify V207 archive integration, and uninstall
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V207_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V207_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V207 silent install failed: $($install.ExitCode)" }
+          foreach ($relative in @(
+            "tools/launch_local.py",
+            "tools/local_server.py",
+            "tools/intraday_market_data_intake_v1.py",
+            "apps/research-command-center/index.html"
+          )) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V207 file missing: $relative" }
+          }
+          $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
+          if (!$server.Contains('BUILD_VERSION = "V207"')) { throw "Installed V207 build marker missing" }
+          $page = Get-Content (Join-Path $installRoot "apps/research-command-center/index.html") -Raw
+          if (!$page.Contains("intraday-csv-file")) { throw "Installed V207 dashboard import control missing" }
+          $uninstaller = Join-Path $installRoot "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V207 uninstaller missing" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V207 silent uninstall failed: $($remove.ExitCode)" }
+          if (Test-Path $installRoot) { throw "V207 smoke install directory remains" }
+      - name: Upload V207 installer and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V207_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V207_Setup.exe
+            private-source/MarketAnalysis_AI_V207_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
