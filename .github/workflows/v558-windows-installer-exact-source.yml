@@ -1,0 +1,201 @@
+name: V558 Windows installer — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v558-windows-installer-source.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v558-windows-installer-source.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v558-windows-installer-fb49f3b5f0c5ed50d6f0322072b721a9790728af
+  cancel-in-progress: false
+
+jobs:
+  windows-installer:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V558_AUDIT]'))
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: fb49f3b5f0c5ed50d6f0322072b721a9790728af
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source commit
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "fb49f3b5f0c5ed50d6f0322072b721a9790728af") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install deterministic runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
+
+      - name: Validate V199 installer and V556 supervisor contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_windows_installer_v199.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V199_INSTALLER_CONTRACT_FAILED" }
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V177_SUPERVISOR_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V556_HTTP_ACCEPTANCE_FAILED" }
+
+      - name: Validate V558 calendar and independent price reference
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_market_reference_crosscheck_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V558_REFERENCE_CROSSCHECK_FAILED" }
+          python -m unittest discover -s tests -p "test_market_reference_admission_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V558_ADMISSION_INTEGRATION_FAILED" }
+          python -m unittest discover -s tests -p "test_market_reference_api_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V558_API_AND_DASHBOARD_FAILED" }
+          python -m unittest discover -s tests -p "test_eodhd_independent_evidence_pack_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "EVIDENCE_PACK_REGRESSION_FAILED" }
+
+      - name: Validate startup and data-admission contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_runtime_bootstrap_v183.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "RUNTIME_BOOTSTRAP_FAILED" }
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "LOCAL_LAUNCHER_FAILED" }
+          python -m unittest discover -s tests -p "test_data_admission_case_v301_v330.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "DATA_ADMISSION_CONTRACT_FAILED" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Stage and verify complete private source package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v199-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/tools/launch_local.py",
+            "package/tools/local_server.py",
+            "package/tools/automatic_strategy_supervisor_service_v177.py",
+            "package/tools/strategy_performance_monitor_v179.py",
+            "package/apps/research-command-center/index.html",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "package/src/ma_engine/market_reference_crosscheck_v558.py",
+            "package/src/ma_engine/eodhd_exchange_calendar_v1.py",
+            "package/src/ma_engine/xnys_sessions_snapshot_v1.json",
+            "package/src/ma_engine/market_timezone_v1.py",
+            "package/packaging/windows/MarketAnalysis_AI_V199.iss"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V199 package file missing: $item" }
+          }
+          $page = Get-Content "package/apps/research-command-center/index.html" -Raw
+          if (!$page.Contains("supervisor-start") -or !$page.Contains("supervisor-stop")) { throw "V556 dashboard controls missing from package" }
+          if (!$page.Contains("/api/research-supervisor")) { throw "V556 dashboard API call missing from package" }
+          if (!$page.Contains("/api/eodhd/independent-reference/status") -or !$page.Contains("/api/eodhd/independent-reference/import")) { throw "V558 reference UI/API missing from package" }
+          if (!$page.Contains("v558-reference-card")) { throw "V558 compact dashboard panel missing from package" }
+
+      - name: Compile V199 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+          $iscc = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V199.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V199_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V199 installer output was not created" }
+          Copy-Item $installer "MarketAnalysis_AI_V199_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V199_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V199_Setup.exe" | Set-Content "MarketAnalysis_AI_V199_Setup.exe.sha256"
+          }
+
+      - name: Silent install and verify installed supervisor controls
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V199_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V199_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V199 silent install failed: $($install.ExitCode)" }
+          $required = @(
+            "tools/launch_local.py",
+            "tools/local_server.py",
+            "tools/automatic_strategy_supervisor_service_v177.py",
+            "tools/strategy_performance_monitor_v179.py",
+            "apps/research-command-center/index.html",
+            "src/ma_engine/market_reference_crosscheck_v558.py",
+            "src/ma_engine/eodhd_exchange_calendar_v1.py",
+            "src/ma_engine/xnys_sessions_snapshot_v1.json",
+            "src/ma_engine/market_timezone_v1.py"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V556 file missing: $relative" }
+          }
+          $page = Get-Content (Join-Path $installRoot "apps/research-command-center/index.html") -Raw
+          if (!$page.Contains("supervisor-start") -or !$page.Contains("supervisor-stop")) { throw "Installed Start/Stop controls missing" }
+          if (!$page.Contains("/api/research-supervisor")) { throw "Installed supervisor API call missing" }
+          if (!$page.Contains("/api/eodhd/independent-reference/status") -or !$page.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference UI/API missing" }
+          if (!$page.Contains("v558-reference-card")) { throw "Installed V558 compact dashboard panel missing" }
+          $installedButtons = [regex]::Matches($page, '<button\\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
+          if ($installedButtons -ne 4) { throw "Installed compact dashboard has $installedButtons buttons; expected four" }
+          $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
+          if (!$server.Contains("/api/research-supervisor")) { throw "Installed supervisor API endpoint missing" }
+          if (!$server.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference import endpoint missing" }
+          $uninstaller = Join-Path $installRoot "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V199 uninstaller missing" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V199 silent uninstall failed: $($remove.ExitCode)" }
+          if (Test-Path $installRoot) { throw "V199 smoke install directory remains after uninstall" }
+
+      - name: Upload installer and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V199_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V199_Setup.exe
+            private-source/MarketAnalysis_AI_V199_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
