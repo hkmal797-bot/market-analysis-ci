@@ -186,7 +186,7 @@ jobs:
           $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
           if (!$server.Contains("/api/research-supervisor")) { throw "Installed supervisor API endpoint missing" }
           if (!$server.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference import endpoint missing" }
-          if (!$server.Contains("/api/runtime/version") -or !$server.Contains("BUILD_VERSION = \"V200\"")) { throw "Installed V200 runtime version endpoint missing" }
+          if (!$server.Contains('/api/runtime/version') -or !$server.Contains('BUILD_VERSION = "V200"')) { throw "Installed V200 runtime version endpoint missing" }
           $uninstaller = Join-Path $installRoot "unins000.exe"
           if (!(Test-Path $uninstaller)) { throw "V200 uninstaller missing" }
           $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
