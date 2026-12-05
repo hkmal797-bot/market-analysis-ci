@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v207-intraday-intake-1ff2a53800e46e0b5d446d60a63da206a347645d
+  group: v207-intraday-intake-eb76ef08e3f07ab22c526d83545b0154b3955e79
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
         name: Checkout exact private source
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1ff2a53800e46e0b5d446d60a63da206a347645d
+          ref: eb76ef08e3f07ab22c526d83545b0154b3955e79
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "1ff2a53800e46e0b5d446d60a63da206a347645d"
+          test "$actual" = "eb76ef08e3f07ab22c526d83545b0154b3955e79"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         name: Set up Python
@@ -69,7 +69,7 @@ jobs:
         name: Checkout exact private source
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1ff2a53800e46e0b5d446d60a63da206a347645d
+          ref: eb76ef08e3f07ab22c526d83545b0154b3955e79
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
