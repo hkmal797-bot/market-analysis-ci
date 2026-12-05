@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v558-windows-installer-fb49f3b5f0c5ed50d6f0322072b721a9790728af
+  group: v558-windows-installer-50549318cf94fea1a5d1a749db67c9b9eb4023ca
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fb49f3b5f0c5ed50d6f0322072b721a9790728af
+          ref: 50549318cf94fea1a5d1a749db67c9b9eb4023ca
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -42,7 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "fb49f3b5f0c5ed50d6f0322072b721a9790728af") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          if ($actual -ne "50549318cf94fea1a5d1a749db67c9b9eb4023ca") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Set up Python
@@ -177,7 +177,7 @@ jobs:
           if (!$page.Contains("/api/research-supervisor")) { throw "Installed supervisor API call missing" }
           if (!$page.Contains("/api/eodhd/independent-reference/status") -or !$page.Contains("/api/eodhd/independent-reference/import")) { throw "Installed V558 reference UI/API missing" }
           if (!$page.Contains("v558-reference-card")) { throw "Installed V558 compact dashboard panel missing" }
-          $installedButtons = [regex]::Matches($page, '<button\\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
+          $installedButtons = [regex]::Matches($page, '<button\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
           if ($installedButtons -ne 4) { throw "Installed compact dashboard has $installedButtons buttons; expected four" }
           $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
           if (!$server.Contains("/api/research-supervisor")) { throw "Installed supervisor API endpoint missing" }
