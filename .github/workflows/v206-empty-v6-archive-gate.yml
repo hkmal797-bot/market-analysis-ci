@@ -3,10 +3,10 @@ name: V206 session and archive audit — exact private source
 on:
   push:
     branches: [main]
-    paths: ["validation/v206-session-archive-audit-source.txt"]
+    paths: ["validation/v206-empty-v6-archive-gate-source.txt"]
   pull_request:
     branches: [main]
-    paths: ["validation/v206-session-archive-audit-source.txt"]
+    paths: ["validation/v206-empty-v6-archive-gate-source.txt"]
   workflow_dispatch:
 
 permissions:
