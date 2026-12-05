@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v559-windows-installer-39ff72ca3790be9a4aab653752aedcb4a33d2e6a
+  group: v559-windows-installer-06ac9fd96170638af5b0578bedb8547ec7c950ea
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 39ff72ca3790be9a4aab653752aedcb4a33d2e6a
+          ref: 06ac9fd96170638af5b0578bedb8547ec7c950ea
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -42,7 +42,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "39ff72ca3790be9a4aab653752aedcb4a33d2e6a") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          if ($actual -ne "06ac9fd96170638af5b0578bedb8547ec7c950ea") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Set up Python
