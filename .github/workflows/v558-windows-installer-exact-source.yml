@@ -108,7 +108,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v199-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v200-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
           $required = @(
