@@ -1,0 +1,170 @@
+name: V557 Windows installer — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v557-windows-installer-source.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v557-windows-installer-source.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v557-windows-installer-55f1cc2824fdbb8834b0b55ca850dd1081217bcd
+  cancel-in-progress: false
+
+jobs:
+  windows-installer:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V557_AUDIT]'))
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 55f1cc2824fdbb8834b0b55ca850dd1081217bcd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source commit
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "55f1cc2824fdbb8834b0b55ca850dd1081217bcd") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install deterministic runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==46.0.3 tzdata==2026.6 exchange-calendars==4.13.1 pandas
+
+      - name: Validate V198 installer and V556 supervisor contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_windows_installer_v198.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V198_INSTALLER_CONTRACT_FAILED" }
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V177_SUPERVISOR_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501_http.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V556_HTTP_ACCEPTANCE_FAILED" }
+
+      - name: Validate startup and data-admission contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_runtime_bootstrap_v183.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "RUNTIME_BOOTSTRAP_FAILED" }
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "LOCAL_LAUNCHER_FAILED" }
+          python -m unittest discover -s tests -p "test_data_admission_case_v301_v330.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "DATA_ADMISSION_CONTRACT_FAILED" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Stage and verify complete private source package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v198-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/tools/launch_local.py",
+            "package/tools/local_server.py",
+            "package/tools/automatic_strategy_supervisor_service_v177.py",
+            "package/tools/strategy_performance_monitor_v179.py",
+            "package/apps/research-command-center/index.html",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "package/packaging/windows/MarketAnalysis_AI_V198.iss"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V198 package file missing: $item" }
+          }
+          $page = Get-Content "package/apps/research-command-center/index.html" -Raw
+          if (!$page.Contains("supervisor-start") -or !$page.Contains("supervisor-stop")) { throw "V556 dashboard controls missing from package" }
+          if (!$page.Contains("/api/research-supervisor")) { throw "V556 dashboard API call missing from package" }
+
+      - name: Compile V198 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetEnvironmentVariable('ProgramFiles(x86)')
+          $iscc = Join-Path $programFilesX86 "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V198.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V198_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V198 installer output was not created" }
+          Copy-Item $installer "MarketAnalysis_AI_V198_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V198_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V198_Setup.exe" | Set-Content "MarketAnalysis_AI_V198_Setup.exe.sha256"
+          }
+
+      - name: Silent install and verify installed supervisor controls
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V198_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V198_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V198 silent install failed: $($install.ExitCode)" }
+          $required = @(
+            "tools/launch_local.py",
+            "tools/local_server.py",
+            "tools/automatic_strategy_supervisor_service_v177.py",
+            "tools/strategy_performance_monitor_v179.py",
+            "apps/research-command-center/index.html"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V556 file missing: $relative" }
+          }
+          $page = Get-Content (Join-Path $installRoot "apps/research-command-center/index.html") -Raw
+          if (!$page.Contains("supervisor-start") -or !$page.Contains("supervisor-stop")) { throw "Installed Start/Stop controls missing" }
+          if (!$page.Contains("/api/research-supervisor")) { throw "Installed supervisor API call missing" }
+          $server = Get-Content (Join-Path $installRoot "tools/local_server.py") -Raw
+          if (!$server.Contains("/api/research-supervisor")) { throw "Installed supervisor API endpoint missing" }
+          $uninstaller = Join-Path $installRoot "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V198 uninstaller missing" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V198 silent uninstall failed: $($remove.ExitCode)" }
+          if (Test-Path $installRoot) { throw "V198 smoke install directory remains after uninstall" }
+
+      - name: Upload installer and SHA-256 checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V198_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V198_Setup.exe
+            private-source/MarketAnalysis_AI_V198_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
