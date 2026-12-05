@@ -1,3 +1,3 @@
-Private source commit: 695d927081dbf77a7bfc01d8ef92913388f7b8b8
+Private source commit: 1ff2a53800e46e0b5d446d60a63da206a347645d
 Private source PR: https://github.com/hkmal797-bot/market-analysis-system/pull/569
 Purpose: Verify V207 timestamped intraday CSV intake, immutable archive hashes, fail-closed evidence flags, focused regression tests, and the complete deterministic suite on Linux and Windows.
