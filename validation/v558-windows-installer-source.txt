@@ -16,3 +16,5 @@ VALIDATION_TRIGGER=v203-merged-source-installer-rebuild
 VALIDATION_TRIGGER=v203-installer-version-metadata-and-filename
 
 VALIDATION_TRIGGER=v203-legacy-workflow-name-alignment
+
+VALIDATION_TRIGGER=v203-workflow-path-consistency
