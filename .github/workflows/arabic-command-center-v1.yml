@@ -1,5 +1,5 @@
 name: Arabic four-button command center — exact-source validation
-# V554 exact-source validation for cross-layer evidence-admission consistency.
+# V555 exact-source validation for plain-language fail-closed research status.
 
 on:
   pull_request:
@@ -7,13 +7,15 @@ on:
   push:
     branches:
       - validation/command-center-arabic-v1
+      - validation/v555-plain-language-status
+      - validation/v555-final-exact-source
 
 permissions:
   contents: read
 
 jobs:
   ubuntu-full-suite:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && github.ref == 'refs/heads/validation/command-center-arabic-v1')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && (github.ref == 'refs/heads/validation/command-center-arabic-v1' || github.ref == 'refs/heads/validation/v555-plain-language-status' || github.ref == 'refs/heads/validation/v555-final-exact-source'))
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -21,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 77f5b72d780e54ba154b640afd0471cbb442d2e9
+          ref: 709371712a57848712118670dcbdf8b9c1bc7db3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +32,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "77f5b72d780e54ba154b640afd0471cbb442d2e9"
+          test "$actual" = "709371712a57848712118670dcbdf8b9c1bc7db3"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +42,7 @@ jobs:
           node-version: "22"
       - name: Install deterministic test dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile integrated research services
+      - name: Compile integrated research services and validate plain-language status
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -62,6 +64,9 @@ jobs:
           html = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
           assert len(re.findall(r'<button[^>]*role="tab"', html)) == 4
           assert '<html lang="ar" dir="rtl">' in html
+          assert 'id="plain-status-card"' in html
+          assert "function plainStatusExplanation()" in html
+          assert "renderPlainStatus();" in html
           scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
           assert len(scripts) == 1
           assert 'getJSON("/api/sessions")' in scripts[0]
@@ -71,7 +76,7 @@ jobs:
           node --check dashboard-check.js
 
   windows-focused-contract:
-    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && github.ref == 'refs/heads/validation/command-center-arabic-v1')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]')) || (github.event_name == 'push' && (github.ref == 'refs/heads/validation/command-center-arabic-v1' || github.ref == 'refs/heads/validation/v555-plain-language-status' || github.ref == 'refs/heads/validation/v555-final-exact-source'))
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -79,7 +84,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 77f5b72d780e54ba154b640afd0471cbb442d2e9
+          ref: 709371712a57848712118670dcbdf8b9c1bc7db3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -90,7 +95,7 @@ jobs:
         run: |
           $sourcePath = Join-Path $env:GITHUB_WORKSPACE "private-source"
           $actual = git -C $sourcePath rev-parse HEAD
-          if ($actual -ne "77f5b72d780e54ba154b640afd0471cbb442d2e9") { throw "Unexpected private source SHA: $actual" }
+          if ($actual -ne "709371712a57848712118670dcbdf8b9c1bc7db3") { throw "Unexpected private source SHA: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:

@@ -1,8 +1,8 @@
-V554 exact private source for cross-layer evidence-admission consistency validation
+V555 exact private source for plain-language research readiness and evidence-first next action
 repository=hkmal797-bot/market-analysis-system
-private_source_sha=77f5b72d780e54ba154b640afd0471cbb442d2e9
-private_pull_request=553
-scope=ubuntu-full-deterministic-suite-and-windows-focused-v544-admission-consistency-tests
-additional_checks=compile-V544-contract;verify-exact-private-source-SHA-on-both-operating-systems
+private_source_sha=709371712a57848712118670dcbdf8b9c1bc7db3
+private_pull_request=554
+scope=ubuntu-full-deterministic-suite-and-windows-focused-dashboard-session-v544-contracts
+additional_checks=compile-research-services;four-button-rtl-dashboard;plain-status-evidence-consistency;node-syntax;exact-private-source-SHA-on-both-operating-systems
 safety=no-market-data-admission-no-strategy-approval-no-paper-orders-no-live-trading
 validation_trigger=RUN_COMMAND_CENTER_ARABIC_V1
