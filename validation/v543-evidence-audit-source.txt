@@ -1,3 +1,2 @@
-private-source-sha=9cf6caa08764fb55c1cc919be8307894c377cc34
-validation-scope=V543 V541 evidence audit propagation through V524 research coordinator
-trigger-sequence=4
+V543_SOURCE_SHA=82b52e135e4b0003237ada5915d230bd6ade0187
+REVALIDATE_DIGEST_CONTRACT=1
