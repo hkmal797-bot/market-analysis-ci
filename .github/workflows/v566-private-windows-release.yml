@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: bf8765131f77e8e354096255d60aff94f48f2345
+      PRIVATE_SOURCE_SHA: 1d4c3e7704f0b36da1dddf687b62f82bfb3746de
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: bf8765131f77e8e354096255d60aff94f48f2345
+          ref: 1d4c3e7704f0b36da1dddf687b62f82bfb3746de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -59,7 +59,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/eodhd_archive_readiness_v490.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v566.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v566.py tests/test_research_cycle_contract_v544.py
+          python -m py_compile tools/eodhd_archive_readiness_v490.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v565.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v565.py tests/test_research_cycle_contract_v544.py
           if ($LASTEXITCODE -ne 0) { throw "V566_COMPILE_FAILED" }
 
           python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
@@ -107,7 +107,7 @@ jobs:
           python -m unittest discover -s tests -p "test_market_reference_receipts_v566.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V566_RECEIPT_ARCHIVE_TESTS_FAILED" }
 
-          python -m unittest discover -s tests -p "test_research_engine_contract_v566.py" -v
+          python -m unittest discover -s tests -p "test_research_engine_contract_v565.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V566_ENGINE_CONTRACT_TESTS_FAILED" }
 
           python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
@@ -145,7 +145,7 @@ jobs:
             "tools\runtime_launcher_v181.py",
             "tools\eodhd_archive_readiness_v490.py",
             "tools\research_command_center_readiness_v501.py",
-            "tools\research_engine_contract_v566.py",
+            "tools\research_engine_contract_v565.py",
             "src\ma_engine\eodhd_exchange_calendar_v1.py",
             "src\ma_engine\market_timezone_v1.py",
             "src\ma_engine\xnys_sessions_snapshot_v1.json",
@@ -202,7 +202,7 @@ jobs:
             "tools\runtime_launcher_v181.py",
             "tools\eodhd_archive_readiness_v490.py",
             "tools\research_command_center_readiness_v501.py",
-            "tools\research_engine_contract_v566.py",
+            "tools\research_engine_contract_v565.py",
             "src\ma_engine\eodhd_exchange_calendar_v1.py",
             "src\ma_engine\market_timezone_v1.py",
             "src\ma_engine\xnys_sessions_snapshot_v1.json",
@@ -229,14 +229,14 @@ jobs:
           if ($buttonCount -ne 4) { throw "V566_DASHBOARD_BUTTON_COUNT=$buttonCount" }
           if (!$dashboard.Contains("data-archive-state")) { throw "V490_ARCHIVE_STATUS_PANEL_MISSING" }
           $readiness = Get-Content (Join-Path $installDir "tools\research_command_center_readiness_v501.py") -Raw
-          if (!$readiness.Contains("build_research_engine_contract_v566")) { throw "V566_ENGINE_CONTRACT_NOT_WIRED" }
-          $engineContract = Get-Content (Join-Path $installDir "tools\research_engine_contract_v566.py") -Raw
+          if (!$readiness.Contains("build_research_engine_contract_v565")) { throw "V566_ENGINE_CONTRACT_NOT_WIRED" }
+          $engineContract = Get-Content (Join-Path $installDir "tools\research_engine_contract_v565.py") -Raw
           if (!$engineContract.Contains("ENGINE_STACK_INTEGRATED_WAITING_FOR_EVIDENCE")) { throw "V566_ENGINE_CONTRACT_STATUS_MISSING" }
 
           foreach ($marker in @(
             'id="research-engine-contract-status"',
             'researchEngineContractData',
-            'RESEARCH_ENGINE_CONTRACT_V566',
+            'RESEARCH_ENGINE_CONTRACT_V565',
             'id="v558-reference-metrics"',
             "function renderV558ReferenceMetrics(comparison)",
             "median_absolute_difference_bps",
