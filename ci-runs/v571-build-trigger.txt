@@ -1,5 +1,5 @@
 V571 exact-source validation trigger
-Private source SHA: 172fe20f8ccb3b852766418440e8064c24e94413
+Private source SHA: f82971bec92024e5511a96ccf94d1613b5ccc818
 Purpose: immutable caller-supplied independent reference payload archive, SHA-256 integrity, snapshot binding, UI opt-in, and Windows portable/installer regression.
 
 Concurrency group: v571-private-windows-release-final
@@ -7,3 +7,5 @@ Concurrency group: v571-private-windows-release-final
 Windows installer AppVersion metadata: 571.0.0
 
 Concurrency: unique GitHub run ID per V571 validation attempt
+
+V571 raw archive integrity audit: EMPTY/PASS/FAILED, count and digest checks

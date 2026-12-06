@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 172fe20f8ccb3b852766418440e8064c24e94413
+      PRIVATE_SOURCE_SHA: f82971bec92024e5511a96ccf94d1613b5ccc818
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 172fe20f8ccb3b852766418440e8064c24e94413
+          ref: f82971bec92024e5511a96ccf94d1613b5ccc818
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -245,6 +245,7 @@ jobs:
           if (!$server.Contains("RawReferenceEvidenceArchiveV571")) { throw "V571_RAW_REFERENCE_ARCHIVE_NOT_WIRED" }
           if (!$server.Contains("raw_reference_archive_v571.store(")) { throw "V571_RAW_REFERENCE_ARCHIVE_STORE_NOT_WIRED" }
           if (!$server.Contains("retain_raw_reference")) { throw "V571_RAW_REFERENCE_OPT_IN_NOT_WIRED" }
+          if (!$server.Contains('"raw_reference_archive_integrity_v571": raw_reference_archive_v571.audit()')) { throw "V571_RAW_REFERENCE_ARCHIVE_AUDIT_NOT_WIRED" }
           if (!$server.Contains('"latest_comparison_receipt": latest_comparison_receipt')) { throw "V571_SAVED_RECEIPT_STATUS_NOT_WIRED" }
           if (!$server.Contains('item.get("primary_snapshot_id") == primary_manifest.get("snapshot_id")')) { throw "V571_RECEIPT_SNAPSHOT_BINDING_MISSING" }
           if (!$server.Contains('"requested_from_utc": primary_manifest.get("requested_from_utc")')) { throw "V571_PRIMARY_START_WINDOW_MISSING" }
@@ -288,6 +289,8 @@ jobs:
             "retain_raw_reference:true",
             "raw_reference_archives_v571",
             "savedRawArchive.archive_sha256",
+            'id="v571-raw-reference-archive-state"',
+            "rawReferenceAudit.integrity_status",
             'id="v570-session-state"',
             'id="v570-session-summary"',
             "حد الإغلاق ليس شمعة تداول منتظمة",
