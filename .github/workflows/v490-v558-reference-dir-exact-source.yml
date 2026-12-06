@@ -1,0 +1,106 @@
+name: V490 V558 reference-directory compatibility — exact source
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v490-v558-reference-dir-source.txt"
+      - ".github/workflows/v490-v558-reference-dir-exact-source.yml"
+  push:
+    branches: [main]
+    paths:
+      - "validation/v490-v558-reference-dir-source.txt"
+      - ".github/workflows/v490-v558-reference-dir-exact-source.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v490-v558-reference-dir-0828ca45
+  cancel-in-progress: false
+
+jobs:
+  linux-regressions:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V490_V558_COMPAT]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 0828ca45b06905241b56d72d051dd5362f1c1a32
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "0828ca45b06905241b56d72d051dd5362f1c1a32"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Run V490 primary archive integrity and V558 coexistence regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_archive_readiness_v490.py tests/test_eodhd_archive_readiness_v490.py
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_dashboard_v490.py" -v
+
+  windows-regressions:
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V490_V558_COMPAT]'))
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout public validation harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 0828ca45b06905241b56d72d051dd5362f1c1a32
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "0828ca45b06905241b56d72d051dd5362f1c1a32") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Run V490 primary archive integrity and V558 coexistence regressions
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_archive_readiness_v490.py tests/test_eodhd_archive_readiness_v490.py
+          if ($LASTEXITCODE -ne 0) { throw "V490_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V490_ARCHIVE_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_dashboard_v490.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V490_DASHBOARD_TESTS_FAILED" }
