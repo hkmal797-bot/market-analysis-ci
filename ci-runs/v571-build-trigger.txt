@@ -3,3 +3,5 @@ Private source SHA: 172fe20f8ccb3b852766418440e8064c24e94413
 Purpose: immutable caller-supplied independent reference payload archive, SHA-256 integrity, snapshot binding, UI opt-in, and Windows portable/installer regression.
 
 Concurrency group: v571-private-windows-release-final
+
+Windows installer AppVersion metadata: 571.0.0
