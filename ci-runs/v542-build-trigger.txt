@@ -1,2 +1,3 @@
 V542 exact-source Windows build target: 3910924d3ecbe4b7ccb876eb816a132647c6a0d8
 After passing Linux/Windows archive diagnostics, Windows installer, install/uninstall, and user-data preservation checks, publish only to the private product repository.
+Retry PR synchronization to ensure the V542 Windows build workflow is evaluated on the release branch.
