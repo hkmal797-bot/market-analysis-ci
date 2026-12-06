@@ -2,3 +2,6 @@ Private source revision for V566 validation: 1d4c3e7704f0b36da1dddf687b62f82bfb3
 Validation runs on the public CI repository only.
 Validation retry after workflow dependency correction.
 Corrected private source SHA: eadd8dbd631a4341ff4ce0dbd2e99f54cc4587d0
+
+Merged private main SHA: 6606fa7e7a29cb80e909d7899e956a8ce715fcee
+Final release build from exact merged source.
