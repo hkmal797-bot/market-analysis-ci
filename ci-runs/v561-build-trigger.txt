@@ -1,1 +1,2 @@
-V561 exact-source validation: offline Twelve Data reference JSON import; review-only; no provider calls or trading permissions.
+V561 release build from merged private main 6e84b2300d4c5f8a3290932b19cb1b67516ec6cd.
+Ephemeral Twelve Data comparison only; no raw reference bars are retained by the application.
