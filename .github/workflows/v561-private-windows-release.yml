@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: a95370208c75282665fe0e0702d27492afb94165
+      PRIVATE_SOURCE_SHA: 6e84b2300d4c5f8a3290932b19cb1b67516ec6cd
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a95370208c75282665fe0e0702d27492afb94165
+          ref: 6e84b2300d4c5f8a3290932b19cb1b67516ec6cd
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
