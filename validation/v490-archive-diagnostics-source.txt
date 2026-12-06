@@ -1,3 +1,5 @@
 Private source commit: 31f754db4cb09dc3d8029c327b24a62349f67bcf
 Private source PR: https://github.com/hkmal797-bot/market-analysis-system/pull/571
 Purpose: Validate sanitized V490 archive integrity diagnostics, raw hash mismatch and orphan-file regressions, exact private source pin, full deterministic Linux suite, and Windows regression suite. Diagnostic-only; archive remains immutable and all evidence/trading gates remain closed.
+
+Retrigger: exact-source validation after workflow activation; source pin unchanged.
