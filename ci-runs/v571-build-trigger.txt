@@ -1,3 +1,3 @@
 V571 exact-source validation trigger
-Private source SHA: b3105d8bca3a86641837617c195af136c1433241
+Private source SHA: 6e643cb5de1e6faab59765ad6d7b2c6fb49fb609
 Purpose: immutable caller-supplied independent reference payload archive, SHA-256 integrity, snapshot binding, UI opt-in, and Windows portable/installer regression.
