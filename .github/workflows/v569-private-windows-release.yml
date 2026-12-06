@@ -333,7 +333,7 @@ jobs:
             throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY"
           }
 
-          $tag = "marketanalysis-ai-v568-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $tag = "marketanalysis-ai-v569-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
           $releasePayload = @{
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
@@ -370,3 +370,31 @@ jobs:
           if ($published.draft -ne $false) { throw "V569_PRIVATE_RELEASE_PUBLISH_FAILED" }
           "V569_PRIVATE_RELEASE_PUBLISHED=$($published.html_url)"
           "V569_PRIVATE_RELEASE_ASSETS=$($published.assets.Count)"
+
+          # Remove only the one mislabeled draft-release run created by the
+          # earlier V569 workflow tag-prefix mistake. Leave the genuine V568
+          # release untouched.
+          $legacyTag = "marketanalysis-ai-v568-build-15-1"
+          $legacyRelease = $null
+          try {
+            $legacyRelease = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/tags/$legacyTag" -Headers $headers
+          } catch {
+            $statusCode = 0
+            if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+              $statusCode = [int]$_.Exception.Response.StatusCode
+            }
+            if ($statusCode -ne 404) { throw }
+          }
+          if ($legacyRelease -and $legacyRelease.tag_name -eq $legacyTag) {
+            Invoke-RestMethod -Method Delete -Uri "$repoUrl/releases/$($legacyRelease.id)" -Headers $headers | Out-Null
+            try {
+              Invoke-RestMethod -Method Delete -Uri "$repoUrl/git/refs/tags/$legacyTag" -Headers $headers | Out-Null
+            } catch {
+              $statusCode = 0
+              if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+                $statusCode = [int]$_.Exception.Response.StatusCode
+              }
+              if ($statusCode -ne 404) { throw }
+            }
+            "V569_LEGACY_MISLABELED_RELEASE_REMOVED=$legacyTag"
+          }
