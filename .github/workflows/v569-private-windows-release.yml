@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 1c56103197159babe82876dc86b2b4d812e6f775
+      PRIVATE_SOURCE_SHA: 64f6636b333d37adbd9fd2a86f26987ee6293ba7
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1c56103197159babe82876dc86b2b4d812e6f775
+          ref: 64f6636b333d37adbd9fd2a86f26987ee6293ba7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -262,8 +262,10 @@ jobs:
             "API_KEY_OR_SECRET_FIELD_NOT_ALLOWED",
             "REFERENCE_FILE_SIZE_INVALID",
             "receipt.idempotent",
-            "requested_from_utc": primary_manifest.get",
-            "requested_to_utc": primary_manifest.get",
+            '"requested_from_utc": primary_manifest.get("requested_from_utc")',
+            '"requested_to_utc": primary_manifest.get("requested_to_utc")',
+            "reference_identity_payload.pop",
+            'comparison["reference_content_sha256"]',
             "TWELVE_DATA_REQUEST_DATE_SCOPE_MISMATCH",
             "twelve_data_request:request"
           )) {
