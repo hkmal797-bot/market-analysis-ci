@@ -5,3 +5,5 @@ Corrected private source SHA: eadd8dbd631a4341ff4ce0dbd2e99f54cc4587d0
 
 Merged private main SHA: 6606fa7e7a29cb80e909d7899e956a8ce715fcee
 Final release build from exact merged source.
+
+[VALIDATE_V566] Exact private PR head for V567 archive audit regression: 3240527b9b8cb0bb7b33d89f2aa6241456ec615a
