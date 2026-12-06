@@ -1,0 +1,2 @@
+Private source revision for V566 validation: bf8765131f77e8e354096255d60aff94f48f2345
+Validation runs on the public CI repository only.
