@@ -1,0 +1,1 @@
+V561 exact-source validation: offline Twelve Data reference JSON import; review-only; no provider calls or trading permissions.
