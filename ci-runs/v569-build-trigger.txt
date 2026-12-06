@@ -1,1 +1,1 @@
-V569 exact-source validation and Windows release trigger. The private application source SHA is pinned in the V569 workflow.
+[VALIDATE_V569] Run exact-source tests for MarketAnalysis AI private SHA 1c56103197159babe82876dc86b2b4d812e6f775.
