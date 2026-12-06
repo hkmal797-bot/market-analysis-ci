@@ -1,2 +1,2 @@
-V568 final exact-source release trigger.
+Final V568 release build from exact merged private source.
 Private source SHA: cc430f61435b6abeb3b3231611584a9cf59d04a4
