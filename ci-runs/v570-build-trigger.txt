@@ -1,0 +1,1 @@
+[VALIDATE_V570] Validate private application source ae60a283860f71e0563f6bd79916b8c1da39ebb2 with session-coverage audit and Windows packaging.
