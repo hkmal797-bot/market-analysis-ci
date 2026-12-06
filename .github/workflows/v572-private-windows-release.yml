@@ -174,7 +174,7 @@ jobs:
             "tools\launch_local.py",
             "tools\local_server.py",
             "tools\market_reference_receipts_v566.py",
-            "tools\market_reference_raw_archive_v571.py
+            "tools\market_reference_raw_archive_v571.py",
             "tools\regime_paper_control_status_v572.py",
             "tools\market_session_coverage_v570.py",
             "tools\automatic_strategy_supervisor_v177.py",
@@ -234,7 +234,7 @@ jobs:
             "tools\launch_local.py",
             "tools\local_server.py",
             "tools\market_reference_receipts_v566.py",
-            "tools\market_reference_raw_archive_v571.py
+            "tools\market_reference_raw_archive_v571.py",
             "tools\regime_paper_control_status_v572.py",
             "tools\market_session_coverage_v570.py",
             "tools\automatic_strategy_supervisor_v177.py",
