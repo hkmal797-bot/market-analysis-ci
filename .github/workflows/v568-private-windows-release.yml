@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e3e7077afc769056fd0c807f342ca3e68e164ea0
+          ref: cc430f61435b6abeb3b3231611584a9cf59d04a4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -306,7 +306,7 @@ jobs:
           retention-days: 14
 
       - name: Publish verified V568 installer privately to MarketAnalysis AI
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[BUILD_V568]')
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[BUILD_V568]')) || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V568]'))
         shell: pwsh
         env:
           PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
