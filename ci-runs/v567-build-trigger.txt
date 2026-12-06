@@ -9,3 +9,5 @@ Final release build from exact merged source.
 [VALIDATE_V566] Exact private PR head for V567 archive audit regression: 3240527b9b8cb0bb7b33d89f2aa6241456ec615a
 
 [BUILD_V567] Build verified V567 release from merged private main SHA 31681c5f2d7389f40ed8d2a7017cb91b9a6c6917.
+
+Final push trigger after exact-source pin correction [BUILD_V567].
