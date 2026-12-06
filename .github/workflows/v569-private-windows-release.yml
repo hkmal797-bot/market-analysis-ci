@@ -229,6 +229,7 @@ jobs:
           if (!$server.Contains('comparison["reference_content_sha256"]')) { throw "V569_REFERENCE_CONTENT_DIGEST_MISSING" }
           $adapter = Get-Content (Join-Path $installDir "tools\\twelve_data_reference_adapter_v1.py") -Raw
           if (!$adapter.Contains("PROVIDER_REPORTED_MIC_UNVERIFIED")) { throw "V569_REFERENCE_SCOPE_GUARD_MISSING" }
+          if (!$adapter.Contains("TWELVE_DATA_REQUEST_DATE_SCOPE_MISMATCH")) { throw "V569_REQUEST_DATE_SCOPE_GUARD_MISSING" }
 
           $diagnostics = Get-Content (Join-Path $installDir "tools\eodhd_archive_readiness_v490.py") -Raw
           if (!$diagnostics.Contains("integrity_error_code")) { throw "V490_DIAGNOSTIC_CODE_NOT_PACKAGED" }
@@ -264,7 +265,6 @@ jobs:
             "API_KEY_OR_SECRET_FIELD_NOT_ALLOWED",
             "REFERENCE_FILE_SIZE_INVALID",
             "receipt.idempotent",
-            "TWELVE_DATA_REQUEST_DATE_SCOPE_MISMATCH",
             "twelve_data_request:request"
           )) {
             if (!$dashboard.Contains($marker)) { throw "V569_AGGREGATE_PRICE_DIAGNOSTIC_MISSING=$marker" }
