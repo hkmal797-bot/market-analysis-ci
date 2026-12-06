@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: f82971bec92024e5511a96ccf94d1613b5ccc818
+      PRIVATE_SOURCE_SHA: 3ad7700fe180b238e0ade81b5ebc41f8f7162399
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f82971bec92024e5511a96ccf94d1613b5ccc818
+          ref: 3ad7700fe180b238e0ade81b5ebc41f8f7162399
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -366,7 +366,7 @@ jobs:
             throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY"
           }
 
-          $tag = "marketanalysis-ai-v570-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $tag = "marketanalysis-ai-v571-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
           $releasePayload = @{
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
