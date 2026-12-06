@@ -7,3 +7,5 @@ Concurrency group: v571-private-windows-release-final
 Windows installer AppVersion metadata: 571.0.0
 
 Concurrency: unique GitHub run ID per V571 validation attempt
+
+PR validation request: final exact private source SHA 172fe20f8ccb3b852766418440e8064c24e94413
