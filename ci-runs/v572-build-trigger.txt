@@ -1,0 +1,2 @@
+V572 exact private main SHA: 02f9bd6202114dc4c729516a6975c1a903728847
+Public CI must verify the pinned source before publishing the private Windows release.
