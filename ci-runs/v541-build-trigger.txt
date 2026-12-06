@@ -1,0 +1,2 @@
+V541 exact private source release build target: 498698a803506ca8b87da7dbdb7617bf08e9aac6
+Built and published only from the public CI repository after Windows installer and archive-diagnostic validation.
