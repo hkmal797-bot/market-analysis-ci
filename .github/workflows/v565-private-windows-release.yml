@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 44d11a0ae577c6684b9d00a9bd14fbcccb75847e
+      PRIVATE_SOURCE_SHA: f249995346692bddf875f3e01d2949b6166f4f6a
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 44d11a0ae577c6684b9d00a9bd14fbcccb75847e
+          ref: f249995346692bddf875f3e01d2949b6166f4f6a
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -312,7 +312,7 @@ jobs:
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
             name = "MarketAnalysis AI V565 Windows Installer"
-            body = "Private Windows installer and portable bundle. Exact source revision: $env:PRIVATE_SOURCE_SHA. Windows build, V490 archive diagnostics, silent install/uninstall, and user-data preservation were validated in public CI before private publication. Research only; dataset admission and trading authorization remain disabled."
+            body = "Private Windows installer and portable bundle for the V565 Research Engine Contract. Exact source revision: $env:PRIVATE_SOURCE_SHA. Public CI validated the V565 engine/evidence contract, V501 command-center integration, V544 research-cycle regression, V490/V558 archive diagnostics, portable package, Windows installer, silent install/uninstall, and user-data preservation. The four engine integrations do not imply market-data readiness, V6 strategy evidence, strategy approval, Paper order submission, or Live trading; all such permissions remain disabled."
             draft = $true
             prerelease = $false
           } | ConvertTo-Json -Depth 8
