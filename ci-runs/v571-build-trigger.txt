@@ -9,3 +9,5 @@ Windows installer AppVersion metadata: 571.0.0
 Concurrency: unique GitHub run ID per V571 validation attempt
 
 V571 raw archive integrity audit: EMPTY/PASS/FAILED, count and digest checks
+
+Smoke-test correction: verify V570_SESSION_COVERAGE_AUDIT capability as implemented by the runtime

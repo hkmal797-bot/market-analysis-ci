@@ -239,7 +239,7 @@ jobs:
           if (!$server.Contains('self.path == "/api/eodhd/independent-reference/compare"')) { throw "V571_EPHEMERAL_COMPARE_ROUTE_MISSING" }
           if (!$server.Contains("reference_data_retained_by_application")) { throw "V571_REFERENCE_RETENTION_FLAG_MISSING" }
           if (!$server.Contains("build_market_session_coverage_audit_v570")) { throw "V571_SESSION_COVERAGE_AUDIT_NOT_WIRED" }
-          if (!$server.Contains('"V571_SESSION_COVERAGE_AUDIT"')) { throw "V571_SESSION_COVERAGE_CAPABILITY_MISSING" }
+          if (!$server.Contains('"V570_SESSION_COVERAGE_AUDIT"')) { throw "V570_SESSION_COVERAGE_CAPABILITY_MISSING" }
           if (!$server.Contains('BUILD_VERSION = "V571"')) { throw "V571_RUNTIME_BUILD_VERSION_MISSING" }
           if (!$server.Contains("comparison_receipt_archive_v566.store(comparison, primary_manifest)")) { throw "V571_COMPARISON_RECEIPT_NOT_WIRED" }
           if (!$server.Contains("RawReferenceEvidenceArchiveV571")) { throw "V571_RAW_REFERENCE_ARCHIVE_NOT_WIRED" }
