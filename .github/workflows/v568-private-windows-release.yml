@@ -306,7 +306,7 @@ jobs:
           retention-days: 14
 
       - name: Publish verified V568 installer privately to MarketAnalysis AI
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[BUILD_V568]')
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[BUILD_V568]')) || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[BUILD_V568]'))
         shell: pwsh
         env:
           PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
