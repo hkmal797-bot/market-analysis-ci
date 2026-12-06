@@ -1,0 +1,4 @@
+V565 private Windows release
+Private source PR: https://github.com/hkmal797-bot/market-analysis-system/pull/577
+Exact feature source SHA: 44d11a0ae577c6684b9d00a9bd14fbcccb75847e
+Purpose: validate V565 read-only engine integration contract, dashboard, portable package, Windows installer, silent install/uninstall, and user-data preservation in the public CI repository before private merge.
