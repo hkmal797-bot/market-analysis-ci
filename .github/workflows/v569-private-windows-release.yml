@@ -225,6 +225,8 @@ jobs:
           if (!$server.Contains('item.get("primary_snapshot_id") == primary_manifest.get("snapshot_id")')) { throw "V569_RECEIPT_SNAPSHOT_BINDING_MISSING" }
           if (!$server.Contains('"requested_from_utc": primary_manifest.get("requested_from_utc")')) { throw "V569_PRIMARY_START_WINDOW_MISSING" }
           if (!$server.Contains('"requested_to_utc": primary_manifest.get("requested_to_utc")')) { throw "V569_PRIMARY_END_WINDOW_MISSING" }
+          if (!$server.Contains('reference_identity_payload.pop("retrieved_at_utc", None)')) { throw "V569_STABLE_REFERENCE_IDENTITY_MISSING" }
+          if (!$server.Contains('comparison["reference_content_sha256"]')) { throw "V569_REFERENCE_CONTENT_DIGEST_MISSING" }
           $adapter = Get-Content (Join-Path $installDir "tools\\twelve_data_reference_adapter_v1.py") -Raw
           if (!$adapter.Contains("PROVIDER_REPORTED_MIC_UNVERIFIED")) { throw "V569_REFERENCE_SCOPE_GUARD_MISSING" }
 
@@ -262,10 +264,6 @@ jobs:
             "API_KEY_OR_SECRET_FIELD_NOT_ALLOWED",
             "REFERENCE_FILE_SIZE_INVALID",
             "receipt.idempotent",
-            '"requested_from_utc": primary_manifest.get("requested_from_utc")',
-            '"requested_to_utc": primary_manifest.get("requested_to_utc")',
-            "reference_identity_payload.pop",
-            'comparison["reference_content_sha256"]',
             "TWELVE_DATA_REQUEST_DATE_SCOPE_MISMATCH",
             "twelve_data_request:request"
           )) {
