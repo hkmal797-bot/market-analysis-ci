@@ -13,7 +13,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v205-session-archive-audit-e91d9a264499ebead09bb85525fd3fe999c98d42
+  group: v205-session-archive-audit-435e40506a9ad2d63fe0517c90af8e1ec901d731
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
         name: Checkout exact private source
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e91d9a264499ebead09bb85525fd3fe999c98d42
+          ref: 435e40506a9ad2d63fe0517c90af8e1ec901d731
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "e91d9a264499ebead09bb85525fd3fe999c98d42"
+          test "$actual" = "435e40506a9ad2d63fe0517c90af8e1ec901d731"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         name: Set up Python
@@ -75,7 +75,7 @@ jobs:
         name: Checkout exact private source
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e91d9a264499ebead09bb85525fd3fe999c98d42
+          ref: 435e40506a9ad2d63fe0517c90af8e1ec901d731
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -85,7 +85,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "e91d9a264499ebead09bb85525fd3fe999c98d42") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
+          if ($actual -ne "435e40506a9ad2d63fe0517c90af8e1ec901d731") { throw "PRIVATE_SOURCE_SHA_MISMATCH: $actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         name: Set up Python
