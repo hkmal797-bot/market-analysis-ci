@@ -1,1 +1,1 @@
-[VALIDATE_V569] Run exact-source tests for MarketAnalysis AI private SHA 1c56103197159babe82876dc86b2b4d812e6f775.
+[BUILD_V569] Build final V569 private Windows installer and portable release from exact merged application source.
