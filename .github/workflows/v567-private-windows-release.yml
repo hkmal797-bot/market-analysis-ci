@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 3240527b9b8cb0bb7b33d89f2aa6241456ec615a
+      PRIVATE_SOURCE_SHA: 31681c5f2d7389f40ed8d2a7017cb91b9a6c6917
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 3240527b9b8cb0bb7b33d89f2aa6241456ec615a
+          ref: 31681c5f2d7389f40ed8d2a7017cb91b9a6c6917
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -172,7 +172,7 @@ jobs:
         run: |
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V567_Staging"
           $sourceIss = Get-Content "packaging\windows\MarketAnalysis_AI_V197.iss" -Raw
-          $sourceIss = $sourceIss.Replace('#define AppVersion "197.0.0"', '#define AppVersion "566.0.0"')
+          $sourceIss = $sourceIss.Replace('#define AppVersion "197.0.0"', '#define AppVersion "567.0.0"')
           $sourceIss = $sourceIss.Replace('OutputBaseFilename=MarketAnalysis_AI_V197_Setup', 'OutputBaseFilename=MarketAnalysis_AI_V567_Setup')
           $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V567.iss"
           Set-Content -LiteralPath $iss -Value $sourceIss -Encoding utf8
