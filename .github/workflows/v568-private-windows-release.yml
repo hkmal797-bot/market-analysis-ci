@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: e3e7077afc769056fd0c807f342ca3e68e164ea0
+      PRIVATE_SOURCE_SHA: cc430f61435b6abeb3b3231611584a9cf59d04a4
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
