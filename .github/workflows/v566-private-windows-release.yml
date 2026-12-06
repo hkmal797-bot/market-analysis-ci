@@ -25,7 +25,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 6606fa7e7a29cb80e909d7899e956a8ce715fcee
+      PRIVATE_SOURCE_SHA: 3240527b9b8cb0bb7b33d89f2aa6241456ec615a
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6606fa7e7a29cb80e909d7899e956a8ce715fcee
+          ref: 3240527b9b8cb0bb7b33d89f2aa6241456ec615a
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -52,18 +52,21 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Validate V490 diagnostics and Windows runtime contracts
+      - name: Validate V567 archive-sidecar regression and V566 Windows runtime contracts
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/eodhd_archive_readiness_v490.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v565.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v565.py tests/test_research_cycle_contract_v544.py
+          python -m py_compile tools/eodhd_archive_readiness_v490.py src/ma_engine/market_session_archive_audit_v560.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v565.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_market_session_archive_audit_v560.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v565.py tests/test_research_cycle_contract_v544.py
           if ($LASTEXITCODE -ne 0) { throw "V566_COMPILE_FAILED" }
 
           python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V490_ARCHIVE_DIAGNOSTICS_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_session_archive_audit_v560.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V560_SESSION_ARCHIVE_AUDIT_FAILED" }
 
           python -m unittest discover -s tests -p "test_eodhd_archive_readiness_dashboard_v490.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V490_DASHBOARD_INTEGRATION_FAILED" }
