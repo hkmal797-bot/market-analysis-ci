@@ -1,4 +1,2 @@
-V562 validation and release build from private source 41d1062bbf895127e28bca21e2a006205defe374.
-Fix: permit ephemeral Twelve Data reference comparison POST route; preserve review-only and no-retention safeguards.
-
-Validation request for private source 41d1062bbf895127e28bca21e2a006205defe374; no release publication on this pull request.
+V562 release build from merged private main 9f0913da0299c648a1193ec7ca47d3491fdf72ad.
+Validated fix: ephemeral Twelve Data reference comparison POST route is allowed; no raw reference bars retained; review-only safeguards remain.
