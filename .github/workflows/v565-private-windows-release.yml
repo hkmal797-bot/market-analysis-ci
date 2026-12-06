@@ -165,7 +165,7 @@ jobs:
         run: |
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V565_Staging"
           $sourceIss = Get-Content "packaging\windows\MarketAnalysis_AI_V197.iss" -Raw
-          $sourceIss = $sourceIss.Replace('#define AppVersion "565.0.0"', '#define AppVersion "565.0.0"')
+          $sourceIss = $sourceIss.Replace('#define AppVersion "197.0.0"', '#define AppVersion "565.0.0"')
           $sourceIss = $sourceIss.Replace('OutputBaseFilename=MarketAnalysis_AI_V197_Setup', 'OutputBaseFilename=MarketAnalysis_AI_V565_Setup')
           $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V565.iss"
           Set-Content -LiteralPath $iss -Value $sourceIss -Encoding utf8
