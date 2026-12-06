@@ -197,6 +197,7 @@ jobs:
             "tools\runtime_bootstrap_v183.py",
             "tools\launch_local.py",
             "tools\local_server.py",
+            "tools\market_reference_receipts_v566.py",
             "tools\automatic_strategy_supervisor_v177.py",
             "tools\runtime_launcher_v181.py",
             "tools\eodhd_archive_readiness_v490.py",
