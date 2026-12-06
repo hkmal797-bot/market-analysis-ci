@@ -1,0 +1,2 @@
+V562 validation and release build from private source 41d1062bbf895127e28bca21e2a006205defe374.
+Fix: permit ephemeral Twelve Data reference comparison POST route; preserve review-only and no-retention safeguards.
