@@ -1,3 +1,4 @@
-V563 validation source: hkmal797-bot/market-analysis-system@0f6c45cdfc9077a1dade1c05a7bea131edd914f4
-Private PR: https://github.com/hkmal797-bot/market-analysis-system/pull/575
-Purpose: validate aggregate OHLC difference diagnostics; no raw reference bars are displayed or persisted.
+V563 release source: hkmal797-bot/market-analysis-system@0c9599873bb1912db3c20c827367114f261afe24
+Validated PR: https://github.com/hkmal797-bot/market-analysis-system/pull/575
+Validation run: https://github.com/hkmal797-bot/market-analysis-ci/actions/runs/47669150751
+Purpose: build and publish verified Windows release with aggregate-only OHLC difference diagnostics.
