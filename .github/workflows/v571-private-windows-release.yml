@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v570-private-windows-release
+  group: v571-private-windows-release-final
   cancel-in-progress: false
 
 jobs:
