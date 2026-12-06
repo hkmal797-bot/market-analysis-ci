@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v571-private-windows-release-final
+  group: v571-private-windows-release-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
