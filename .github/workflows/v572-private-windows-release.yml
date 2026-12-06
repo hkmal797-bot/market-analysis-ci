@@ -390,7 +390,7 @@ jobs:
             throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY"
           }
 
-          $tag = "marketanalysis-ai-v571-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $tag = "marketanalysis-ai-v572-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
           $releasePayload = @{
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
