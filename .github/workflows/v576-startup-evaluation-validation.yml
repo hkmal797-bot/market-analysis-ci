@@ -1,0 +1,118 @@
+name: V576 exact-source startup evaluation validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v576-startup-evaluation-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v576-startup-evaluation-validation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  focused-unit-tests:
+    if: github.event_name == 'push' || startsWith(github.event.pull_request.title, '[VALIDATE_V576]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout CI workflow repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact private V576 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9c8227f41ca670e92f2c8b376799028e4452dc34
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "9c8227f41ca670e92f2c8b376799028e4452dc34"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile V576 implementation, launcher and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_evaluation_auto_v576.py tools/launch_local.py tests/test_strategy_evaluation_auto_v576.py
+      - name: Run V576 startup gate tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_evaluation_auto_v576.py" -v
+      - name: Run V56 approved-library and V6 regression tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          python -m unittest discover -s tests -p "test_strategy_validation_engine_v246_v260.py" -v
+
+  windows-runtime-smoke:
+    if: startsWith(github.event.pull_request.title, '[VALIDATE_V576]')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private V576 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9c8227f41ca670e92f2c8b376799028e4452dc34
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Launch real application and verify local API safety
+        shell: pwsh
+        run: |
+          $actual = (git -C private-source rev-parse HEAD).Trim()
+          if ($actual -ne "9c8227f41ca670e92f2c8b376799028e4452dc34") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          $stdout = Join-Path $env:RUNNER_TEMP "v576-runtime.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "v576-runtime.stderr.log"
+          $process = Start-Process -FilePath "python" -ArgumentList @("tools/launch_local.py") -WorkingDirectory (Join-Path $PWD "private-source") -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $base = "http://127.0.0.1:8765"
+          $ready = $false
+          try {
+            for ($i = 0; $i -lt 60; $i++) {
+              if ($process.HasExited) { throw "APPLICATION_EXITED_EARLY=$($process.ExitCode)" }
+              try {
+                $status = Invoke-RestMethod -Uri "$base/api/status" -TimeoutSec 3
+                if ($status.service -eq "ONLINE" -and $status.engine.ready -eq $true) { $ready = $true; break }
+              } catch {}
+              Start-Sleep -Seconds 2
+            }
+            if (!$ready) { throw "V576_LOCAL_HTTP_READINESS_TIMEOUT" }
+            $history = Invoke-RestMethod -Uri "$base/api/strategy-evaluations" -TimeoutSec 10
+            if ($history.schema -ne "LOCAL_STRATEGY_EVALUATIONS_V1") { throw "V6_HISTORY_SCHEMA_MISMATCH" }
+            if ($status.safety.execution_authorized -ne $false) { throw "EXECUTION_AUTHORIZATION_MUST_REMAIN_FALSE" }
+            if ($status.safety.paper_trading_authorized -ne $false) { throw "PAPER_AUTHORIZATION_MUST_REMAIN_FALSE" }
+            if ($status.safety.live_trading_authorized -ne $false) { throw "LIVE_AUTHORIZATION_MUST_REMAIN_FALSE" }
+            "V576_REAL_WINDOWS_APPLICATION_LAUNCH=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            "V576_LOCAL_API_AND_SAFETY_GATES=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+          finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue; Wait-Process -Id $process.Id -Timeout 10 -ErrorAction SilentlyContinue }
+            if (Test-Path $stdout) { Get-Content $stdout | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append }
+            if (Test-Path $stderr) { Get-Content $stderr | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append }
+          }
