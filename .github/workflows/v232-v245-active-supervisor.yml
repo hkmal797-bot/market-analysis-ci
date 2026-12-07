@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 766b636f8667255f72e0f125bbc3017458a42177
+          ref: 3a0fafe2ba94f675b3854d41f64cfcb4ae415216
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "766b636f8667255f72e0f125bbc3017458a42177"
+          test "$actual" = "3a0fafe2ba94f675b3854d41f64cfcb4ae415216"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
