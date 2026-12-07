@@ -58,7 +58,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/eodhd_archive_readiness_v490.py src/ma_engine/market_session_archive_audit_v560.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_replay_v576.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/market_session_coverage_v570.py tests/test_market_session_coverage_v570.py tests/test_market_session_coverage_api_v570.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v565.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_market_session_archive_audit_v560.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v565.py tests/test_research_cycle_contract_v544.py
+          python -m py_compile tools/eodhd_archive_readiness_v490.py src/ma_engine/market_session_archive_audit_v560.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_replay_v575.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/market_session_coverage_v570.py tests/test_market_session_coverage_v570.py tests/test_market_session_coverage_api_v570.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v565.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_market_session_archive_audit_v560.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v565.py tests/test_research_cycle_contract_v544.py
           if ($LASTEXITCODE -ne 0) { throw "V571_COMPILE_FAILED" }
 
           python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
@@ -94,7 +94,7 @@ jobs:
           python -m unittest discover -s tests -p "test_market_timezone_v1.py" -v
           if ($LASTEXITCODE -ne 0) { throw "MARKET_TIMEZONE_REGRESSION_FAILED" }
 
-          python -m py_compile tools/twelve_data_reference_adapter_v1.py tests/test_twelve_data_reference_adapter_v1.py tests/test_market_reference_crosscheck_v558.py tests/test_market_reference_api_v558.py tests/test_market_reference_replay_v576.py
+          python -m py_compile tools/twelve_data_reference_adapter_v1.py tests/test_twelve_data_reference_adapter_v1.py tests/test_market_reference_crosscheck_v558.py tests/test_market_reference_api_v558.py tests/test_market_reference_replay_v575.py
           if ($LASTEXITCODE -ne 0) { throw "V571_TWELVE_DATA_ADAPTER_COMPILE_FAILED" }
 
           python -m unittest discover -s tests -p "test_twelve_data_reference_adapter_v1.py" -v
@@ -106,7 +106,7 @@ jobs:
           python -m unittest discover -s tests -p "test_market_reference_api_v558.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V576_REFERENCE_API_REGRESSION_FAILED" }
 
-          python -m unittest discover -s tests -p "test_market_reference_replay_v576.py" -v
+          python -m unittest discover -s tests -p "test_market_reference_replay_v575.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V576_SAVED_REFERENCE_REPLAY_FAILED" }
 
           python -m unittest discover -s tests -p "test_market_session_coverage_api_v570.py" -v
@@ -196,7 +196,7 @@ jobs:
             "tools\runtime_bootstrap_v183.py",
             "tools\launch_local.py",
             "tools\local_server.py",
-            "tools\market_reference_replay_v576.py",
+            "tools\market_reference_replay_v575.py",
             "tools\market_reference_receipts_v566.py",
             "tools\market_reference_raw_archive_v571.py",
             "tools\regime_paper_control_status_v572.py",
@@ -257,7 +257,7 @@ jobs:
             "tools\runtime_bootstrap_v183.py",
             "tools\launch_local.py",
             "tools\local_server.py",
-            "tools\market_reference_replay_v576.py",
+            "tools\market_reference_replay_v575.py",
             "tools\market_reference_receipts_v566.py",
             "tools\market_reference_raw_archive_v571.py",
             "tools\regime_paper_control_status_v572.py",
