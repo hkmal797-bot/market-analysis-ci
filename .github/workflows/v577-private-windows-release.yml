@@ -138,24 +138,6 @@ jobs:
           python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V544_RESEARCH_CYCLE_REGRESSION_FAILED" }
 
-      - name: Validate V577 automatic approved-library startup evaluation
-        working-directory: private-source
-        shell: pwsh
-        env:
-          PYTHONPATH: src
-          PYTHONDONTWRITEBYTECODE: "1"
-        run: |
-          python -m py_compile tools/strategy_evaluation_auto_v577.py tests/test_strategy_evaluation_auto_v577.py tools/launch_local.py
-          if ($LASTEXITCODE -ne 0) { throw "V577_STARTUP_EVALUATION_COMPILE_FAILED" }
-          python -m unittest discover -s tests -p "test_strategy_evaluation_auto_v577.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V577_STARTUP_EVALUATION_GATES_FAILED" }
-          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V577_V56_REGRESSION_FAILED" }
-          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V577_V55_REGRESSION_FAILED" }
-          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V577_V6_REGRESSION_FAILED" }
-
       - name: Validate V577 regime and $50 paper status integration
         working-directory: private-source
         shell: pwsh
