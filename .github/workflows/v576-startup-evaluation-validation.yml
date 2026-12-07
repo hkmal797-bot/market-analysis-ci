@@ -1,4 +1,5 @@
 name: V576 exact-source startup evaluation validation
+# Exact private source pin: 9c8227f41ca670e92f2c8b376799028e4452dc34
 
 on:
   push:
