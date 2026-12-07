@@ -1,2 +1,2 @@
-V573 exact private source SHA: a2338a0318c41e8e494a7312486c0ecee6c3b831
+V573 exact private source SHA: 917fdb8ff8cd33d24cf5d07c9b8e791bb1093ff6
 Validate primary archive allowlist regression, V571 reference archive integrity, comparison receipts, market session coverage, and read-only runtime.
