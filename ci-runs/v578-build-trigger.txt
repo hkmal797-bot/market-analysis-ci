@@ -1,3 +1,4 @@
 V578 exact-source private Windows build trigger
 Private source: 85f62a2953c699a96c53651b5ba87c5d5fe13b05
 Fix: V570 successful audit now publishes the scope consumed by V558; real cross-module regression verifies 79 inputs / 78 regular bars / 1 close boundary.
+Confirmed V578 workflow is present on main; run exact-source build.
