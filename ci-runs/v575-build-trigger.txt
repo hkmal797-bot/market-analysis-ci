@@ -1,0 +1,2 @@
+V575 exact-source validation and private Windows installer release trigger.
+Private source SHA: 10e3c4d912d52f57719a4dee289cafa3542fac08
