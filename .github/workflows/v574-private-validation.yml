@@ -1,6 +1,11 @@
 name: V574 close-boundary comparison validation
+# Keep this PR-side copy in sync to execute validation on pull_request.
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v574-private-validation.yml"
   pull_request:
     branches: [main]
     paths:
@@ -11,7 +16,7 @@ permissions:
 
 jobs:
   validate:
-    if: startsWith(github.event.pull_request.title, '[VALIDATE_V574]')
+    if: (github.event_name == 'push' && contains(github.event.head_commit.message, '[VALIDATE_V574]')) || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[VALIDATE_V574]'))
     runs-on: windows-latest
     timeout-minutes: 25
     env:
