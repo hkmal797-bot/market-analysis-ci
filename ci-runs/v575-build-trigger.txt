@@ -4,3 +4,5 @@ Private source SHA: 10e3c4d912d52f57719a4dee289cafa3542fac08
 Runtime smoke test enabled: launch the actual V575 app and verify local dashboard/API and disabled execution gates.
 
 Validation request: actual Windows application launch and HTTP smoke test.
+
+Automated full Windows rebuild and real application launch verification requested.
