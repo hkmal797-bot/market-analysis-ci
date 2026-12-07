@@ -8,3 +8,5 @@ Validation request: actual Windows application launch and HTTP smoke test.
 Automated full Windows rebuild and real application launch verification requested.
 
 Pull request trigger: full V575 Windows installer, portable package, install/uninstall, and actual app launch smoke validation.
+
+Push release request: rebuild the exact validated private source on main, run full Windows runtime smoke, and publish the verified installer, portable ZIP, and SHA256 manifest to the private project release.
