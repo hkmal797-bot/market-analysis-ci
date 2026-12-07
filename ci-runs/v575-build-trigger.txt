@@ -6,3 +6,5 @@ Runtime smoke test enabled: launch the actual V575 app and verify local dashboar
 Validation request: actual Windows application launch and HTTP smoke test.
 
 Automated full Windows rebuild and real application launch verification requested.
+
+Pull request trigger: full V575 Windows installer, portable package, install/uninstall, and actual app launch smoke validation.
