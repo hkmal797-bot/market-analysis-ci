@@ -283,13 +283,15 @@ jobs:
           if (!$server.Contains("reference_data_retained_by_application")) { throw "V576_REFERENCE_RETENTION_FLAG_MISSING" }
           if (!$server.Contains("build_market_session_coverage_audit_v570")) { throw "V576_SESSION_COVERAGE_AUDIT_NOT_WIRED" }
           if (!$server.Contains('"V570_SESSION_COVERAGE_AUDIT"')) { throw "V570_SESSION_COVERAGE_CAPABILITY_MISSING" }
-          if (!$server.Contains('BUILD_VERSION = "V576"')) { throw "V576_RUNTIME_BUILD_VERSION_MISSING" }
+          # The local HTTP server remains at its independently versioned V575 API baseline; V576 is the desktop/research-evaluation release.
+          if (!$server.Contains('BUILD_VERSION = "V575"')) { throw "V576_RUNTIME_SERVER_BASELINE_MISSING" }
           if (!$server.Contains("comparison_receipt_archive_v566.store(comparison, primary_manifest)")) { throw "V576_COMPARISON_RECEIPT_NOT_WIRED" }
           if (!$server.Contains("RawReferenceEvidenceArchiveV571")) { throw "V576_RAW_REFERENCE_ARCHIVE_NOT_WIRED" }
           if (!$server.Contains("replay_saved_raw_reference_v576")) { throw "V576_SAVED_REFERENCE_REPLAY_NOT_WIRED" }
           if (!$server.Contains('"/api/regime-paper-control/status"')) { throw "V576_REGIME_PAPER_STATUS_ROUTE_MISSING" }
           if (!$server.Contains("build_regime_paper_control_status_v572")) { throw "V576_REGIME_PAPER_STATUS_SERVICE_MISSING" }
-          if (!$server.Contains('BUILD_VERSION = "V576"')) { throw "V576_RUNTIME_BUILD_VERSION_MISSING" }
+          # The local HTTP server remains at its independently versioned V575 API baseline; V576 is the desktop/research-evaluation release.
+          if (!$server.Contains('BUILD_VERSION = "V575"')) { throw "V576_RUNTIME_SERVER_BASELINE_MISSING" }
           if (!$server.Contains("raw_reference_archive_v571.store(")) { throw "V576_RAW_REFERENCE_ARCHIVE_STORE_NOT_WIRED" }
           if (!$server.Contains("retain_raw_reference")) { throw "V576_RAW_REFERENCE_OPT_IN_NOT_WIRED" }
           if (!$server.Contains('"raw_reference_archive_integrity_v571": raw_reference_archive_v571.audit()')) { throw "V576_RAW_REFERENCE_ARCHIVE_AUDIT_NOT_WIRED" }
