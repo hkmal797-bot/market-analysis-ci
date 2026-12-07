@@ -4,19 +4,19 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - ".github/workflows/v572-private-windows-release.yml"
+      - ".github/workflows/v573-private-windows-release.yml"
       - "ci-runs/v573-build-trigger.txt"
   push:
     branches: [main]
     paths:
-      - ".github/workflows/v572-private-windows-release.yml"
+      - ".github/workflows/v573-private-windows-release.yml"
       - "ci-runs/v573-build-trigger.txt"
 
 permissions:
   contents: read
 
 concurrency:
-  group: v572-private-windows-release-${{ github.run_id }}
+  group: v573-private-windows-release-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
