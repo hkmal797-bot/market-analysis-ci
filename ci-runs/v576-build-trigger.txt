@@ -1,2 +1,3 @@
 V576 source SHA: 5634c4c4248bb1ec4e91d1ff05c6ab9faf4b92a9
 Build and validate the exact merged private source before publishing.
+Retry after correcting the installer smoke assertion to match the unchanged V575 local-server API baseline.
