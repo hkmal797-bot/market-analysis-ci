@@ -117,3 +117,5 @@ jobs:
             if (Test-Path $stdout) { Get-Content $stdout | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append }
             if (Test-Path $stderr) { Get-Content $stderr | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append }
           }
+
+# Trigger focused validation for exact private V576 source.
