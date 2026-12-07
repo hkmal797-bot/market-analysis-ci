@@ -1,4 +1,4 @@
-name: V575 real Windows runtime smoke test
+name: V575 real Windows runtime smoke test and health probe
 
 on:
   push:
