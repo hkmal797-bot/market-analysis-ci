@@ -1,0 +1,538 @@
+name: V579 private Windows installer and portable release
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v579-private-windows-release.yml"
+      - "ci-runs/v579-build-trigger.txt"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v579-private-windows-release.yml"
+      - "ci-runs/v579-build-trigger.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v579-private-windows-release-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  build-validate-and-publish:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PRIVATE_SOURCE_SHA: eae8fc3e0ca80a22bc1af5a75b2565e68f142723
+      PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
+
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: eae8fc3e0ca80a22bc1af5a75b2565e68f142723
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify private repository and exact source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Validate V571 archive-sidecar regression and V571 Windows runtime contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_archive_readiness_v490.py src/ma_engine/market_session_archive_audit_v560.py tools/build_desktop_bundle_v185.py tools/launch_local.py tools/local_server.py tools/market_reference_replay_v575.py tools/market_reference_receipts_v566.py tests/test_market_reference_receipts_v566.py tools/market_session_coverage_v570.py tests/test_market_session_coverage_v570.py tests/test_market_session_coverage_api_v570.py tools/automatic_strategy_supervisor_v177.py tools/runtime_bootstrap_v183.py tools/research_command_center_readiness_v501.py tools/research_engine_contract_v565.py tools/research_cycle_contract_v544.py tests/test_eodhd_archive_readiness_v490.py tests/test_market_session_archive_audit_v560.py tests/test_eodhd_archive_readiness_dashboard_v490.py tests/test_windows_installer_v197.py tests/test_research_command_center_readiness_v501.py tests/test_research_engine_contract_v565.py tests/test_research_cycle_contract_v544.py
+          if ($LASTEXITCODE -ne 0) { throw "V571_COMPILE_FAILED" }
+
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_v490.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V490_ARCHIVE_DIAGNOSTICS_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_session_archive_audit_v560.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V560_SESSION_ARCHIVE_AUDIT_FAILED" }
+
+          python -m unittest discover -s tests -p "test_eodhd_archive_readiness_dashboard_v490.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V490_DASHBOARD_INTEGRATION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_windows_installer_v197.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "WINDOWS_INSTALLER_CONTRACT_FAILED" }
+
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "SUPERVISOR_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_local_runtime_status_v2.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "LOCAL_SERVER_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "LOCAL_LAUNCHER_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_runtime_bootstrap_v183.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "RUNTIME_BOOTSTRAP_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_desktop_bundle_v185.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "PORTABLE_PACKAGE_SAFETY_FAILED" }
+
+          python -m unittest discover -s tests -p "test_eodhd_exchange_calendar_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "XNYS_CALENDAR_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_timezone_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "MARKET_TIMEZONE_REGRESSION_FAILED" }
+
+          python -m py_compile tools/twelve_data_reference_adapter_v1.py tests/test_twelve_data_reference_adapter_v1.py tests/test_market_reference_crosscheck_v558.py tests/test_market_reference_api_v558.py tests/test_market_reference_replay_v575.py
+          if ($LASTEXITCODE -ne 0) { throw "V571_TWELVE_DATA_ADAPTER_COMPILE_FAILED" }
+
+          python -m unittest discover -s tests -p "test_twelve_data_reference_adapter_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_TWELVE_DATA_REFERENCE_ADAPTER_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_reference_crosscheck_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_REFERENCE_CROSSCHECK_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_reference_api_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_REFERENCE_API_REGRESSION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_reference_replay_v575.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_SAVED_REFERENCE_REPLAY_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_session_coverage_api_v570.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_SESSION_COVERAGE_API_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_reference_receipts_v566.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_RECEIPT_ARCHIVE_TESTS_FAILED" }
+
+          python -m py_compile tools/market_reference_raw_archive_v571.py tests/test_market_reference_raw_archive_v571.py tests/test_market_reference_raw_archive_api_v571.py
+          if ($LASTEXITCODE -ne 0) { throw "V571_RAW_REFERENCE_ARCHIVE_COMPILE_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_reference_raw_archive_v571.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_RAW_REFERENCE_ARCHIVE_TESTS_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_reference_raw_archive_api_v571.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_RAW_REFERENCE_ARCHIVE_API_TESTS_FAILED" }
+          python -m unittest discover -s tests -p "test_market_session_coverage_v570.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_SESSION_COVERAGE_UNIT_TESTS_FAILED" }
+
+          python -m unittest discover -s tests -p "test_market_session_coverage_api_v570.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_SESSION_COVERAGE_API_TESTS_FAILED" }
+
+          python -m unittest discover -s tests -p "test_research_engine_contract_v565.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_ENGINE_CONTRACT_TESTS_FAILED" }
+
+          python -m unittest discover -s tests -p "test_research_command_center_readiness_v501.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V571_COMMAND_CENTER_INTEGRATION_FAILED" }
+
+          python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V544_RESEARCH_CYCLE_REGRESSION_FAILED" }
+
+      - name: Validate V579 regime and $50 paper status integration
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/regime_paper_control_status_v572.py tests/test_regime_paper_status_v572.py tools/local_server.py
+          if ($LASTEXITCODE -ne 0) { throw "V579_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_regime_paper_status_v572.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_REGIME_PAPER_STATUS_FAILED" }
+          python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_INTEGRATED_ENGINE_REGRESSION_FAILED" }
+          python -m unittest discover -s tests -p "test_integrated_regime_paper_dashboard_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_SUPERVISOR_DASHBOARD_REGRESSION_FAILED" }
+
+      - name: Validate V579 isolated intraday diagnostic integration
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/local_server.py
+          if ($LASTEXITCODE -ne 0) { throw "V579_DIAGNOSTIC_COMPILE_FAILED" }
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_evaluation_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_DIAGNOSTIC_ENGINE_FAILED" }
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_service_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_DIAGNOSTIC_SERVICE_FAILED" }
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_V6_EVALUATION_REGRESSION_FAILED" }
+          python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_DAILY_INTAKE_BOUNDARY_FAILED" }
+
+      - name: Build V579 portable package with secret exclusions and manifest
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $builder = "tools/build_desktop_bundle_v185.py"
+          $source = Get-Content -LiteralPath $builder -Raw
+          if (!$source.Contains('VERSION = "V185"')) { throw "Unexpected portable builder version marker" }
+          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V579"')
+          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v579-')
+          Set-Content -LiteralPath $builder -Value $source -Encoding utf8
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Portable.zip"
+          python $builder --output $zip
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $zip)) { throw "V579_PORTABLE_PACKAGE_BUILD_FAILED" }
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Staging"
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          $manifest = Get-Content (Join-Path $staging "PACKAGE-MANIFEST.json") -Raw | ConvertFrom-Json
+          if ($manifest.version -ne "V579") { throw "V579_PORTABLE_MANIFEST_VERSION_MISMATCH" }
+          foreach ($required in @(
+            "START_MARKETANALYSIS_AI.bat",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "PACKAGE-MANIFEST.json",
+            "tools\runtime_bootstrap_v183.py",
+            "tools\launch_local.py",
+            "tools\local_server.py",
+            "tools\intraday_diagnostic_evaluation_v1.py",
+            "tools\intraday_diagnostic_service_v1.py",
+            "apps\research-command-center\strategy-performance-ledger.html",
+            "tools\market_reference_replay_v575.py",
+            "tools\market_reference_receipts_v566.py",
+            "tools\market_reference_raw_archive_v571.py",
+            "tools\regime_paper_control_status_v572.py",
+            "tools\market_session_coverage_v570.py",
+            "tools\automatic_strategy_supervisor_v177.py",
+            "tools\runtime_launcher_v181.py",
+            "tools\eodhd_archive_readiness_v490.py",
+            "tools\research_command_center_readiness_v501.py",
+            "tools\research_engine_contract_v565.py",
+            "src\ma_engine\eodhd_exchange_calendar_v1.py",
+            "src\ma_engine\market_timezone_v1.py",
+            "src\ma_engine\xnys_sessions_snapshot_v1.json",
+            "apps\research-command-center\index.html"
+          )) {
+            if (!(Test-Path (Join-Path $staging $required))) { throw "V579_PORTABLE_MISSING=$required" }
+          }
+          "V579_PORTABLE_PACKAGE_VERIFIED=$zip" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "V579_PORTABLE_FILE_COUNT=$($manifest.files.Count)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "INNO_SETUP_NOT_FOUND" }
+
+      - name: Compile V579 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Staging"
+          $sourceIss = Get-Content "packaging\windows\MarketAnalysis_AI_V203.iss" -Raw
+          $sourceIss = $sourceIss.Replace('#define AppVersion "203.0.0"', '#define AppVersion "578.0.0"')
+          $sourceIss = $sourceIss.Replace('OutputBaseFilename=MarketAnalysis_AI_V203_Setup', 'OutputBaseFilename=MarketAnalysis_AI_V579_Setup')
+          $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579.iss"
+          Set-Content -LiteralPath $iss -Value $sourceIss -Encoding utf8
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw "V579_INNO_SETUP_COMPILE_FAILED" }
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V579_INSTALLER_OUTPUT_MISSING" }
+
+      - name: Silent install, verify V490 archive diagnostics, and uninstall
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V579_UserData_Sentinel.txt"
+          Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir", "/TASKS=desktopicon"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V579_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
+
+          foreach ($relative in @(
+            "START_MARKETANALYSIS_AI.bat",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "tools\runtime_bootstrap_v183.py",
+            "tools\launch_local.py",
+            "tools\local_server.py",
+            "tools\intraday_diagnostic_evaluation_v1.py",
+            "tools\intraday_diagnostic_service_v1.py",
+            "apps\research-command-center\strategy-performance-ledger.html",
+            "tools\market_reference_replay_v575.py",
+            "tools\market_reference_receipts_v566.py",
+            "tools\market_reference_raw_archive_v571.py",
+            "tools\regime_paper_control_status_v572.py",
+            "tools\market_session_coverage_v570.py",
+            "tools\automatic_strategy_supervisor_v177.py",
+            "tools\runtime_launcher_v181.py",
+            "tools\eodhd_archive_readiness_v490.py",
+            "tools\research_command_center_readiness_v501.py",
+            "tools\research_engine_contract_v565.py",
+            "src\ma_engine\eodhd_exchange_calendar_v1.py",
+            "src\ma_engine\market_timezone_v1.py",
+            "src\ma_engine\xnys_sessions_snapshot_v1.json",
+            "apps\research-command-center\index.html"
+          )) {
+            if (!(Test-Path (Join-Path $installDir $relative))) { throw "V579_INSTALLED_FILE_MISSING=$relative" }
+          }
+
+          $server = Get-Content (Join-Path $installDir "tools\local_server.py") -Raw
+          if (!$server.Contains('"/api/eodhd/intraday-readiness"')) { throw "V490_READ_ONLY_ROUTE_MISSING" }
+          if (!$server.Contains("build_eodhd_intraday_archive_readiness_v490")) { throw "V490_READINESS_SERVICE_MISSING" }
+          if (!$server.Contains("convert_twelve_data_response_to_v558_bundle")) { throw "V579_TWELVE_DATA_IMPORT_NOT_WIRED" }
+          if (!$server.Contains('self.path == "/api/eodhd/independent-reference/compare"')) { throw "V579_EPHEMERAL_COMPARE_ROUTE_MISSING" }
+          if (!$server.Contains("reference_data_retained_by_application")) { throw "V579_REFERENCE_RETENTION_FLAG_MISSING" }
+          if (!$server.Contains("build_market_session_coverage_audit_v570")) { throw "V579_SESSION_COVERAGE_AUDIT_NOT_WIRED" }
+          if (!$server.Contains('"V570_SESSION_COVERAGE_AUDIT"')) { throw "V570_SESSION_COVERAGE_CAPABILITY_MISSING" }
+          # The local HTTP server remains at its independently versioned V575 API baseline; V579 is the desktop/research-evaluation release.
+          if (!$server.Contains('BUILD_VERSION = "V575"')) { throw "V579_RUNTIME_SERVER_BASELINE_MISSING" }
+          if (!$server.Contains("comparison_receipt_archive_v566.store(comparison, primary_manifest)")) { throw "V579_COMPARISON_RECEIPT_NOT_WIRED" }
+          if (!$server.Contains("RawReferenceEvidenceArchiveV571")) { throw "V579_RAW_REFERENCE_ARCHIVE_NOT_WIRED" }
+          if (!$server.Contains('"/api/intraday-diagnostic/status"')) { throw "V579_DIAGNOSTIC_STATUS_ROUTE_MISSING" }
+          if (!$server.Contains('self.path == "/api/intraday-diagnostic/evaluate"')) { throw "V579_DIAGNOSTIC_EVALUATION_ROUTE_MISSING" }
+          if (!$server.Contains('"V579_INTRADAY_DIAGNOSTIC_EVALUATION"')) { throw "V579_DIAGNOSTIC_CAPABILITY_MISSING" }
+          if (!$server.Contains("replay_saved_raw_reference_v575")) { throw "V579_SAVED_REFERENCE_REPLAY_NOT_WIRED" }
+          if (!$server.Contains('"/api/regime-paper-control/status"')) { throw "V579_REGIME_PAPER_STATUS_ROUTE_MISSING" }
+          if (!$server.Contains("build_regime_paper_control_status_v572")) { throw "V579_REGIME_PAPER_STATUS_SERVICE_MISSING" }
+          # The local HTTP server remains at its independently versioned V575 API baseline; V579 is the desktop/research-evaluation release.
+          if (!$server.Contains('BUILD_VERSION = "V575"')) { throw "V579_RUNTIME_SERVER_BASELINE_MISSING" }
+          if (!$server.Contains("raw_reference_archive_v571.store(")) { throw "V579_RAW_REFERENCE_ARCHIVE_STORE_NOT_WIRED" }
+          if (!$server.Contains("retain_raw_reference")) { throw "V579_RAW_REFERENCE_OPT_IN_NOT_WIRED" }
+          if (!$server.Contains('"raw_reference_archive_integrity_v571": raw_reference_archive_v571.audit()')) { throw "V579_RAW_REFERENCE_ARCHIVE_AUDIT_NOT_WIRED" }
+          if (!$server.Contains('"latest_comparison_receipt": latest_comparison_receipt')) { throw "V579_SAVED_RECEIPT_STATUS_NOT_WIRED" }
+          if (!$server.Contains('item.get("primary_snapshot_id") == primary_manifest.get("snapshot_id")')) { throw "V579_RECEIPT_SNAPSHOT_BINDING_MISSING" }
+          if (!$server.Contains('"requested_from_utc": primary_manifest.get("requested_from_utc")')) { throw "V579_PRIMARY_START_WINDOW_MISSING" }
+          if (!$server.Contains('"requested_to_utc": primary_manifest.get("requested_to_utc")')) { throw "V579_PRIMARY_END_WINDOW_MISSING" }
+          if (!$server.Contains('reference_identity_payload.pop("retrieved_at_utc", None)')) { throw "V579_STABLE_REFERENCE_IDENTITY_MISSING" }
+          if (!$server.Contains('comparison["reference_content_sha256"]')) { throw "V579_REFERENCE_CONTENT_DIGEST_MISSING" }
+          $adapter = Get-Content (Join-Path $installDir "tools\\twelve_data_reference_adapter_v1.py") -Raw
+          if (!$adapter.Contains("PROVIDER_REPORTED_MIC_UNVERIFIED")) { throw "V579_REFERENCE_SCOPE_GUARD_MISSING" }
+          if (!$adapter.Contains("TWELVE_DATA_REQUEST_DATE_SCOPE_MISMATCH")) { throw "V579_REQUEST_DATE_SCOPE_GUARD_MISSING" }
+
+          $diagnostics = Get-Content (Join-Path $installDir "tools\eodhd_archive_readiness_v490.py") -Raw
+          if (!$diagnostics.Contains("integrity_error_code")) { throw "V490_DIAGNOSTIC_CODE_NOT_PACKAGED" }
+
+          $dashboard = Get-Content (Join-Path $installDir "apps\research-command-center\index.html") -Raw
+          $buttonCount = [regex]::Matches($dashboard, '<button\b', [System.Text.RegularExpressions.RegexOptions]::IgnoreCase).Count
+          if ($buttonCount -ne 4) { throw "V579_DASHBOARD_BUTTON_COUNT=$buttonCount" }
+          if (!$dashboard.Contains("data-archive-state")) { throw "V490_ARCHIVE_STATUS_PANEL_MISSING" }
+          $performancePage = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
+          if (!$performancePage.Contains('id="v579-diagnostic"')) { throw "V579_DIAGNOSTIC_PANEL_NOT_PACKAGED" }
+          if (!$performancePage.Contains("Run diagnostic evaluation")) { throw "V579_DIAGNOSTIC_ACTION_NOT_PACKAGED" }
+          if (!$performancePage.Contains("/api/intraday-diagnostic/evaluate")) { throw "V579_DIAGNOSTIC_API_NOT_WIRED_IN_UI" }
+
+          $readiness = Get-Content (Join-Path $installDir "tools\research_command_center_readiness_v501.py") -Raw
+          if (!$readiness.Contains("build_research_engine_contract_v565")) { throw "V579_ENGINE_CONTRACT_NOT_WIRED" }
+          $engineContract = Get-Content (Join-Path $installDir "tools\research_engine_contract_v565.py") -Raw
+          if (!$engineContract.Contains("ENGINE_STACK_INTEGRATED_WAITING_FOR_EVIDENCE")) { throw "V579_ENGINE_CONTRACT_STATUS_MISSING" }
+
+          foreach ($marker in @(
+            'id="research-engine-contract-status"',
+            'researchEngineContractData',
+            'RESEARCH_ENGINE_CONTRACT_V565',
+            'id="v558-reference-metrics"',
+            "function renderV558ReferenceMetrics(comparison)",
+            "median_absolute_difference_bps",
+            "maximum_absolute_difference_bps",
+            "price_field_comparison_count",
+            "unmatched_primary_bar_count",
+            "unmatched_primary_bar_timestamps_utc",
+            "توقيت الشموع الأساسية غير المطابقة UTC",
+            "unmatched_reference_bar_count",
+            "primary_close_boundary_excluded_from_regular_comparison",
+            "سجلات حد الإغلاق المستبعدة",
+            "شموع المقارنة النظامية",
+            "إيصال مقارنة محفوظ",
+            'id="v568-saved-comparison-summary"',
+            'id="v568-saved-comparison-state"',
+            "report.latest_comparison_receipt",
+            "savedReceipt.primary_snapshot_id===activeSnapshot.snapshot_id",
+            "retain_raw_reference:true",
+            "raw_reference_archives_v571",
+            "savedRawArchive.archive_sha256",
+            'id="v571-raw-reference-archive-state"',
+            "rawReferenceAudit.integrity_status",
+            'id="v570-session-state"',
+            'id="v570-session-summary"',
+            "حد الإغلاق ليس شمعة تداول منتظمة",
+            'id="v569-download-request"',
+            "API_KEY_OR_SECRET_FIELD_NOT_ALLOWED",
+            "REFERENCE_FILE_SIZE_INVALID",
+            "receipt.idempotent",
+            "twelve_data_request:request",
+            'getJSON("/api/regime-paper-control/status")',
+            "refreshRegimePaperV572();",
+            "REGIME_PAPER_CONTROL_STATUS_V572"
+          )) {
+            if (!$dashboard.Contains($marker)) { throw "V579_AGGREGATE_PRICE_DIAGNOSTIC_MISSING=$marker" }
+          }
+
+          $startMenu = Join-Path $env:APPDATA "Microsoft\Windows\Start Menu\Programs\MarketAnalysis AI.lnk"
+          $desktop = Join-Path ([Environment]::GetFolderPath("Desktop")) "MarketAnalysis AI.lnk"
+          if (!(Test-Path $startMenu) -or !(Test-Path $desktop)) { throw "V579_SHORTCUTS_MISSING" }
+
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V579_UNINSTALLER_MISSING" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-"
+          ) -Wait -PassThru
+          if ($remove.ExitCode -ne 0) { throw "V579_SILENT_UNINSTALL_FAILED=$($remove.ExitCode)" }
+          if (Test-Path $installDir) { throw "V579_INSTALL_DIRECTORY_REMAINS" }
+          if ((Test-Path $startMenu) -or (Test-Path $desktop)) { throw "V579_SHORTCUTS_REMAIN" }
+          if (!(Test-Path $sentinel)) { throw "V579_UNINSTALLER_TOUCHED_UNRELATED_USER_DATA" }
+
+          "V579_INSTALL_UNINSTALL_SMOKE_TEST=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "V579_USER_DATA_PRESERVATION=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Launch V579 application and verify live local HTTP endpoints
+        shell: pwsh
+        run: |
+          $stdout = Join-Path $env:RUNNER_TEMP "v579-runtime.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "v579-runtime.stderr.log"
+          $working = Join-Path $PWD "private-source"
+          $process = Start-Process -FilePath "python" -ArgumentList @("tools/launch_local.py") -WorkingDirectory $working -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $base = "http://127.0.0.1:8765"
+          $ready = $false
+          $lastError = ""
+          try {
+            for ($i = 0; $i -lt 60; $i++) {
+              if ($process.HasExited) { throw "V579_APPLICATION_EXITED_EARLY=$($process.ExitCode)" }
+              try {
+                $status = Invoke-RestMethod -Uri "$base/api/status" -TimeoutSec 3
+                if ($status.service -eq "ONLINE" -and $status.engine.ready -eq $true) {
+                  $ready = $true
+                  break
+                }
+              } catch {
+                $lastError = $_.Exception.Message
+              }
+              Start-Sleep -Seconds 2
+            }
+            if (!$ready) { throw "V579_APPLICATION_HTTP_READINESS_TIMEOUT=$lastError" }
+
+            $page = Invoke-WebRequest -Uri "$base/" -TimeoutSec 10
+            if ($page.StatusCode -ne 200) { throw "V579_DASHBOARD_HTTP_STATUS=$($page.StatusCode)" }
+            if ($page.Content -notmatch "MARKET ANALYSIS AI") { throw "V579_DASHBOARD_CONTENT_MARKER_MISSING" }
+
+            foreach ($gate in @("market_data_connected", "broker_connected", "execution_authorized", "paper_trading_authorized", "live_trading_authorized")) {
+              if ($status.safety.$gate -ne $false) { throw "V579_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
+            }
+
+            $history = Invoke-RestMethod -Uri "$base/api/history" -TimeoutSec 10
+            if ($history.schema -ne "LOCAL_RESEARCH_HISTORY_V1") { throw "V579_HISTORY_API_SCHEMA_MISMATCH" }
+
+            $strategyHistory = Invoke-RestMethod -Uri "$base/api/strategy-evaluations" -TimeoutSec 10
+          if ($strategyHistory.schema -ne "LOCAL_STRATEGY_EVALUATIONS_V1") { throw "V579_STRATEGY_EVALUATION_HISTORY_SCHEMA_MISMATCH" }
+            $diagnosticStatus = Invoke-RestMethod -Uri "$base/api/intraday-diagnostic/status" -TimeoutSec 10
+            if ($diagnosticStatus.schema -ne "INTRADAY_DIAGNOSTIC_STATUS_V579") { throw "V579_DIAGNOSTIC_STATUS_SCHEMA_MISMATCH" }
+            foreach ($gate in @("source_verified", "rights_verified", "dataset_admitted", "research_decisions_enabled", "strategy_approved", "execution_authorized", "paper_order_submission_enabled", "live_trading_enabled")) {
+              if ($diagnosticStatus.$gate -ne $false) { throw "V579_DIAGNOSTIC_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
+            }
+            $performancePage = Invoke-WebRequest -Uri "$base/strategy-performance-ledger" -TimeoutSec 10
+            if ($performancePage.StatusCode -ne 200 -or $performancePage.Content -notmatch "Run diagnostic evaluation") { throw "V579_DIAGNOSTIC_DASHBOARD_HTTP_MISSING" }
+            "V579_DIAGNOSTIC_STATUS_HTTP=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            "V579_DIAGNOSTIC_DASHBOARD_HTTP=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "V579_REAL_APPLICATION_LAUNCH=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            "V579_LOCAL_DASHBOARD_HTTP=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            "V579_ENGINE_READY=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            "V579_READ_ONLY_SAFETY_GATES=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+            "V579_HISTORY_API=PASS" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+          finally {
+            if (!$process.HasExited) {
+              Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+              Wait-Process -Id $process.Id -Timeout 10 -ErrorAction SilentlyContinue
+            }
+            if (Test-Path $stdout) { Get-Content $stdout | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append }
+            if (Test-Path $stderr) { Get-Content $stderr | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append }
+          }
+
+      - name: Create installer checksums
+        shell: pwsh
+        run: |
+          $files = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Portable.zip")
+          )
+          $sumFile = Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt"
+          $lines = @()
+          foreach ($file in $files) {
+            if (!(Test-Path $file)) { throw "V579_RELEASE_ASSET_MISSING=$file" }
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            $lines += "$hash  $(Split-Path $file -Leaf)"
+          }
+          Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
+          Get-Content -LiteralPath $sumFile
+
+      - name: Upload verified V579 build artifacts to public CI run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MarketAnalysis_AI_V579_Windows_Release
+          path: |
+            ${{ runner.temp }}/MarketAnalysis_AI_V579_Setup.exe
+            ${{ runner.temp }}/MarketAnalysis_AI_V579_Portable.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish verified V579 installer privately to MarketAnalysis AI
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_RELEASE_TOKEN)) { throw "PRIVATE_RELEASE_TOKEN_SECRET_MISSING" }
+          $headers = @{
+            Authorization = "Bearer $env:PRIVATE_RELEASE_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
+          $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
+          if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) {
+            throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY"
+          }
+
+          $tag = "marketanalysis-ai-v579-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $releasePayload = @{
+            tag_name = $tag
+            target_commitish = $env:PRIVATE_SOURCE_SHA
+            name = "MarketAnalysis AI V579 Windows Installer"
+            body = "Private Windows installer and portable bundle for the V579 Research Engine Contract. Exact source revision: $env:PRIVATE_SOURCE_SHA. Public CI validated the V579 engine/evidence contract, V501 command-center integration, V544 research-cycle regression, V490/V558 archive diagnostics, portable package, Windows installer, silent install/uninstall, and user-data preservation. The explicit V579 close-boundary reconciliation does not imply market-data readiness, V6 strategy evidence, strategy approval, Paper order submission, or Live trading; all such permissions remain disabled."
+            draft = $true
+            prerelease = $false
+          } | ConvertTo-Json -Depth 8
+
+          $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
+          if (!$release.id -or !$release.upload_url) { throw "V579_PRIVATE_DRAFT_RELEASE_CREATE_FAILED" }
+
+          $assets = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V579_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
+          )
+          foreach ($asset in $assets) {
+            if (!(Test-Path $asset)) { throw "V579_PRIVATE_ASSET_MISSING=$asset" }
+            $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
+            $uploadUri = "https://uploads.github.com/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets?name=$assetName"
+            Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
+            "V579_PRIVATE_ASSET_UPLOADED=$assetName"
+          }
+
+          $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
+          $expected = @("MarketAnalysis_AI_V579_Setup.exe", "MarketAnalysis_AI_V579_Portable.zip", "SHA256SUMS.txt")
+          $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) {
+            if ($uploaded -notcontains $name) { throw "V579_PRIVATE_RELEASE_ASSET_MISSING=$name" }
+          }
+
+          $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
+          if ($published.draft -ne $false) { throw "V579_PRIVATE_RELEASE_PUBLISH_FAILED" }
+          "V579_PRIVATE_RELEASE_PUBLISHED=$($published.html_url)"
+          "V579_PRIVATE_RELEASE_ASSETS=$($published.assets.Count)"
+
