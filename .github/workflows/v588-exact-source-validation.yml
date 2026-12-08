@@ -62,7 +62,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           $tests = @(
-            "test_v588_synthetic_portfolio_matrix.py",\n            "test_v588_dashboard_http.py",
+            "test_v588_synthetic_portfolio_matrix.py",
+            "test_v588_dashboard_http.py",
             "test_portfolio_backtest_v1.py",
             "test_portfolio_diagnostics_v1.py",
             "test_integrated_adaptive_portfolio_cycle_v1.py",
