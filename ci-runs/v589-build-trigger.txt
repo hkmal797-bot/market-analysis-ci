@@ -8,3 +8,4 @@ Release workflow merged; launch V589 private Windows installer and portable pack
 Explicit V589 release rerun after workflow activation; exact private source remains 09b59c1e237b0a3237eb48848071909824554b28.
 V589 release rerun: calm four-destination navigation and progressive-disclosure dashboard; exact private source ea195ae18dcb1ced5d66c7354bc881e98bda6e5b.
 Final V589 calm dashboard release rerun: source c98a3cd362192644bf2473c9abf481f3d75be415; per-regime detail panels collapsed by default.
+Final V589 UI release source: 30369daf55988f3693eb445ff9e7af1378a37ed3; specialist routes preserved in collapsed More research tools drawer.
