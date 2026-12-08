@@ -1,1 +1,2 @@
 V588 validation trigger for private source 7bb531344975621eb6db71e42ddee4b5a27c8434
+Dashboard integration validation source: be8e4e6b73369e78c25c19c5054f15149cc65617
