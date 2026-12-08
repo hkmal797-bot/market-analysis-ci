@@ -1,2 +1,3 @@
-V584 public runner trigger: verify portable bundle packaging.
-Private source SHA: 6c7b815c5fa82a1a5207bc15aba9cc984bad322b
+V585 signal-audit validation run.
+Private candidate source SHA: 8482113f28107bc8f8ec4e5ad68bc974dd9ec7c1
+Checks: V584/V579/V583/V7/V6 regression suites plus V585 signal diagnostic tests.
