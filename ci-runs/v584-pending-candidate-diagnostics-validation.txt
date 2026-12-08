@@ -1,3 +1,3 @@
-V585 final signal-audit validation.
-Private candidate source SHA: 3dcea002fb304c3dd0f2ab3595ad0629eb59212d
-Includes threshold-distance explanation, risk-stop cause and readable Performance Ledger findings.
+V585 final merged-source validation.
+Private main SHA: c8f2c7f4ae239073bb3676d535b209ebe1c168de
+Ubuntu + Windows: V585 signal diagnostics, V579 archive, V583 inbox, V7/V8/V6 regressions.
