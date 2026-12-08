@@ -1,0 +1,65 @@
+name: V581 timestamp-aligned OHLC diagnostic validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v581-intraday-price-difference-validation.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v581-intraday-price-difference-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v581-intraday-diagnostic-validation-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  diagnostic-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e1fcab99d37994296403bdcc6327bcb5d7490ccb
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e1fcab99d37994296403bdcc6327bcb5d7490ccb"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile V581 diagnostic implementation
+        working-directory: private-source
+        run: |
+          python -m py_compile tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/local_server.py
+
+      - name: Run V581 OHLC and session-alignment tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_evaluation_v1.py" -v
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_service_v1.py" -v
+          python -m unittest discover -s tests -p "test_market_session_coverage_v570.py" -v
+          python -m unittest discover -s tests -p "test_market_reference_crosscheck_v558.py" -v
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
