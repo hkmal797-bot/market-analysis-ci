@@ -1,1 +1,3 @@
 V591 Windows installer build trigger. Exact MarketAnalysis_AI source: 0b8f5e76461a834bf1be82b8a529fd0b04e71358.
+
+Retry after correcting the installer test discovery target.
