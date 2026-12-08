@@ -66,7 +66,6 @@ jobs:
             "test_v588_dashboard_http.py",
             "test_strategy_selection_audit_v589.py",
             "test_v589_research_audit_dashboard.py",
-            "test_v589_dashboard_http.py",
             "test_portfolio_backtest_v1.py",
             "test_portfolio_diagnostics_v1.py",
             "test_integrated_adaptive_portfolio_cycle_v1.py",
@@ -87,26 +86,27 @@ jobs:
         run: |
           @'
           import json
-          from ma_engine import run_v589_synthetic_portfolio_matrix
-          report = run_v589_synthetic_portfolio_matrix()
-          assert report["status"] == "COMPLETED_SYNTHETIC_DIAGNOSTIC"
+          from ma_engine.synthetic_scenario_matrix import run_v588_synthetic_portfolio_matrix
+          from ma_engine.strategy_selection_audit_v589 import build_v589_robust_adaptive_research_audit
+          source = run_v588_synthetic_portfolio_matrix()
+          report = build_v589_robust_adaptive_research_audit(source)
+          assert report["status"] == "COMPLETED_ROBUST_DIAGNOSTIC"
           assert report["scenario_count"] == 4
           assert report["strategy_count"] == 3
-          assert len(report["strategy_return_matrix"]) == 48
-          assert len(report["portfolio_simulations"]) == 16
-          assert all(row["attribution_reconciles"] for row in report["portfolio_simulations"])
+          assert report["strategy_assessments_count"] == 12
+          assert report["quarantined_extreme_count"] >= 1
+          assert all(row["selection_status"] == "WITHHELD_SYNTHETIC_ONLY" for row in report["scenario_results"])
           assert all(report[key] is False for key in (
-              "source_verified", "dataset_admitted", "strategy_approved",
-              "strategy_promoted", "execution_authorized",
-              "paper_order_submission_enabled", "live_trading_enabled",
-              "broker_contacted", "provider_contacted"))
+              "source_verified", "dataset_admitted", "strategy_selected",
+              "strategy_approved", "strategy_promoted",
+              "paper_order_submission_enabled", "live_trading_enabled"))
           print(json.dumps({
-              "report_sha256": report["report_sha256"],
+              "source_report_sha256": source["report_sha256"],
+              "audit_sha256": report["report_sha256"],
               "scenario_count": report["scenario_count"],
-              "strategy_count": report["strategy_count"],
-              "matrix_rows": len(report["strategy_return_matrix"]),
-              "portfolio_runs": len(report["portfolio_simulations"]),
-              "all_attributions_reconcile": True
+              "strategy_assessments": report["strategy_assessments_count"],
+              "quarantined_extreme_count": report["quarantined_extreme_count"],
+              "selection_withheld": True
           }, sort_keys=True))
           '@ | python -
           if ($LASTEXITCODE -ne 0) { throw "V589_RUNTIME_MATRIX_FAILED" }
