@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 2f9fa7b249903f89f025daca3ee529b09465fe4b
+      PRIVATE_SOURCE_SHA: 9d4efafe525d73e148f7d070195195e17fa63fa6
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 2f9fa7b249903f89f025daca3ee529b09465fe4b
+          ref: 9d4efafe525d73e148f7d070195195e17fa63fa6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -135,11 +135,11 @@ jobs:
             if (!$v584Engine.Contains($marker)) { throw "V586_PORTABLE_ENGINE_MARKER_MISSING=$marker" }
           }
           $diagnostic = Get-Content (Join-Path $staging "tools\intraday_diagnostic_evaluation_v1.py") -Raw
-          foreach ($marker in @('"ohlc_comparison"', '"per_field"', '"strategy_evaluation"', "BLOCKED_NO_APPROVED_CANDIDATES", "TIMESTAMP_OVERLAP_NOT_COMPLETE", "reference_used_for_data_quality_diagnostic_only")) {
+          foreach ($marker in @('"ohlc_comparison"', '"per_field"', '"strategy_evaluation"', "BLOCKED_NO_APPROVED_CANDIDATES", "TIMESTAMP_OVERLAP_NOT_COMPLETE", "reference_used_for_data_quality_diagnostic_only", "CANDIDATE_DIAGNOSTIC_FAILED", "failure_detail")) {
             if (!$diagnostic.Contains($marker)) { throw "V586_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
           }
           $page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows", "20 bps / side")) {
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows", "20 bps / side", "CANDIDATE_DIAGNOSTIC_FAILED", "failure_detail")) {
             if (!$page.Contains($marker)) { throw "V586_PORTABLE_UI_MARKER_MISSING=$marker" }
           }
 
