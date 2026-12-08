@@ -1,5 +1,5 @@
-name: V584 private-source candidate diagnostic validation
-run-name: V584 exact private source validation
+name: V585 private-source candidate diagnostic validation
+run-name: V585 exact private source validation
 
 on:
   push:
@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8482113f28107bc8f8ec4e5ad68bc974dd9ec7c1
+          ref: 3dcea002fb304c3dd0f2ab3595ad0629eb59212d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "8482113f28107bc8f8ec4e5ad68bc974dd9ec7c1"
+          test "$actual" = "3dcea002fb304c3dd0f2ab3595ad0629eb59212d"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -45,7 +45,7 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Compile V584 implementation
+      - name: Compile V585 implementation
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -112,7 +112,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8482113f28107bc8f8ec4e5ad68bc974dd9ec7c1
+          ref: 3dcea002fb304c3dd0f2ab3595ad0629eb59212d
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -123,7 +123,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "8482113f28107bc8f8ec4e5ad68bc974dd9ec7c1") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          if ($actual -ne "3dcea002fb304c3dd0f2ab3595ad0629eb59212d") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
