@@ -1,2 +1,2 @@
-Run V584 exact private source validation after V7 test correction.
-Private source SHA: 9f0e7a5561f9ab6b3ec94311c8ae3c44b8377c43
+V584 public runner trigger: verify portable bundle packaging.
+Private source SHA: 6c7b815c5fa82a1a5207bc15aba9cc984bad322b

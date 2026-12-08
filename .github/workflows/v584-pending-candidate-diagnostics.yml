@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9f0e7a5561f9ab6b3ec94311c8ae3c44b8377c43
+          ref: 6c7b815c5fa82a1a5207bc15aba9cc984bad322b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "9f0e7a5561f9ab6b3ec94311c8ae3c44b8377c43"
+          test "$actual" = "6c7b815c5fa82a1a5207bc15aba9cc984bad322b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -97,7 +97,8 @@ jobs:
             test_strategy_governance_v8.py \
             test_approved_strategy_library_v55.py \
             test_strategy_evaluation_v6.py \
-            test_v56_intake_to_evaluation_boundary_v1.py
+            test_v56_intake_to_evaluation_boundary_v1.py \
+            test_v584_portable_package.py
           do
             python -m unittest discover -s tests -p "$test" -v
           done
@@ -111,7 +112,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9f0e7a5561f9ab6b3ec94311c8ae3c44b8377c43
+          ref: 6c7b815c5fa82a1a5207bc15aba9cc984bad322b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -122,7 +123,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "9f0e7a5561f9ab6b3ec94311c8ae3c44b8377c43") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          if ($actual -ne "6c7b815c5fa82a1a5207bc15aba9cc984bad322b") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -155,7 +156,8 @@ jobs:
             "test_intraday_diagnostic_service_v1.py",
             "test_intraday_diagnostic_command_center_v582.py",
             "test_strategy_library_v7.py",
-            "test_strategy_candidate_review_queue_v583.py"
+            "test_strategy_candidate_review_queue_v583.py",
+            "test_v584_portable_package.py"
           )
           foreach ($test in $tests) {
             python -m unittest discover -s tests -p $test -v
