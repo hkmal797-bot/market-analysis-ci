@@ -6,3 +6,4 @@ Dashboard regression now included in private source b8878e2cbb6dd1d1e9de1702f4dc
 Isolated validation group: 97fdfce55bcc03786160fa59ddf8217d42f7508e
 V588 installer release workflow prepared: 2763d770c5e1269c25d9ef3b6eb33d7b6ccf94a7
 Final package checks: e441de6c06d685044b6a5c7005be50f873eb2b82
+Release validation marker correction: 3a478c01786ac02e5ca94f06916d3dcf7454c425
