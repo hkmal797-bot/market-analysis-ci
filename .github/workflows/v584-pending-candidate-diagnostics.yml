@@ -1,0 +1,163 @@
+name: V584 private-source candidate diagnostic validation
+run-name: V584 exact private source validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ci-runs/v584-pending-candidate-diagnostics-validation.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v584-private-source-validation-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-validation:
+    name: Ubuntu · V584 diagnostic and regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private MarketAnalysis AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ee89e8b9e545d954feaf271fb57a13b4325daee3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "ee89e8b9e545d954feaf271fb57a13b4325daee3"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile V584 implementation
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_candidate_diagnostics_v584.py tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/strategy_library.py tools/local_server.py
+
+      - name: Validate Performance Ledger HTML and JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          import subprocess
+
+          class Checker(HTMLParser):
+              pass
+
+          page = Path("apps/research-command-center/strategy-performance-ledger.html")
+          source = page.read_text(encoding="utf-8")
+          Checker().feed(source)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", source, re.S | re.I)
+          if not scripts:
+              raise SystemExit("PERFORMANCE_LEDGER_SCRIPT_MISSING")
+          target = Path("/tmp/performance-ledger-v584.js")
+          target.write_text("\n".join(scripts), encoding="utf-8")
+          subprocess.run(["node", "--check", str(target)], check=True)
+          for marker in ("v584-summary", "v584-rows", "candidate_diagnostics",
+                         "COMPLETED_DIAGNOSTIC_ONLY"):
+              if marker not in source:
+                  raise SystemExit("V584_UI_MARKER_MISSING=" + marker)
+          PY
+
+      - name: Run V584, V579 and candidate-library regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -e
+          for test in \
+            test_strategy_candidate_diagnostics_v584.py \
+            test_intraday_diagnostic_evaluation_v1.py \
+            test_intraday_diagnostic_service_v1.py \
+            test_intraday_diagnostic_command_center_v582.py \
+            test_strategy_library_v7.py \
+            test_strategy_candidate_review_queue_v583.py \
+            test_strategy_governance_v8.py \
+            test_approved_strategy_library_v55.py \
+            test_strategy_evaluation_v6.py \
+            test_v56_intake_to_evaluation_boundary_v1.py
+          do
+            python -m unittest discover -s tests -p "$test" -v
+          done
+
+  windows-validation:
+    name: Windows · V584 diagnostic and compatibility tests
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private MarketAnalysis AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ee89e8b9e545d954feaf271fb57a13b4325daee3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "ee89e8b9e545d954feaf271fb57a13b4325daee3") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile V584 implementation
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_candidate_diagnostics_v584.py tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/strategy_library.py tools/local_server.py
+          if ($LASTEXITCODE -ne 0) { throw "V584_COMPILE_FAILED" }
+
+      - name: Run V584 and cross-platform regression tests
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          $tests = @(
+            "test_strategy_candidate_diagnostics_v584.py",
+            "test_intraday_diagnostic_evaluation_v1.py",
+            "test_intraday_diagnostic_service_v1.py",
+            "test_intraday_diagnostic_command_center_v582.py",
+            "test_strategy_library_v7.py",
+            "test_strategy_candidate_review_queue_v583.py"
+          )
+          foreach ($test in $tests) {
+            python -m unittest discover -s tests -p $test -v
+            if ($LASTEXITCODE -ne 0) { throw "V584_TEST_FAILED=$test" }
+          }
