@@ -1,0 +1,145 @@
+name: V583 strategy candidate inbox exact-source validation
+run-name: V583 candidate inbox validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ci-runs/v583-review-inbox-validation.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v583-candidate-inbox-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4c402086fc327875ec6e87ae24369f2900a237b4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "4c402086fc327875ec6e87ae24369f2900a237b4"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile V583 implementation
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/strategy_candidate_review_queue_v583.py tools/approved_strategy_library_v55.py tools/local_server.py
+
+      - name: Validate dashboard HTML and JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          import subprocess
+          class Checker(HTMLParser):
+              def error(self, message):
+                  raise RuntimeError(message)
+          path = Path("apps/research-command-center/strategy-library.html")
+          source = path.read_text(encoding="utf-8")
+          Checker().feed(source)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", source, re.S | re.I)
+          if not scripts:
+              raise SystemExit("Dashboard script is missing")
+          target = Path("/tmp/strategy-library-v583.js")
+          target.write_text("\n".join(scripts), encoding="utf-8")
+          subprocess.run(["node", "--check", str(target)], check=True)
+          for marker in (
+              "Candidate Review Inbox · V583",
+              "/api/strategy-candidate-review-queue",
+              "refreshV583Queue",
+              "review-form",
+          ):
+              if marker not in source:
+                  raise SystemExit("Missing dashboard marker: " + marker)
+          PY
+
+      - name: Run V583 and governed strategy regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
+          python -m unittest discover -s tests -p "test_strategy_library_v7.py" -v
+          python -m unittest discover -s tests -p "test_strategy_governance_v8.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_http_v55.py" -v
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_command_center_v582.py" -v
+
+  windows-contracts:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4c402086fc327875ec6e87ae24369f2900a237b4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact private source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "4c402086fc327875ec6e87ae24369f2900a237b4") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile and run cross-platform governance contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_candidate_review_queue_v583.py tools/local_server.py
+          if ($LASTEXITCODE -ne 0) { throw "V583_COMPILE_FAILED" }
+          $tests = @(
+            "test_strategy_candidate_review_queue_v583.py",
+            "test_strategy_library_v7.py",
+            "test_strategy_governance_v8.py",
+            "test_approved_strategy_library_v55.py",
+            "test_strategy_evaluation_v6.py"
+          )
+          foreach ($test in $tests) {
+            python -m unittest discover -s tests -p $test -v
+            if ($LASTEXITCODE -ne 0) { throw "V583_TEST_FAILED=$test" }
+          }
