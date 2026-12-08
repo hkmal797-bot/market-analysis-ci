@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 2612db38b4feadf5a9e7e2d664da0b5e4a4a6378
+      PRIVATE_SOURCE_SHA: b5d7cdaabca903131299abed95f910b6d48b1263
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 2612db38b4feadf5a9e7e2d664da0b5e4a4a6378
+          ref: b5d7cdaabca903131299abed95f910b6d48b1263
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -272,7 +272,7 @@ jobs:
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
             name = "MarketAnalysis AI V586 Windows Installer"
-            body = "Private Windows installer and portable bundle for V586 candidate robustness diagnostics. Exact source revision: $env:PRIVATE_SOURCE_SHA. V586 adds isolated execution-cost stress (0/5/10/20 bps per side) and mean-reversion threshold sensitivity (0.25%–2.00%) to the pending-candidate diagnostic and Performance Ledger. Original candidate parameters, baseline results and ranks remain unchanged; one archived sample cannot establish cross-regime robustness. Existing source, rights, dataset admission, strategy approval, Paper and Live gates remain disabled."
+            body = "Private Windows installer and portable bundle for V586 candidate robustness diagnostics with archive-safe Decimal threshold grid serialization. Exact source revision: $env:PRIVATE_SOURCE_SHA. V586 adds isolated execution-cost stress (0/5/10/20 bps per side) and mean-reversion threshold sensitivity (0.25%–2.00%) to the pending-candidate diagnostic and Performance Ledger. Original candidate parameters, baseline results and ranks remain unchanged; one archived sample cannot establish cross-regime robustness. Existing source, rights, dataset admission, strategy approval, Paper and Live gates remain disabled."
             draft = $true
             prerelease = $false
           } | ConvertTo-Json -Depth 8
