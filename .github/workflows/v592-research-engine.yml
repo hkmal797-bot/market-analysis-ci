@@ -1,0 +1,52 @@
+name: V592 integrated research engine validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ci-runs/v592-research-trigger.txt"
+      - ".github/workflows/v592-research-engine.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  research-engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout CI workflow
+        uses: actions/checkout@v4
+      - name: Checkout exact V592 private source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 15f7a3970617a27e8f0e6e68815cfc4399ce1a7b
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source revision
+        working-directory: private-source
+        run: |
+          test "$(git rev-parse HEAD)" = "15f7a3970617a27e8f0e6e68815cfc4399ce1a7b"
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile integrated research engine
+        working-directory: private-source
+        run: python -m py_compile src/ma_engine/integrated_regime_control_v1.py
+      - name: Run integrated regime and strategy research suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
+          python -m unittest discover -s tests -p "test_regime_aware_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
+          python -m unittest discover -s tests -p "test_regime_paper_status_v572.py" -v
