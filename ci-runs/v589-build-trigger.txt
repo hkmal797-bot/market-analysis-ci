@@ -3,3 +3,4 @@ Private source PR #622 head SHA: a4c80bc5f9b2fd2d9367e3dbd74e76861c35bc02
 Validates robust cost-stressed strategy diagnostics, anomaly quarantine, deterministic receipt, local dashboard API, and disabled execution gates.
 Post-merge main trigger refresh for V589 exact-source validation.
 Corrected source SHA after aligning regression fixture IDs: 1a0d89d129e7f941d9ada05d0c64438574b20751
+Trigger V589 Windows installer and portable package after merged release workflow.
