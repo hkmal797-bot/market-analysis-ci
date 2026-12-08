@@ -120,7 +120,7 @@ jobs:
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V590_Staging"
           Expand-Archive -LiteralPath $zip -DestinationPath $staging
           $manifest = Get-Content (Join-Path $staging "PACKAGE-MANIFEST.json") -Raw | ConvertFrom-Json
-          if ($manifest.version -ne "V589") { throw "V589_PORTABLE_MANIFEST_MISMATCH" }
+          if ($manifest.version -ne "V590") { throw "V590_PORTABLE_MANIFEST_MISMATCH" }
           foreach ($relative in @(
             "tools\strategy_candidate_diagnostics_v584.py",
             "tools\intraday_diagnostic_evaluation_v1.py",
@@ -156,7 +156,7 @@ jobs:
             if (!$page.Contains($marker)) { throw "V589_PORTABLE_LEDGER_MARKER_MISSING=$marker" }
           }
           $v589Page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-intelligence.html") -Raw
-          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "ma-tool-links", "<summary>More research tools</summary>", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>", "Free demo sample preview", "/api/eodhd-demo-sample-preview-v590", "refreshDemoPreview", "Free demo sample preview", "/api/eodhd-demo-sample-preview-v590", "refreshDemoPreview")) {
+          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "ma-tool-links", "<summary>More research tools</summary>", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>", "Free demo sample preview", "/api/eodhd-demo-sample-preview-v590", "refreshDemoPreview")) {
             if (!$v589Page.Contains($marker)) { throw "V589_PORTABLE_INTELLIGENCE_UI_MARKER_MISSING=$marker" }
           }
 
