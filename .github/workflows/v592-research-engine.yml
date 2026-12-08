@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e115a48271bfc296ea84e7d84e06d1796d522a0f
+          ref: 8d1f7a8afb95fdb8dc3e2509fe7a426b4cf8a11f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,7 +30,7 @@ jobs:
       - name: Verify exact source revision
         working-directory: private-source
         run: |
-          test "$(git rev-parse HEAD)" = "e115a48271bfc296ea84e7d84e06d1796d522a0f"
+          test "$(git rev-parse HEAD)" = "8d1f7a8afb95fdb8dc3e2509fe7a426b4cf8a11f"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
