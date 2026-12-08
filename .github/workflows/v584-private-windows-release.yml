@@ -1,16 +1,16 @@
-name: V583 private Windows installer and portable release
+name: V584 private Windows installer and portable release
 
 on:
   push:
     branches: [main]
     paths:
-      - "ci-runs/v583-build-trigger.txt"
+      - "ci-runs/v584-build-trigger.txt"
 
 permissions:
   contents: read
 
 concurrency:
-  group: v583-private-windows-release
+  group: v584-private-windows-release
   cancel-in-progress: false
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 5a5a861a9e584fac6ecb8e3ee47d9b4625af11bf
+      PRIVATE_SOURCE_SHA: 6c7b815c5fa82a1a5207bc15aba9cc984bad322b
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 5a5a861a9e584fac6ecb8e3ee47d9b4625af11bf
+          ref: 6c7b815c5fa82a1a5207bc15aba9cc984bad322b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "V583_PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "V584_PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -46,15 +46,15 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Compile V583 and supporting application modules
+      - name: Compile V584 and supporting application modules
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/market_session_coverage_v570.py tools/market_reference_replay_v575.py tools/strategy_candidate_review_queue_v583.py tools/local_server.py tools/build_desktop_bundle_v185.py tools/launch_local.py
-          if ($LASTEXITCODE -ne 0) { throw "V583_COMPILE_FAILED" }
+          python -m py_compile tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/market_session_coverage_v570.py tools/market_reference_replay_v575.py tools/strategy_candidate_review_queue_v583.py tools/strategy_candidate_diagnostics_v584.py tools/local_server.py tools/build_desktop_bundle_v185.py tools/launch_local.py
+          if ($LASTEXITCODE -ne 0) { throw "V584_COMPILE_FAILED" }
 
       - name: Run diagnostic, reference, regime, risk and V6 regressions
         working-directory: private-source
@@ -64,6 +64,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           $tests = @(
+            "test_strategy_candidate_diagnostics_v584.py",
+            "test_v584_portable_package.py",
             "test_intraday_diagnostic_evaluation_v1.py",
             "test_strategy_candidate_review_queue_v583.py",
             "test_strategy_library_v7.py",
@@ -90,50 +92,53 @@ jobs:
           )
           foreach ($test in $tests) {
             python -m unittest discover -s tests -p $test -v
-            if ($LASTEXITCODE -ne 0) { throw "V583_REGRESSION_FAILED=$test" }
+            if ($LASTEXITCODE -ne 0) { throw "V584_REGRESSION_FAILED=$test" }
           }
 
-      - name: Build V583 portable package
+      - name: Build V584 portable package
         working-directory: private-source
         shell: pwsh
         run: |
           $builder = "tools/build_desktop_bundle_v185.py"
           $source = Get-Content -LiteralPath $builder -Raw
           if (!$source.Contains('VERSION = "V185"')) { throw "PORTABLE_BUILDER_VERSION_MARKER_MISSING" }
-          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V583"')
-          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v583-')
+          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V584"')
+          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v584-')
           Set-Content -LiteralPath $builder -Value $source -Encoding utf8
-          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Portable.zip"
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Portable.zip"
           python $builder --output $zip
-          if ($LASTEXITCODE -ne 0 -or !(Test-Path $zip)) { throw "V583_PORTABLE_BUILD_FAILED" }
-          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Staging"
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $zip)) { throw "V584_PORTABLE_BUILD_FAILED" }
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Staging"
           Expand-Archive -LiteralPath $zip -DestinationPath $staging
           $manifest = Get-Content (Join-Path $staging "PACKAGE-MANIFEST.json") -Raw | ConvertFrom-Json
-          if ($manifest.version -ne "V583") { throw "V583_PORTABLE_MANIFEST_MISMATCH" }
+          if ($manifest.version -ne "V584") { throw "V584_PORTABLE_MANIFEST_MISMATCH" }
           foreach ($relative in @(
+            "tools\strategy_candidate_diagnostics_v584.py",
             "tools\intraday_diagnostic_evaluation_v1.py",
             "tools\intraday_diagnostic_service_v1.py",
             "apps\research-command-center\strategy-performance-ledger.html",
             "tools\market_session_coverage_v570.py",
             "tools\local_server.py"
           )) {
-            if (!(Test-Path (Join-Path $staging $relative))) { throw "V583_PORTABLE_FILE_MISSING=$relative" }
+            if (!(Test-Path (Join-Path $staging $relative))) { throw "V584_PORTABLE_FILE_MISSING=$relative" }
           }
-          if (!(Test-Path (Join-Path $staging "tools\strategy_candidate_review_queue_v583.py"))) { throw "V583_PORTABLE_QUEUE_FILE_MISSING" }
-          if (!(Test-Path (Join-Path $staging "apps\research-command-center\strategy-library.html"))) { throw "V583_PORTABLE_LIBRARY_PAGE_MISSING" }
+          if (!(Test-Path (Join-Path $staging "tools\strategy_candidate_review_queue_v583.py"))) { throw "V584_PORTABLE_QUEUE_FILE_MISSING" }
+          if (!(Test-Path (Join-Path $staging "apps\research-command-center\strategy-library.html"))) { throw "V584_PORTABLE_LIBRARY_PAGE_MISSING" }
           $candidateQueue = Get-Content (Join-Path $staging "tools\strategy_candidate_review_queue_v583.py") -Raw
-          if (!$candidateQueue.Contains("STRATEGY_CANDIDATE_REVIEW_QUEUE_V583")) { throw "V583_PORTABLE_QUEUE_MARKER_MISSING" }
+          if (!$candidateQueue.Contains("STRATEGY_CANDIDATE_REVIEW_QUEUE_V583")) { throw "V584_PORTABLE_QUEUE_MARKER_MISSING" }
           $libraryPage = Get-Content (Join-Path $staging "apps\research-command-center\strategy-library.html") -Raw
           foreach ($marker in @("Candidate Review Inbox · V583", "/api/strategy-candidate-review-queue", "refreshV583Queue")) {
-            if (!$libraryPage.Contains($marker)) { throw "V583_PORTABLE_LIBRARY_MARKER_MISSING=$marker" }
+            if (!$libraryPage.Contains($marker)) { throw "V584_PORTABLE_LIBRARY_MARKER_MISSING=$marker" }
           }
+          $v584Engine = Get-Content (Join-Path $staging "tools\strategy_candidate_diagnostics_v584.py") -Raw
+          if (!$v584Engine.Contains("evaluate_pending_candidate_set_v584")) { throw "V584_PORTABLE_ENGINE_MARKER_MISSING" }
           $diagnostic = Get-Content (Join-Path $staging "tools\intraday_diagnostic_evaluation_v1.py") -Raw
           foreach ($marker in @('"ohlc_comparison"', '"per_field"', '"strategy_evaluation"', "BLOCKED_NO_APPROVED_CANDIDATES", "TIMESTAMP_OVERLAP_NOT_COMPLETE", "reference_used_for_data_quality_diagnostic_only")) {
-            if (!$diagnostic.Contains($marker)) { throw "V583_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
+            if (!$diagnostic.Contains($marker)) { throw "V584_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
           }
           $page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES")) {
-            if (!$page.Contains($marker)) { throw "V583_PORTABLE_UI_MARKER_MISSING=$marker" }
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics")) {
+            if (!$page.Contains($marker)) { throw "V584_PORTABLE_UI_MARKER_MISSING=$marker" }
           }
 
       - name: Install Inno Setup
@@ -143,39 +148,41 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "INNO_SETUP_NOT_FOUND" }
 
-      - name: Compile V583 Windows installer
+      - name: Compile V584 Windows installer
         working-directory: private-source
         shell: pwsh
         run: |
-          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Staging"
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Staging"
           $issSource = Get-Content "packaging\windows\MarketAnalysis_AI_V203.iss" -Raw
-          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "583.0.0"')
-          $issSource = $issSource.Replace("OutputBaseFilename=MarketAnalysis_AI_V203_Setup", "OutputBaseFilename=MarketAnalysis_AI_V583_Setup")
-          $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583.iss"
+          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "584.0.0"')
+          $issSource = $issSource.Replace("OutputBaseFilename=MarketAnalysis_AI_V203_Setup", "OutputBaseFilename=MarketAnalysis_AI_V584_Setup")
+          $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584.iss"
           Set-Content -LiteralPath $iss -Value $issSource -Encoding utf8
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
-          if ($LASTEXITCODE -ne 0) { throw "V583_INSTALLER_COMPILE_FAILED" }
-          if (!(Test-Path (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Setup.exe"))) { throw "V583_INSTALLER_OUTPUT_MISSING" }
+          if ($LASTEXITCODE -ne 0) { throw "V584_INSTALLER_COMPILE_FAILED" }
+          if (!(Test-Path (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Setup.exe"))) { throw "V584_INSTALLER_OUTPUT_MISSING" }
 
       - name: Silent install and verify packaged diagnostic
         shell: pwsh
         run: |
-          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Setup.exe"
-          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Installed"
-          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V583_UserData_Sentinel.txt"
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V584_UserData_Sentinel.txt"
           Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
           $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir") -Wait -PassThru
-          if ($install.ExitCode -ne 0) { throw "V583_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
+          if ($install.ExitCode -ne 0) { throw "V584_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
           $diagnostic = Get-Content (Join-Path $installDir "tools\intraday_diagnostic_evaluation_v1.py") -Raw
-          if (!$diagnostic.Contains('"ohlc_comparison"') -or !$diagnostic.Contains("TIMESTAMP_OVERLAP_NOT_COMPLETE")) { throw "V583_INSTALLED_DIAGNOSTIC_MISMATCH" }
+          if (!$diagnostic.Contains('"ohlc_comparison"') -or !$diagnostic.Contains("TIMESTAMP_OVERLAP_NOT_COMPLETE")) { throw "V584_INSTALLED_DIAGNOSTIC_MISMATCH" }
+          $v584Engine = Join-Path $installDir "tools\strategy_candidate_diagnostics_v584.py"
+          if (!(Test-Path $v584Engine)) { throw "V584_INSTALLED_ENGINE_MISSING" }
           $page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          if (!$page.Contains("timestamp-aligned 5-minute observations") -or !$page.Contains("Market-data diagnostic archived")) { throw "V583_INSTALLED_UI_MISMATCH" }
+          if (!$page.Contains("timestamp-aligned 5-minute observations") -or !$page.Contains("Market-data diagnostic archived") -or !$page.Contains("v584-summary") -or !$page.Contains("v584-rows")) { throw "V584_INSTALLED_UI_MISMATCH" }
           $uninstaller = Join-Path $installDir "unins000.exe"
-          if (!(Test-Path $uninstaller)) { throw "V583_UNINSTALLER_MISSING" }
+          if (!(Test-Path $uninstaller)) { throw "V584_UNINSTALLER_MISSING" }
           $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-") -Wait -PassThru
-          if ($remove.ExitCode -ne 0 -or (Test-Path $installDir)) { throw "V583_SILENT_UNINSTALL_FAILED" }
-          if (!(Test-Path $sentinel)) { throw "V583_UNRELATED_USER_DATA_NOT_PRESERVED" }
+          if ($remove.ExitCode -ne 0 -or (Test-Path $installDir)) { throw "V584_SILENT_UNINSTALL_FAILED" }
+          if (!(Test-Path $sentinel)) { throw "V584_UNRELATED_USER_DATA_NOT_PRESERVED" }
 
       - name: Launch source application and verify local HTTP safety
         shell: pwsh
@@ -188,26 +195,26 @@ jobs:
           $ready = $false
           try {
             for ($i = 0; $i -lt 60; $i++) {
-              if ($process.HasExited) { throw "V583_APPLICATION_EXITED=$($process.ExitCode)" }
+              if ($process.HasExited) { throw "V584_APPLICATION_EXITED=$($process.ExitCode)" }
               try {
                 $status = Invoke-RestMethod -Uri "$base/api/status" -TimeoutSec 3
                 if ($status.service -eq "ONLINE" -and $status.engine.ready -eq $true) { $ready = $true; break }
               } catch { Start-Sleep -Seconds 2 }
             }
-            if (!$ready) { throw "V583_APPLICATION_NOT_READY" }
+            if (!$ready) { throw "V584_APPLICATION_NOT_READY" }
             $diagnosticStatus = Invoke-RestMethod -Uri "$base/api/intraday-diagnostic/status" -TimeoutSec 10
-            if ($diagnosticStatus.schema -ne "INTRADAY_DIAGNOSTIC_STATUS_V579") { throw "V583_DIAGNOSTIC_STATUS_SCHEMA_MISMATCH" }
+            if ($diagnosticStatus.schema -ne "INTRADAY_DIAGNOSTIC_STATUS_V579") { throw "V584_DIAGNOSTIC_STATUS_SCHEMA_MISMATCH" }
             foreach ($gate in @("source_verified","rights_verified","dataset_admitted","research_decisions_enabled","strategy_approved","execution_authorized","paper_order_submission_enabled","live_trading_enabled")) {
-              if ($diagnosticStatus.$gate -ne $false) { throw "V583_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
+              if ($diagnosticStatus.$gate -ne $false) { throw "V584_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
             }
             $page = Invoke-WebRequest -Uri "$base/strategy-performance-ledger" -TimeoutSec 10
-            if ($page.StatusCode -ne 200 -or !$page.Content.Contains("timestamp-aligned 5-minute observations") -or !$page.Content.Contains("Market-data diagnostic archived")) { throw "V583_DIAGNOSTIC_PAGE_HTTP_FAILED" }
+            if ($page.StatusCode -ne 200 -or !$page.Content.Contains("timestamp-aligned 5-minute observations") -or !$page.Content.Contains("Market-data diagnostic archived") -or !$page.Content.Contains("v584-summary") -or !$page.Content.Contains("v584-rows")) { throw "V584_DIAGNOSTIC_PAGE_HTTP_FAILED" }
             $libraryPage = Invoke-WebRequest -Uri "$base/strategy-library" -TimeoutSec 10
-            if ($libraryPage.StatusCode -ne 200 -or !$libraryPage.Content.Contains("Candidate Review Inbox · V583")) { throw "V583_CANDIDATE_INBOX_PAGE_HTTP_FAILED" }
+            if ($libraryPage.StatusCode -ne 200 -or !$libraryPage.Content.Contains("Candidate Review Inbox · V583")) { throw "V584_CANDIDATE_INBOX_PAGE_HTTP_FAILED" }
             $queue = Invoke-RestMethod -Uri "$base/api/strategy-candidate-review-queue" -TimeoutSec 10
-            if ($queue.schema -ne "STRATEGY_CANDIDATE_REVIEW_QUEUE_V583" -or $queue.complete_archive_scan -ne $true) { throw "V583_CANDIDATE_QUEUE_API_FAILED" }
+            if ($queue.schema -ne "STRATEGY_CANDIDATE_REVIEW_QUEUE_V583" -or $queue.complete_archive_scan -ne $true) { throw "V584_CANDIDATE_QUEUE_API_FAILED" }
             foreach ($gate in @("execution_authorized","paper_trading_authorized","live_trading_authorized")) {
-              if ($queue.$gate -ne $false) { throw "V583_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
+              if ($queue.$gate -ne $false) { throw "V584_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
             }
           } finally {
             if (!$process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
@@ -217,29 +224,20 @@ jobs:
         shell: pwsh
         run: |
           $files = @(
-            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Setup.exe"),
-            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Portable.zip")
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Portable.zip")
           )
           $sumFile = Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt"
           $lines = foreach ($file in $files) {
-            if (!(Test-Path $file)) { throw "V583_RELEASE_ASSET_MISSING=$file" }
+            if (!(Test-Path $file)) { throw "V584_RELEASE_ASSET_MISSING=$file" }
             $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
             "$hash  $(Split-Path $file -Leaf)"
           }
           Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
 
-      - name: Upload V583 release artifacts
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: MarketAnalysis_AI_V583_Windows_Release
-          path: |
-            ${{ runner.temp }}/MarketAnalysis_AI_V583_Setup.exe
-            ${{ runner.temp }}/MarketAnalysis_AI_V583_Portable.zip
-            ${{ runner.temp }}/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 14
+      # Upload binaries directly to the private release; no public-runner artifact is retained.
 
-      - name: Publish V583 private release
+      - name: Publish V584 private release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
@@ -254,32 +252,32 @@ jobs:
           $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
           $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
           if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) { throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY" }
-          $tag = "marketanalysis-ai-v583-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $tag = "marketanalysis-ai-v584-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
           $releasePayload = @{
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
-            name = "MarketAnalysis AI V583 Windows Installer"
-            body = "Private Windows installer and portable bundle for V583 timestamp-aligned intraday diagnostics. Exact source revision: $env:PRIVATE_SOURCE_SHA. V583 requires complete timestamp alignment after the V570-confirmed close-boundary exclusion, reports every OHLC difference in basis points without inventing a tolerance, uses only the primary archived close series for the isolated diagnostic, and retains all source, rights, admission, strategy-approval, Paper and Live gates as disabled."
+            name = "MarketAnalysis AI V584 Windows Installer"
+            body = "Private Windows installer and portable bundle for V584 timestamp-aligned intraday diagnostics. Exact source revision: $env:PRIVATE_SOURCE_SHA. V584 requires complete timestamp alignment after the V570-confirmed close-boundary exclusion, reports every OHLC difference in basis points without inventing a tolerance, uses only the primary archived close series for the isolated diagnostic, and retains all source, rights, admission, strategy-approval, Paper and Live gates as disabled."
             draft = $true
             prerelease = $false
           } | ConvertTo-Json -Depth 8
           $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
-          if (!$release.id -or !$release.upload_url) { throw "V583_PRIVATE_DRAFT_RELEASE_CREATE_FAILED" }
+          if (!$release.id -or !$release.upload_url) { throw "V584_PRIVATE_DRAFT_RELEASE_CREATE_FAILED" }
           $assets = @(
-            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Setup.exe"),
-            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V584_Portable.zip"),
             (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
           )
           foreach ($asset in $assets) {
-            if (!(Test-Path $asset)) { throw "V583_PRIVATE_ASSET_MISSING=$asset" }
+            if (!(Test-Path $asset)) { throw "V584_PRIVATE_ASSET_MISSING=$asset" }
             $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
             $uploadUri = "https://uploads.github.com/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets?name=$assetName"
             Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
           }
           $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
-          $expected = @("MarketAnalysis_AI_V583_Setup.exe", "MarketAnalysis_AI_V583_Portable.zip", "SHA256SUMS.txt")
+          $expected = @("MarketAnalysis_AI_V584_Setup.exe", "MarketAnalysis_AI_V584_Portable.zip", "SHA256SUMS.txt")
           $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
-          foreach ($name in $expected) { if ($uploaded -notcontains $name) { throw "V583_PRIVATE_RELEASE_ASSET_MISSING=$name" } }
+          foreach ($name in $expected) { if ($uploaded -notcontains $name) { throw "V584_PRIVATE_RELEASE_ASSET_MISSING=$name" } }
           $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
-          if ($published.draft -ne $false) { throw "V583_PRIVATE_RELEASE_PUBLISH_FAILED" }
-          "V583_PRIVATE_RELEASE_PUBLISHED=$($published.html_url)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          if ($published.draft -ne $false) { throw "V584_PRIVATE_RELEASE_PUBLISH_FAILED" }
+          "V584_PRIVATE_RELEASE_PUBLISHED=$($published.html_url)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
