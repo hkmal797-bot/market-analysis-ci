@@ -53,7 +53,17 @@ jobs:
           python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
           python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_v590.py" -v
           python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_dashboard_v590.py" -v
-          python -m unittest discover -s tests -p "test_windows_installer_v203.py" -v
+          python -m unittest discover -s tests -p "test_windows_installer_v200.py" -v
+
+      - name: Validate V203 installer definition
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V203.iss" -Raw
+          foreach ($required in @('#define AppVersion "203.0.0"', 'OutputBaseFilename=MarketAnalysis_AI_V203_Setup', 'PrivilegesRequired=lowest', 'UsePreviousAppDir=yes', 'CloseApplications=no')) {
+            if (!$iss.Contains($required)) { throw "V203 installer contract missing: $required" }
+          }
+          if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
 
       - name: Install Inno Setup
         shell: pwsh
