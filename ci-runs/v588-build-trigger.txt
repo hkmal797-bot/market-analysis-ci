@@ -2,3 +2,4 @@ V588 validation trigger for private source 7bb531344975621eb6db71e42ddee4b5a27c8
 Dashboard integration validation source: be8e4e6b73369e78c25c19c5054f15149cc65617
 Workflow syntax correction: 184f213bf686e6a3f5bf33f6caefb16683f8ebe2
 PowerShell array syntax fixed in workflow f1ee6a2ac0030b925322de69bb025ccf98984b24
+Dashboard regression now included in private source b8878e2cbb6dd1d1e9de1702f4dc517d127819a4
