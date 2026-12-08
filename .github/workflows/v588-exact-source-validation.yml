@@ -18,13 +18,13 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     env:
-      PRIVATE_SOURCE_SHA: 7bb531344975621eb6db71e42ddee4b5a27c8434
+      PRIVATE_SOURCE_SHA: be8e4e6b73369e78c25c19c5054f15149cc65617
     steps:
       - name: Checkout exact private application source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7bb531344975621eb6db71e42ddee4b5a27c8434
+          ref: be8e4e6b73369e78c25c19c5054f15149cc65617
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -51,7 +51,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile src/ma_engine/synthetic_scenario_matrix.py src/ma_engine/__init__.py
+          python -m py_compile src/ma_engine/synthetic_scenario_matrix.py src/ma_engine/__init__.py tools/local_server.py
           if ($LASTEXITCODE -ne 0) { throw "V588_COMPILE_FAILED" }
 
       - name: Run V588 and connected portfolio regressions
@@ -62,7 +62,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           $tests = @(
-            "test_v588_synthetic_portfolio_matrix.py",
+            "test_v588_synthetic_portfolio_matrix.py",\n            "test_v588_dashboard_http.py",
             "test_portfolio_backtest_v1.py",
             "test_portfolio_diagnostics_v1.py",
             "test_integrated_adaptive_portfolio_cycle_v1.py",
