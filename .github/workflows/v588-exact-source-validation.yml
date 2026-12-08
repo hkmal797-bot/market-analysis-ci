@@ -1,0 +1,108 @@
+name: V588 exact-source synthetic portfolio validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ci-runs/v588-build-trigger.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v588-exact-source-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      PRIVATE_SOURCE_SHA: 7bb531344975621eb6db71e42ddee4b5a27c8434
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 7bb531344975621eb6db71e42ddee4b5a27c8434
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "V588_SOURCE_SHA_MISMATCH=$actual" }
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile V588 implementation
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/synthetic_scenario_matrix.py src/ma_engine/__init__.py
+          if ($LASTEXITCODE -ne 0) { throw "V588_COMPILE_FAILED" }
+
+      - name: Run V588 and connected portfolio regressions
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          $tests = @(
+            "test_v588_synthetic_portfolio_matrix.py",
+            "test_portfolio_backtest_v1.py",
+            "test_portfolio_diagnostics_v1.py",
+            "test_integrated_adaptive_portfolio_cycle_v1.py",
+            "test_regime_conditioned_strategy_selection_v332.py",
+            "test_synthetic_walk_forward_readiness_v509.py",
+            "test_synthetic_walk_forward_robustness_v508.py"
+          )
+          foreach ($test in $tests) {
+            python -m unittest discover -s tests -p $test -v
+            if ($LASTEXITCODE -ne 0) { throw "V588_REGRESSION_FAILED=$test" }
+          }
+
+      - name: Verify deterministic V588 report and execution gates
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+        run: |
+          @'
+          import json
+          from ma_engine import run_v588_synthetic_portfolio_matrix
+          report = run_v588_synthetic_portfolio_matrix()
+          assert report["status"] == "COMPLETED_SYNTHETIC_DIAGNOSTIC"
+          assert report["scenario_count"] == 4
+          assert report["strategy_count"] == 3
+          assert len(report["strategy_return_matrix"]) == 48
+          assert len(report["portfolio_simulations"]) == 16
+          assert all(row["attribution_reconciles"] for row in report["portfolio_simulations"])
+          assert all(report[key] is False for key in (
+              "source_verified", "dataset_admitted", "strategy_approved",
+              "strategy_promoted", "execution_authorized",
+              "paper_order_submission_enabled", "live_trading_enabled",
+              "broker_contacted", "provider_contacted"))
+          print(json.dumps({
+              "report_sha256": report["report_sha256"],
+              "scenario_count": report["scenario_count"],
+              "strategy_count": report["strategy_count"],
+              "matrix_rows": len(report["strategy_return_matrix"]),
+              "portfolio_runs": len(report["portfolio_simulations"]),
+              "all_attributions_reconcile": True
+          }, sort_keys=True))
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw "V588_RUNTIME_MATRIX_FAILED" }
