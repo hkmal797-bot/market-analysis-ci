@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: ea195ae18dcb1ced5d66c7354bc881e98bda6e5b
+      PRIVATE_SOURCE_SHA: c98a3cd362192644bf2473c9abf481f3d75be415
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ea195ae18dcb1ced5d66c7354bc881e98bda6e5b
+          ref: c98a3cd362192644bf2473c9abf481f3d75be415
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -152,7 +152,7 @@ jobs:
             if (!$page.Contains($marker)) { throw "V589_PORTABLE_LEDGER_MARKER_MISSING=$marker" }
           }
           $v589Page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-intelligence.html") -Raw
-          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
+          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
             if (!$v589Page.Contains($marker)) { throw "V589_PORTABLE_INTELLIGENCE_UI_MARKER_MISSING=$marker" }
           }
 
@@ -206,7 +206,7 @@ jobs:
           $v589Engine = Join-Path $installDir "src\ma_engine\strategy_selection_audit_v589.py"
           if (!(Test-Path $v589Engine)) { throw "V589_INSTALLED_RESEARCH_AUDIT_MODULE_MISSING" }
           $v589Page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-intelligence.html") -Raw
-          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
+          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
             if (!$v589Page.Contains($marker)) { throw "V589_INSTALLED_INTELLIGENCE_UI_MISMATCH=$marker" }
           }
           $uninstaller = Join-Path $installDir "unins000.exe"
@@ -255,7 +255,7 @@ jobs:
             }
             $intelligencePage = Invoke-WebRequest -Uri "$base/strategy-intelligence" -TimeoutSec 10
             if ($intelligencePage.StatusCode -ne 200) { throw "V589_INTELLIGENCE_PAGE_HTTP_FAILED" }
-            foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
+            foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
               if (!$intelligencePage.Content.Contains($marker)) { throw "V589_INTELLIGENCE_PAGE_MARKER_MISSING=$marker" }
             }
             $libraryPage = Invoke-WebRequest -Uri "$base/strategy-library" -TimeoutSec 10
