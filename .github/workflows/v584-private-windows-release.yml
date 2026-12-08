@@ -103,7 +103,7 @@ jobs:
           $source = Get-Content -LiteralPath $builder -Raw
           if (!$source.Contains('VERSION = "V185"')) { throw "PORTABLE_BUILDER_VERSION_MARKER_MISSING" }
           $source = $source.Replace('VERSION = "V185"', 'VERSION = "V585"')
-          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v584-')
+          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v585-')
           Set-Content -LiteralPath $builder -Value $source -Encoding utf8
           $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V585_Portable.zip"
           python $builder --output $zip
@@ -137,7 +137,7 @@ jobs:
             if (!$diagnostic.Contains($marker)) { throw "V585_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
           }
           $page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics")) {
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS")) {
             if (!$page.Contains($marker)) { throw "V585_PORTABLE_UI_MARKER_MISSING=$marker" }
           }
 
@@ -177,7 +177,7 @@ jobs:
           $v584Engine = Join-Path $installDir "tools\strategy_candidate_diagnostics_v584.py"
           if (!(Test-Path $v584Engine)) { throw "V585_INSTALLED_ENGINE_MISSING" }
           $page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          if (!$page.Contains("timestamp-aligned 5-minute observations") -or !$page.Contains("Market-data diagnostic archived") -or !$page.Contains("v584-summary") -or !$page.Contains("v584-rows")) { throw "V585_INSTALLED_UI_MISMATCH" }
+          if (!$page.Contains("timestamp-aligned 5-minute observations") -or !$page.Contains("Market-data diagnostic archived") -or !$page.Contains("v584-summary") -or !$page.Contains("v584-rows") -or !$page.Contains("signal_audit") -or !$page.Contains("ENTRY_THRESHOLD_NOT_REACHED") -or !$page.Contains("Signals (entry/exit)") -or !$page.Contains("V585 · PENDING CANDIDATE DIAGNOSTICS")) { throw "V585_INSTALLED_UI_MISMATCH" }
           $uninstaller = Join-Path $installDir "unins000.exe"
           if (!(Test-Path $uninstaller)) { throw "V585_UNINSTALLER_MISSING" }
           $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-") -Wait -PassThru
