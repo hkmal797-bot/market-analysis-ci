@@ -121,7 +121,9 @@ jobs:
             "tools\intraday_diagnostic_service_v1.py",
             "apps\research-command-center\strategy-performance-ledger.html",
             "tools\market_session_coverage_v570.py",
-            "tools\local_server.py"
+            "tools\local_server.py",
+            "src\ma_engine\synthetic_scenario_matrix.py",
+            "apps\research-command-center\strategy-intelligence.html"
           )) {
             if (!(Test-Path (Join-Path $staging $relative))) { throw "V588_PORTABLE_FILE_MISSING=$relative" }
           }
