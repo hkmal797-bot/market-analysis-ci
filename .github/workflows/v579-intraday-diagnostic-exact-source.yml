@@ -1,0 +1,104 @@
+name: V579 isolated intraday diagnostic exact-source validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v579-intraday-diagnostic-exact-source.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v579-intraday-diagnostic-exact-source.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: marketanalysis-v579-intraday-diagnostic-889e839d528861d42e43beb7d2a6832e53a524b4
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-diagnostic:
+    name: V579 — Ubuntu exact-overlap and V6 boundary tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 889e839d528861d42e43beb7d2a6832e53a524b4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "889e839d528861d42e43beb7d2a6832e53a524b4"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile diagnostic implementation
+        working-directory: private-source
+        run: python -m py_compile tools/intraday_diagnostic_evaluation_v1.py
+      - name: Run intraday diagnostic contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_evaluation_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
+
+  windows-diagnostic:
+    name: V579 — Windows exact-overlap and V6 boundary tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private MarketAnalysis_AI source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 889e839d528861d42e43beb7d2a6832e53a524b4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "889e839d528861d42e43beb7d2a6832e53a524b4") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile diagnostic implementation
+        working-directory: private-source
+        run: python -m py_compile tools/intraday_diagnostic_evaluation_v1.py
+      - name: Run intraday diagnostic contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_intraday_diagnostic_evaluation_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V579_INTRADAY_DIAGNOSTIC_FAILED" }
+          python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V6_EVALUATION_REGRESSION_FAILED" }
+          python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { throw "V56_DAILY_INTAKE_BOUNDARY_FAILED" }
+
+# Exact immutable private MarketAnalysis_AI source: 889e839d528861d42e43beb7d2a6832e53a524b4
