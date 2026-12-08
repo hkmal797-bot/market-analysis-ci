@@ -1,4 +1,4 @@
-name: V579 isolated intraday diagnostic exact-source validation
+name: V580 close-boundary-aware intraday diagnostic exact-source validation
 
 on:
   push:
@@ -14,13 +14,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: marketanalysis-v579-intraday-diagnostic-f88d8153e354d887890ba979b24c065a15349332
+  group: marketanalysis-v579-intraday-diagnostic-f78db111489817f676390956bcabd93620348513
   cancel-in-progress: false
 
 jobs:
   ubuntu-diagnostic:
-    name: V579 — Ubuntu exact-overlap and V6 boundary tests
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[RUN_V579]'))
+    name: V580 — Ubuntu close-boundary and V6 regression tests
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[RUN_V580]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f88d8153e354d887890ba979b24c065a15349332
+          ref: f78db111489817f676390956bcabd93620348513
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "f88d8153e354d887890ba979b24c065a15349332"
+          test "$actual" = "f78db111489817f676390956bcabd93620348513"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -59,8 +59,8 @@ jobs:
           python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
 
   windows-diagnostic:
-    name: V579 — Windows exact-overlap and V6 boundary tests
-    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[RUN_V579]'))
+    name: V580 — Windows close-boundary and V6 regression tests
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && startsWith(github.event.pull_request.title, '[RUN_V580]'))
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -68,7 +68,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f88d8153e354d887890ba979b24c065a15349332
+          ref: f78db111489817f676390956bcabd93620348513
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -78,7 +78,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "f88d8153e354d887890ba979b24c065a15349332") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          if ($actual -ne "f78db111489817f676390956bcabd93620348513") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -96,12 +96,12 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_intraday_diagnostic_evaluation_v1.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V579_INTRADAY_DIAGNOSTIC_FAILED" }
+          if ($LASTEXITCODE -ne 0) { throw "V580_INTRADAY_DIAGNOSTIC_FAILED" }
           python -m unittest discover -s tests -p "test_intraday_diagnostic_service_v1.py" -v
-          if ($LASTEXITCODE -ne 0) { throw "V579_DIAGNOSTIC_SERVICE_FAILED" }
+          if ($LASTEXITCODE -ne 0) { throw "V580_DIAGNOSTIC_SERVICE_FAILED" }
           python -m unittest discover -s tests -p "test_strategy_evaluation_v6.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V6_EVALUATION_REGRESSION_FAILED" }
           python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V56_DAILY_INTAKE_BOUNDARY_FAILED" }
 
-# Exact immutable private MarketAnalysis_AI source: f88d8153e354d887890ba979b24c065a15349332
+# Exact immutable private MarketAnalysis_AI source: f78db111489817f676390956bcabd93620348513
