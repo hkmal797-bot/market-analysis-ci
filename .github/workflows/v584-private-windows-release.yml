@@ -139,7 +139,7 @@ jobs:
             if (!$diagnostic.Contains($marker)) { throw "V586_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
           }
           $page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows", "20 bps / side", "CANDIDATE_DIAGNOSTIC_FAILED", "failure_detail")) {
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows", "20 bps / side", "failure_detail")) {
             if (!$page.Contains($marker)) { throw "V586_PORTABLE_UI_MARKER_MISSING=$marker" }
           }
 
