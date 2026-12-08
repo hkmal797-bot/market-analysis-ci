@@ -129,7 +129,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: marketanalysis-ai-v591-build-1
-          target_commitish: 0b8f5e76461a834bf1be82b8a529fd0b04e71358
+          target_commitish: main
           name: MarketAnalysis AI V591 — Emerald Market Motion
           body: |
             Windows installer built from the exact MarketAnalysis_AI source commit:
