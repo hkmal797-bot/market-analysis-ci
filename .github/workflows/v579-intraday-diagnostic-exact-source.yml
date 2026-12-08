@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: marketanalysis-v579-intraday-diagnostic-d750ace3010112800ef92c10d3a72aa709329ef1
+  group: marketanalysis-v579-intraday-diagnostic-f88d8153e354d887890ba979b24c065a15349332
   cancel-in-progress: false
 
 jobs:
@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d750ace3010112800ef92c10d3a72aa709329ef1
+          ref: f88d8153e354d887890ba979b24c065a15349332
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d750ace3010112800ef92c10d3a72aa709329ef1"
+          test "$actual" = "f88d8153e354d887890ba979b24c065a15349332"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -68,7 +68,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d750ace3010112800ef92c10d3a72aa709329ef1
+          ref: f88d8153e354d887890ba979b24c065a15349332
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -78,7 +78,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "d750ace3010112800ef92c10d3a72aa709329ef1") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          if ($actual -ne "f88d8153e354d887890ba979b24c065a15349332") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -104,4 +104,4 @@ jobs:
           python -m unittest discover -s tests -p "test_v56_intake_to_evaluation_boundary_v1.py" -v
           if ($LASTEXITCODE -ne 0) { throw "V56_DAILY_INTAKE_BOUNDARY_FAILED" }
 
-# Exact immutable private MarketAnalysis_AI source: d750ace3010112800ef92c10d3a72aa709329ef1
+# Exact immutable private MarketAnalysis_AI source: f88d8153e354d887890ba979b24c065a15349332
