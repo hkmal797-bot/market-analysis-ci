@@ -4,3 +4,4 @@ Validates robust cost-stressed strategy diagnostics, anomaly quarantine, determi
 Post-merge main trigger refresh for V589 exact-source validation.
 Corrected source SHA after aligning regression fixture IDs: 1a0d89d129e7f941d9ada05d0c64438574b20751
 Trigger V589 Windows installer and portable package after merged release workflow.
+Release workflow merged; launch V589 private Windows installer and portable package from exact source SHA 09b59c1e237b0a3237eb48848071909824554b28.
