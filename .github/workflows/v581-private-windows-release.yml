@@ -1,0 +1,265 @@
+name: V581 private Windows installer and portable release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ci-runs/v581-build-trigger.txt"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v581-private-windows-release
+  cancel-in-progress: false
+
+jobs:
+  build-validate-and-publish:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PRIVATE_SOURCE_SHA: 753954a9d07638d0672849ecf8867ee3282ced2c
+      PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
+
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 753954a9d07638d0672849ecf8867ee3282ced2c
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "V581_PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile V581 and supporting application modules
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/market_session_coverage_v570.py tools/market_reference_replay_v575.py tools/local_server.py tools/build_desktop_bundle_v185.py tools/launch_local.py
+          if ($LASTEXITCODE -ne 0) { throw "V581_COMPILE_FAILED" }
+
+      - name: Run diagnostic, reference, regime, risk and V6 regressions
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          $tests = @(
+            "test_intraday_diagnostic_evaluation_v1.py",
+            "test_intraday_diagnostic_service_v1.py",
+            "test_market_session_coverage_v570.py",
+            "test_market_session_coverage_api_v570.py",
+            "test_market_reference_crosscheck_v558.py",
+            "test_market_reference_api_v558.py",
+            "test_market_reference_replay_v575.py",
+            "test_market_reference_raw_archive_v571.py",
+            "test_market_reference_raw_archive_api_v571.py",
+            "test_market_reference_receipts_v566.py",
+            "test_regime_paper_status_v572.py",
+            "test_integrated_regime_control_v1.py",
+            "test_integrated_regime_paper_dashboard_v1.py",
+            "test_strategy_evaluation_v6.py",
+            "test_v56_intake_to_evaluation_boundary_v1.py",
+            "test_research_engine_contract_v565.py",
+            "test_research_command_center_readiness_v501.py",
+            "test_research_cycle_contract_v544.py"
+          )
+          foreach ($test in $tests) {
+            python -m unittest discover -s tests -p $test -v
+            if ($LASTEXITCODE -ne 0) { throw "V581_REGRESSION_FAILED=$test" }
+          }
+
+      - name: Build V581 portable package
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $builder = "tools/build_desktop_bundle_v185.py"
+          $source = Get-Content -LiteralPath $builder -Raw
+          if (!$source.Contains('VERSION = "V185"')) { throw "PORTABLE_BUILDER_VERSION_MARKER_MISSING" }
+          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V581"')
+          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v581-')
+          Set-Content -LiteralPath $builder -Value $source -Encoding utf8
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Portable.zip"
+          python $builder --output $zip
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path $zip)) { throw "V581_PORTABLE_BUILD_FAILED" }
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Staging"
+          Expand-Archive -LiteralPath $zip -DestinationPath $staging
+          $manifest = Get-Content (Join-Path $staging "PACKAGE-MANIFEST.json") -Raw | ConvertFrom-Json
+          if ($manifest.version -ne "V581") { throw "V581_PORTABLE_MANIFEST_MISMATCH" }
+          foreach ($relative in @(
+            "tools\intraday_diagnostic_evaluation_v1.py",
+            "tools\intraday_diagnostic_service_v1.py",
+            "apps\research-command-center\strategy-performance-ledger.html",
+            "tools\market_session_coverage_v570.py",
+            "tools\local_server.py"
+          )) {
+            if (!(Test-Path (Join-Path $staging $relative))) { throw "V581_PORTABLE_FILE_MISSING=$relative" }
+          }
+          $diagnostic = Get-Content (Join-Path $staging "tools\intraday_diagnostic_evaluation_v1.py") -Raw
+          foreach ($marker in @('"ohlc_comparison"', '"per_field"', "TIMESTAMP_OVERLAP_NOT_COMPLETE", "reference_used_for_data_quality_diagnostic_only")) {
+            if (!$diagnostic.Contains($marker)) { throw "V581_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
+          }
+          $page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-performance-ledger.html") -Raw
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps")) {
+            if (!$page.Contains($marker)) { throw "V581_PORTABLE_UI_MARKER_MISSING=$marker" }
+          }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "INNO_SETUP_NOT_FOUND" }
+
+      - name: Compile V581 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Staging"
+          $issSource = Get-Content "packaging\windows\MarketAnalysis_AI_V203.iss" -Raw
+          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "581.0.0"')
+          $issSource = $issSource.Replace("OutputBaseFilename=MarketAnalysis_AI_V203_Setup", "OutputBaseFilename=MarketAnalysis_AI_V581_Setup")
+          $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581.iss"
+          Set-Content -LiteralPath $iss -Value $issSource -Encoding utf8
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          & $iscc "/DSourceDir=$staging" "/O$env:RUNNER_TEMP" $iss
+          if ($LASTEXITCODE -ne 0) { throw "V581_INSTALLER_COMPILE_FAILED" }
+          if (!(Test-Path (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Setup.exe"))) { throw "V581_INSTALLER_OUTPUT_MISSING" }
+
+      - name: Silent install and verify packaged diagnostic
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Setup.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Installed"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V581_UserData_Sentinel.txt"
+          Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
+          $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V581_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
+          $diagnostic = Get-Content (Join-Path $installDir "tools\intraday_diagnostic_evaluation_v1.py") -Raw
+          if (!$diagnostic.Contains('"ohlc_comparison"') -or !$diagnostic.Contains("TIMESTAMP_OVERLAP_NOT_COMPLETE")) { throw "V581_INSTALLED_DIAGNOSTIC_MISMATCH" }
+          $page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
+          if (!$page.Contains("timestamp-aligned 5-minute observations")) { throw "V581_INSTALLED_UI_MISMATCH" }
+          $uninstaller = Join-Path $installDir "unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "V581_UNINSTALLER_MISSING" }
+          $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-") -Wait -PassThru
+          if ($remove.ExitCode -ne 0 -or (Test-Path $installDir)) { throw "V581_SILENT_UNINSTALL_FAILED" }
+          if (!(Test-Path $sentinel)) { throw "V581_UNRELATED_USER_DATA_NOT_PRESERVED" }
+
+      - name: Launch source application and verify local HTTP safety
+        shell: pwsh
+        run: |
+          $stdout = Join-Path $env:RUNNER_TEMP "v581-runtime.stdout.log"
+          $stderr = Join-Path $env:RUNNER_TEMP "v581-runtime.stderr.log"
+          $working = Join-Path $PWD "private-source"
+          $process = Start-Process -FilePath "python" -ArgumentList @("tools/launch_local.py") -WorkingDirectory $working -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+          $base = "http://127.0.0.1:8765"
+          $ready = $false
+          try {
+            for ($i = 0; $i -lt 60; $i++) {
+              if ($process.HasExited) { throw "V581_APPLICATION_EXITED=$($process.ExitCode)" }
+              try {
+                $status = Invoke-RestMethod -Uri "$base/api/status" -TimeoutSec 3
+                if ($status.service -eq "ONLINE" -and $status.engine.ready -eq $true) { $ready = $true; break }
+              } catch { Start-Sleep -Seconds 2 }
+            }
+            if (!$ready) { throw "V581_APPLICATION_NOT_READY" }
+            $diagnosticStatus = Invoke-RestMethod -Uri "$base/api/intraday-diagnostic/status" -TimeoutSec 10
+            if ($diagnosticStatus.schema -ne "INTRADAY_DIAGNOSTIC_STATUS_V579") { throw "V581_DIAGNOSTIC_STATUS_SCHEMA_MISMATCH" }
+            foreach ($gate in @("source_verified","rights_verified","dataset_admitted","research_decisions_enabled","strategy_approved","execution_authorized","paper_order_submission_enabled","live_trading_enabled")) {
+              if ($diagnosticStatus.$gate -ne $false) { throw "V581_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
+            }
+            $page = Invoke-WebRequest -Uri "$base/strategy-performance-ledger" -TimeoutSec 10
+            if ($page.StatusCode -ne 200 -or !$page.Content.Contains("timestamp-aligned 5-minute observations")) { throw "V581_DIAGNOSTIC_PAGE_HTTP_FAILED" }
+          } finally {
+            if (!$process.HasExited) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
+          }
+
+      - name: Create SHA-256 checksums
+        shell: pwsh
+        run: |
+          $files = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Portable.zip")
+          )
+          $sumFile = Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt"
+          $lines = foreach ($file in $files) {
+            if (!(Test-Path $file)) { throw "V581_RELEASE_ASSET_MISSING=$file" }
+            $hash = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $(Split-Path $file -Leaf)"
+          }
+          Set-Content -LiteralPath $sumFile -Value $lines -Encoding ascii
+
+      - name: Upload V581 release artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MarketAnalysis_AI_V581_Windows_Release
+          path: |
+            ${{ runner.temp }}/MarketAnalysis_AI_V581_Setup.exe
+            ${{ runner.temp }}/MarketAnalysis_AI_V581_Portable.zip
+            ${{ runner.temp }}/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish V581 private release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          PRIVATE_RELEASE_TOKEN: ${{ secrets.PRIVATE_RELEASE_TOKEN }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:PRIVATE_RELEASE_TOKEN)) { throw "PRIVATE_RELEASE_TOKEN_SECRET_MISSING" }
+          $headers = @{
+            Authorization = "Bearer $env:PRIVATE_RELEASE_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
+          $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
+          if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) { throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY" }
+          $tag = "marketanalysis-ai-v581-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $releasePayload = @{
+            tag_name = $tag
+            target_commitish = $env:PRIVATE_SOURCE_SHA
+            name = "MarketAnalysis AI V581 Windows Installer"
+            body = "Private Windows installer and portable bundle for V581 timestamp-aligned intraday diagnostics. Exact source revision: $env:PRIVATE_SOURCE_SHA. V581 requires complete timestamp alignment after the V570-confirmed close-boundary exclusion, reports every OHLC difference in basis points without inventing a tolerance, uses only the primary archived close series for the isolated diagnostic, and retains all source, rights, admission, strategy-approval, Paper and Live gates as disabled."
+            draft = $true
+            prerelease = $false
+          } | ConvertTo-Json -Depth 8
+          $release = Invoke-RestMethod -Method Post -Uri "$repoUrl/releases" -Headers $headers -ContentType "application/json" -Body $releasePayload
+          if (!$release.id -or !$release.upload_url) { throw "V581_PRIVATE_DRAFT_RELEASE_CREATE_FAILED" }
+          $assets = @(
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Setup.exe"),
+            (Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V581_Portable.zip"),
+            (Join-Path $env:RUNNER_TEMP "SHA256SUMS.txt")
+          )
+          foreach ($asset in $assets) {
+            if (!(Test-Path $asset)) { throw "V581_PRIVATE_ASSET_MISSING=$asset" }
+            $assetName = [System.Uri]::EscapeDataString((Split-Path $asset -Leaf))
+            $uploadUri = "https://uploads.github.com/repos/$env:PRIVATE_REPOSITORY/releases/$($release.id)/assets?name=$assetName"
+            Invoke-RestMethod -Method Post -Uri $uploadUri -Headers $headers -InFile $asset -ContentType "application/octet-stream" | Out-Null
+          }
+          $draftCheck = Invoke-RestMethod -Method Get -Uri "$repoUrl/releases/$($release.id)" -Headers $headers
+          $expected = @("MarketAnalysis_AI_V581_Setup.exe", "MarketAnalysis_AI_V581_Portable.zip", "SHA256SUMS.txt")
+          $uploaded = @($draftCheck.assets | ForEach-Object { $_.name })
+          foreach ($name in $expected) { if ($uploaded -notcontains $name) { throw "V581_PRIVATE_RELEASE_ASSET_MISSING=$name" } }
+          $published = Invoke-RestMethod -Method Patch -Uri "$repoUrl/releases/$($release.id)" -Headers $headers -ContentType "application/json" -Body (@{ draft = $false } | ConvertTo-Json)
+          if ($published.draft -ne $false) { throw "V581_PRIVATE_RELEASE_PUBLISH_FAILED" }
+          "V581_PRIVATE_RELEASE_PUBLISHED=$($published.html_url)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
