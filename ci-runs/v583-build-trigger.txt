@@ -1,1 +1,1 @@
-V583 private Windows installer and portable release trigger.
+V583 private release retry after workflow correction.
