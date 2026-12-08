@@ -1,0 +1,3 @@
+Build and publish the V585 private Windows installer and portable package.
+Private source SHA: c8f2c7f4ae239073bb3676d535b209ebe1c168de
+The V585 release must contain signal-audit diagnostics and preserve all research-only permissions.
