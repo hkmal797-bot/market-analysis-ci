@@ -1,1 +1,1 @@
-V590 validation trigger for exact private-source preview tests.\n
+V590 exact-source validation trigger, revision e417b85d8a31071bcee243f109bcfe6bc209b9d8.
