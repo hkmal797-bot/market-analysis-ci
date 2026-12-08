@@ -4,3 +4,4 @@ Workflow syntax correction: 184f213bf686e6a3f5bf33f6caefb16683f8ebe2
 PowerShell array syntax fixed in workflow f1ee6a2ac0030b925322de69bb025ccf98984b24
 Dashboard regression now included in private source b8878e2cbb6dd1d1e9de1702f4dc517d127819a4
 Isolated validation group: 97fdfce55bcc03786160fa59ddf8217d42f7508e
+V588 installer release workflow prepared: 2763d770c5e1269c25d9ef3b6eb33d7b6ccf94a7
