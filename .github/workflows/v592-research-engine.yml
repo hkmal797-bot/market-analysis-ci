@@ -1,4 +1,4 @@
-name: V592 integrated research engine validation
+name: V594 multi-cost regime robustness validation
 
 on:
   workflow_dispatch:
@@ -14,15 +14,15 @@ permissions:
 jobs:
   research-engine:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout CI workflow
         uses: actions/checkout@v4
-      - name: Checkout exact V592 private source
+      - name: Checkout exact V594 private source
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a5f1a21295e370deb1798ceb53bb78ff572120da
+          ref: 83ec1a914141de0579ceefcb3aaff9b0e9f775ec
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,16 +30,19 @@ jobs:
       - name: Verify exact source revision
         working-directory: private-source
         run: |
-          test "$(git rev-parse HEAD)" = "a5f1a21295e370deb1798ceb53bb78ff572120da"
+          test "$(git rev-parse HEAD)" = "83ec1a914141de0579ceefcb3aaff9b0e9f775ec"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile integrated research engine
+      - name: Compile research and robustness modules
         working-directory: private-source
-        run: python -m py_compile src/ma_engine/integrated_regime_control_v1.py
+        run: |
+          python -m py_compile src/ma_engine/integrated_regime_control_v1.py
+          python -m py_compile src/ma_engine/walk_forward.py
+          python -m py_compile tools/strategy_cost_regime_robustness_v594.py
       - name: Run integrated regime and strategy research suites
         working-directory: private-source
         env:
@@ -51,3 +54,4 @@ jobs:
           python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
           python -m unittest discover -s tests -p "test_regime_paper_status_v572.py" -v
           python -m unittest discover -s tests -p "test_walk_forward_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
