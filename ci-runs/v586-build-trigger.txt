@@ -1,3 +1,4 @@
 Build private-source V586 installer and portable package for 43032b081dd94805935083858bda439567814b31
 Rebuild after package UI assertion correction
 Build V586 recovery installer from merged private source 0c042a80045fe6cf0e2b69bb31876608f3a3cad4
+Rebuild V586 after correcting regression fixture from private source 2612db38b4feadf5a9e7e2d664da0b5e4a4a6378
