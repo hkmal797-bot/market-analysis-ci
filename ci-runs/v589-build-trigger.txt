@@ -9,3 +9,4 @@ Explicit V589 release rerun after workflow activation; exact private source rema
 V589 release rerun: calm four-destination navigation and progressive-disclosure dashboard; exact private source ea195ae18dcb1ced5d66c7354bc881e98bda6e5b.
 Final V589 calm dashboard release rerun: source c98a3cd362192644bf2473c9abf481f3d75be415; per-regime detail panels collapsed by default.
 Final V589 UI release source: 30369daf55988f3693eb445ff9e7af1378a37ed3; specialist routes preserved in collapsed More research tools drawer.
+V589 UI refresh: soft pastel fluffy tactile theme across 17 pages; private source 42ed68c344bfddee8a229dc4549e0bece02594df.
