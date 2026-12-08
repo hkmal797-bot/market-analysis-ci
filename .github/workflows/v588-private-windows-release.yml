@@ -65,7 +65,7 @@ jobs:
         run: |
           $tests = @(
             "test_strategy_candidate_diagnostics_v584.py",
-            "test_candidate_walk_forward_audit_v588.py",
+            "test_candidate_walk_forward_audit_v587.py",
             "test_v588_synthetic_portfolio_matrix.py",
             "test_v588_dashboard_http.py",
             "test_v584_portable_package.py",
@@ -144,8 +144,12 @@ jobs:
             if (!$diagnostic.Contains($marker)) { throw "V588_PORTABLE_DIAGNOSTIC_MARKER_MISSING=$marker" }
           }
           $page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v588-summary", "v588-rows", "20 bps / side", "failure_detail", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "diagnostic_detail", "V588 · EXPANDING WALK-FORWARD AUDIT", "renderV588Audit")) {
-            if (!$page.Contains($marker)) { throw "V588_PORTABLE_UI_MARKER_MISSING=$marker" }
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "nonexact_ohlc_bar_count", "maximum_absolute_difference_bps", "Market-data diagnostic archived", "BLOCKED_NO_APPROVED_CANDIDATES", "v584-summary", "v584-rows", "candidate_diagnostics", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v587-summary", "v587-rows", "20 bps / side", "failure_detail", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "diagnostic_detail", "V587 · EXPANDING WALK-FORWARD AUDIT", "renderV587Audit")) {
+            if (!$page.Contains($marker)) { throw "V588_PORTABLE_LEDGER_MARKER_MISSING=$marker" }
+          }
+          $v588Page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-intelligence.html") -Raw
+          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations")) {
+            if (!$v588Page.Contains($marker)) { throw "V588_PORTABLE_INTELLIGENCE_UI_MARKER_MISSING=$marker" }
           }
 
       - name: Install Inno Setup
@@ -192,8 +196,12 @@ jobs:
           foreach ($marker in @("latest_diagnostic", "build_intraday_diagnostic_error_payload", "diagnostic_detail", "/api/v588-synthetic-matrix", "run_v588_synthetic_portfolio_matrix")) {
             if (!$localServer.Contains($marker)) { throw "V588_INSTALLED_LOCAL_API_MISMATCH=$marker" }
           }
-          foreach ($marker in @("timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v588-summary", "v588-rows", "20 bps / side", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "diagnostic_detail", "V588 · EXPANDING WALK-FORWARD AUDIT", "renderV588Audit")) {
-            if (!$page.Contains($marker)) { throw "V588_INSTALLED_UI_MISMATCH=$marker" }
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v587-summary", "v587-rows", "20 bps / side", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "diagnostic_detail", "V587 · EXPANDING WALK-FORWARD AUDIT", "renderV587Audit")) {
+            if (!$page.Contains($marker)) { throw "V588_INSTALLED_LEDGER_UI_MISMATCH=$marker" }
+          }
+          $v588Page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-intelligence.html") -Raw
+          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations")) {
+            if (!$v588Page.Contains($marker)) { throw "V588_INSTALLED_INTELLIGENCE_UI_MISMATCH=$marker" }
           }
           $uninstaller = Join-Path $installDir "unins000.exe"
           if (!(Test-Path $uninstaller)) { throw "V588_UNINSTALLER_MISSING" }
@@ -231,8 +239,13 @@ jobs:
             }
             $page = Invoke-WebRequest -Uri "$base/strategy-performance-ledger" -TimeoutSec 10
             if ($page.StatusCode -ne 200) { throw "V588_DIAGNOSTIC_PAGE_HTTP_FAILED" }
-            foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v588-summary", "v588-rows", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "V588 · EXPANDING WALK-FORWARD AUDIT", "renderV588Audit")) {
+            foreach ($marker in @("timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v587-summary", "v587-rows", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "V587 · EXPANDING WALK-FORWARD AUDIT", "renderV587Audit")) {
               if (!$page.Content.Contains($marker)) { throw "V588_DIAGNOSTIC_PAGE_HTTP_MARKER_MISSING=$marker" }
+            }
+            $intelligencePage = Invoke-WebRequest -Uri "$base/strategy-intelligence" -TimeoutSec 10
+            if ($intelligencePage.StatusCode -ne 200) { throw "V588_INTELLIGENCE_PAGE_HTTP_FAILED" }
+            foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations")) {
+              if (!$intelligencePage.Content.Contains($marker)) { throw "V588_INTELLIGENCE_PAGE_MARKER_MISSING=$marker" }
             }
             $libraryPage = Invoke-WebRequest -Uri "$base/strategy-library" -TimeoutSec 10
             if ($libraryPage.StatusCode -ne 200 -or !$libraryPage.Content.Contains("Candidate Review Inbox · V583")) { throw "V588_CANDIDATE_INBOX_PAGE_HTTP_FAILED" }
