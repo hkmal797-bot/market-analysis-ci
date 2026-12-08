@@ -1,0 +1,133 @@
+name: V591 Windows installer from exact private source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ci-runs/v591-build-trigger.txt"
+      - ".github/workflows/v591-windows-installer.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout CI workflow
+        uses: actions/checkout@v4
+
+      - name: Checkout exact MarketAnalysis_AI V591 source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 0b8f5e76461a834bf1be82b8a529fd0b04e71358
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact source revision
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "0b8f5e76461a834bf1be82b8a529fd0b04e71358") {
+            throw "Unexpected private source revision: $actual"
+          }
+          "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate V591 theme and V590 sample preview
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_v590.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_dashboard_v590.py" -v
+          python -m unittest discover -s tests -p "test_windows_installer_v203.py" -v
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Stage exact tracked source
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          New-Item -ItemType Directory -Force -Path ../package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v591-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C ../package
+          $required = @(
+            "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
+            "../package/apps/research-command-center/market-motion-v591.css",
+            "../package/tests/test_v591_emerald_market_motion.py",
+            "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "../package/tools/launch_local.py",
+            "../package/tools/local_server.py"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V591 package file missing: $item" }
+          }
+
+      - name: Compile V203 installer with V591 source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\packaging\windows\MarketAnalysis_AI_V203.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
+          if (!(Test-Path $installer)) {
+            $installer = "MarketAnalysis_AI_V203_Setup.exe"
+            if (!(Test-Path $installer)) { throw "Installer output was not created" }
+          }
+          Copy-Item $installer "MarketAnalysis_AI_V591_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V591_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V591_Setup.exe" | Set-Content "MarketAnalysis_AI_V591_Setup.exe.sha256"
+          }
+
+      - name: Verify installer signature metadata and size
+        shell: pwsh
+        run: |
+          $file = Get-Item "MarketAnalysis_AI_V591_Setup.exe"
+          if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+          "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V591_Windows_Installer
+          path: |
+            MarketAnalysis_AI_V591_Setup.exe
+            MarketAnalysis_AI_V591_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish V591 installer release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: marketanalysis-ai-v591-build-1
+          target_commitish: 0b8f5e76461a834bf1be82b8a529fd0b04e71358
+          name: MarketAnalysis AI V591 — Emerald Market Motion
+          body: |
+            Windows installer built from the exact MarketAnalysis_AI source commit:
+            0b8f5e76461a834bf1be82b8a529fd0b04e71358
+
+            Includes the V591 emerald/black animated market dashboard theme.
+            Research-only. No live trading is enabled.
+          files: |
+            MarketAnalysis_AI_V591_Setup.exe
+            MarketAnalysis_AI_V591_Setup.exe.sha256
+          fail_on_unmatched_files: true
