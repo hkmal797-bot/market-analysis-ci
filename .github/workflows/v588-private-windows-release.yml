@@ -136,7 +136,7 @@ jobs:
             if (!$libraryPage.Contains($marker)) { throw "V588_PORTABLE_LIBRARY_MARKER_MISSING=$marker" }
           }
           $v584Engine = Get-Content (Join-Path $staging "tools\strategy_candidate_diagnostics_v584.py") -Raw
-          foreach ($marker in @("evaluate_pending_candidate_set_v584", "PENDING_CANDIDATE_ROBUSTNESS_MATRIX_V586", "PENDING_CANDIDATE_WALK_FORWARD_AUDIT_V588", "walk_forward_audit", "regime_classification_uses_training_only", "execution_cost_sensitivity", "mean_reversion_threshold_sensitivity")) {
+          foreach ($marker in @("evaluate_pending_candidate_set_v584", "PENDING_CANDIDATE_ROBUSTNESS_MATRIX_V586", "PENDING_CANDIDATE_WALK_FORWARD_AUDIT_V587", "walk_forward_audit", "regime_classification_uses_training_only", "execution_cost_sensitivity", "mean_reversion_threshold_sensitivity")) {
             if (!$v584Engine.Contains($marker)) { throw "V588_PORTABLE_ENGINE_MARKER_MISSING=$marker" }
           }
           $diagnostic = Get-Content (Join-Path $staging "tools\intraday_diagnostic_evaluation_v1.py") -Raw
@@ -188,7 +188,7 @@ jobs:
           $v584Engine = Join-Path $installDir "tools\strategy_candidate_diagnostics_v584.py"
           if (!(Test-Path $v584Engine)) { throw "V588_INSTALLED_ENGINE_MISSING" }
           $engineSource = Get-Content $v584Engine -Raw
-          foreach ($marker in @("PENDING_CANDIDATE_ROBUSTNESS_MATRIX_V586", "PENDING_CANDIDATE_WALK_FORWARD_AUDIT_V588", "walk_forward_audit", "regime_classification_uses_training_only", "execution_cost_sensitivity", "mean_reversion_threshold_sensitivity")) {
+          foreach ($marker in @("PENDING_CANDIDATE_ROBUSTNESS_MATRIX_V586", "PENDING_CANDIDATE_WALK_FORWARD_AUDIT_V587", "walk_forward_audit", "regime_classification_uses_training_only", "execution_cost_sensitivity", "mean_reversion_threshold_sensitivity")) {
             if (!$engineSource.Contains($marker)) { throw "V588_INSTALLED_ENGINE_MARKER_MISSING=$marker" }
           }
           $page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
