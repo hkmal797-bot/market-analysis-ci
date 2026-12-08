@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v588-exact-source-validation
+  group: v588-dashboard-validation
   cancel-in-progress: false
 
 jobs:
