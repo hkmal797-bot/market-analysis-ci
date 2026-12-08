@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   ubuntu-validation:
-    name: Ubuntu · V584 diagnostic and regression tests
+    name: Ubuntu · V585 diagnostic and regression tests
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 3dcea002fb304c3dd0f2ab3595ad0629eb59212d
+          ref: c8f2c7f4ae239073bb3676d535b209ebe1c168de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "3dcea002fb304c3dd0f2ab3595ad0629eb59212d"
+          test "$actual" = "c8f2c7f4ae239073bb3676d535b209ebe1c168de"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -77,10 +77,10 @@ jobs:
           for marker in ("v584-summary", "v584-rows", "candidate_diagnostics",
                          "COMPLETED_DIAGNOSTIC_ONLY"):
               if marker not in source:
-                  raise SystemExit("V584_UI_MARKER_MISSING=" + marker)
+                  raise SystemExit("V585_UI_MARKER_MISSING=" + marker)
           PY
 
-      - name: Run V584, V579 and candidate-library regressions
+      - name: Run V585, V579 and candidate-library regressions
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -104,7 +104,7 @@ jobs:
           done
 
   windows-validation:
-    name: Windows · V584 diagnostic and compatibility tests
+    name: Windows · V585 diagnostic and compatibility tests
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -112,7 +112,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 3dcea002fb304c3dd0f2ab3595ad0629eb59212d
+          ref: c8f2c7f4ae239073bb3676d535b209ebe1c168de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -123,7 +123,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "3dcea002fb304c3dd0f2ab3595ad0629eb59212d") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
+          if ($actual -ne "c8f2c7f4ae239073bb3676d535b209ebe1c168de") { throw "PRIVATE_SOURCE_SHA_MISMATCH=$actual" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -133,7 +133,7 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Compile V584 implementation
+      - name: Compile V585 implementation
         working-directory: private-source
         shell: pwsh
         env:
@@ -141,9 +141,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/strategy_candidate_diagnostics_v584.py tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/strategy_library.py tools/local_server.py
-          if ($LASTEXITCODE -ne 0) { throw "V584_COMPILE_FAILED" }
+          if ($LASTEXITCODE -ne 0) { throw "V585_COMPILE_FAILED" }
 
-      - name: Run V584 and cross-platform regression tests
+      - name: Run V585 and cross-platform regression tests
         working-directory: private-source
         shell: pwsh
         env:
@@ -161,5 +161,5 @@ jobs:
           )
           foreach ($test in $tests) {
             python -m unittest discover -s tests -p $test -v
-            if ($LASTEXITCODE -ne 0) { throw "V584_TEST_FAILED=$test" }
+            if ($LASTEXITCODE -ne 0) { throw "V585_TEST_FAILED=$test" }
           }
