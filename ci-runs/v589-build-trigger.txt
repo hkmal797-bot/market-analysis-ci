@@ -1,0 +1,3 @@
+V589 exact-source validation trigger
+Private source PR #622 head SHA: a4c80bc5f9b2fd2d9367e3dbd74e76861c35bc02
+Validates robust cost-stressed strategy diagnostics, anomaly quarantine, deterministic receipt, local dashboard API, and disabled execution gates.
