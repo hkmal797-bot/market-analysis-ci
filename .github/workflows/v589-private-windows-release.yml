@@ -1,16 +1,16 @@
-name: V589 private Windows installer and portable release
+name: V590 private Windows installer and portable release
 
 on:
   push:
     branches: [main]
     paths:
-      - "ci-runs/v589-build-trigger.txt"
+      - "ci-runs/v590-build-trigger.txt"
 
 permissions:
   contents: read
 
 concurrency:
-  group: v589-private-windows-release-final
+  group: v590-private-windows-release-final
   cancel-in-progress: false
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 42ed68c344bfddee8a229dc4549e0bece02594df
+      PRIVATE_SOURCE_SHA: 7f37c1d27539608c520dddedb239c31d77143901
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 42ed68c344bfddee8a229dc4549e0bece02594df
+          ref: 7f37c1d27539608c520dddedb239c31d77143901
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -46,14 +46,14 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Compile V589 and supporting application modules
+      - name: Compile V590 and supporting application modules
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/market_session_coverage_v570.py tools/market_reference_replay_v575.py tools/strategy_candidate_review_queue_v583.py tools/strategy_candidate_diagnostics_v584.py src/ma_engine/synthetic_scenario_matrix.py src/ma_engine/strategy_selection_audit_v589.py src/ma_engine/__init__.py tools/local_server.py tools/build_desktop_bundle_v185.py tools/launch_local.py
+          python -m py_compile tools/eodhd_demo_sample_preview_v590.py tools/intraday_diagnostic_evaluation_v1.py tools/intraday_diagnostic_service_v1.py tools/market_session_coverage_v570.py tools/market_reference_replay_v575.py tools/strategy_candidate_review_queue_v583.py tools/strategy_candidate_diagnostics_v584.py src/ma_engine/synthetic_scenario_matrix.py src/ma_engine/strategy_selection_audit_v589.py src/ma_engine/__init__.py tools/local_server.py tools/build_desktop_bundle_v185.py tools/launch_local.py
           if ($LASTEXITCODE -ne 0) { throw "V589_COMPILE_FAILED" }
 
       - name: Run diagnostic, reference, regime, risk and V6 regressions
@@ -69,6 +69,8 @@ jobs:
             "test_v588_synthetic_portfolio_matrix.py",
             "test_v588_dashboard_http.py",
             "test_strategy_selection_audit_v589.py",
+            "test_eodhd_demo_sample_preview_v590.py",
+            "test_eodhd_demo_sample_preview_dashboard_v590.py",
             "test_v589_research_audit_dashboard.py",
             "test_v589_calm_dashboard_navigation.py",
             "test_v589_soft_pastel_theme.py",
@@ -102,17 +104,17 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "V589_REGRESSION_FAILED=$test" }
           }
 
-      - name: Build V589 portable package
+      - name: Build V590 portable package
         working-directory: private-source
         shell: pwsh
         run: |
           $builder = "tools/build_desktop_bundle_v185.py"
           $source = Get-Content -LiteralPath $builder -Raw
           if (!$source.Contains('VERSION = "V185"')) { throw "PORTABLE_BUILDER_VERSION_MARKER_MISSING" }
-          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V589"')
-          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v589-')
+          $source = $source.Replace('VERSION = "V185"', 'VERSION = "V590"')
+          $source = $source.Replace('.marketanalysis-v185-', '.marketanalysis-v590-')
           Set-Content -LiteralPath $builder -Value $source -Encoding utf8
-          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V589_Portable.zip"
+          $zip = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V590_Portable.zip"
           python $builder --output $zip
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $zip)) { throw "V589_PORTABLE_BUILD_FAILED" }
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V589_Staging"
@@ -128,6 +130,7 @@ jobs:
             "tools\local_server.py",
             "src\ma_engine\synthetic_scenario_matrix.py",
             "src\ma_engine\strategy_selection_audit_v589.py",
+            "tools\eodhd_demo_sample_preview_v590.py",
             "apps\research-command-center\strategy-intelligence.html"
           )) {
             if (!(Test-Path (Join-Path $staging $relative))) { throw "V589_PORTABLE_FILE_MISSING=$relative" }
@@ -153,7 +156,7 @@ jobs:
             if (!$page.Contains($marker)) { throw "V589_PORTABLE_LEDGER_MARKER_MISSING=$marker" }
           }
           $v589Page = Get-Content (Join-Path $staging "apps\research-command-center\strategy-intelligence.html") -Raw
-          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "ma-tool-links", "<summary>More research tools</summary>", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>")) {
+          foreach ($marker in @("V588 · Regime &amp; Portfolio Lab", "/api/v588-synthetic-matrix", "refreshV588", "Strategy return correlations", "V589 · Robust Strategy Intelligence", "/api/v589-research-audit", "refreshV589", "Synthetic results cannot select", "ma-regime-details", "ma-tool-links", "<summary>More research tools</summary>", "<summary>Archived market evidence</summary>", "<summary>V588 · Synthetic scenario lab</summary>", "<summary>Archived evaluation history</summary>", "<summary>Research safeguards</summary>", "Free demo sample preview", "/api/eodhd-demo-sample-preview-v590", "refreshDemoPreview")) {
             if (!$v589Page.Contains($marker)) { throw "V589_PORTABLE_INTELLIGENCE_UI_MARKER_MISSING=$marker" }
           }
 
@@ -164,13 +167,13 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "INNO_SETUP_NOT_FOUND" }
 
-      - name: Compile V589 Windows installer
+      - name: Compile V590 Windows installer
         working-directory: private-source
         shell: pwsh
         run: |
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V589_Staging"
           $issSource = Get-Content "packaging\windows\MarketAnalysis_AI_V203.iss" -Raw
-          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "589.0.0"')
+          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "590.0.0"')
           $issSource = $issSource.Replace("OutputBaseFilename=MarketAnalysis_AI_V203_Setup", "OutputBaseFilename=MarketAnalysis_AI_V589_Setup")
           $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V589.iss"
           Set-Content -LiteralPath $iss -Value $issSource -Encoding utf8
@@ -184,7 +187,7 @@ jobs:
         run: |
           $installer = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V589_Setup.exe"
           $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V589_Installed"
-          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V589_UserData_Sentinel.txt"
+          $sentinel = Join-Path $env:LOCALAPPDATA "MarketAnalysisAI_V590_UserData_Sentinel.txt"
           Set-Content -LiteralPath $sentinel -Value "preserve-user-data"
           $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installDir") -Wait -PassThru
           if ($install.ExitCode -ne 0) { throw "V589_SILENT_INSTALL_FAILED=$($install.ExitCode)" }
@@ -198,7 +201,7 @@ jobs:
           }
           $page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
           $localServer = Get-Content (Join-Path $installDir "tools\local_server.py") -Raw
-          foreach ($marker in @("latest_diagnostic", "build_intraday_diagnostic_error_payload", "diagnostic_detail", "/api/v588-synthetic-matrix", "run_v588_synthetic_portfolio_matrix", "/api/v589-research-audit", "build_v589_robust_adaptive_research_audit")) {
+          foreach ($marker in @("latest_diagnostic", "build_intraday_diagnostic_error_payload", "diagnostic_detail", "/api/v588-synthetic-matrix", "run_v588_synthetic_portfolio_matrix", "/api/v589-research-audit", "build_v589_robust_adaptive_research_audit", "/api/eodhd-demo-sample-preview-v590", "build_eodhd_demo_sample_preview_v590")) {
             if (!$localServer.Contains($marker)) { throw "V589_INSTALLED_LOCAL_API_MISMATCH=$marker" }
           }
           foreach ($marker in @("timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v587-summary", "v587-rows", "20 bps / side", "latest_diagnostic", "renderV579Diagnostic", "refreshV579(true)", "diagnostic_detail", "V587 · EXPANDING WALK-FORWARD AUDIT", "renderV587Audit")) {
@@ -287,7 +290,7 @@ jobs:
 
       # Upload binaries directly to the private release; no public-runner artifact is retained.
 
-      - name: Publish V589 private release
+      - name: Publish V590 private release
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         shell: pwsh
         env:
@@ -302,12 +305,12 @@ jobs:
           $repoUrl = "https://api.github.com/repos/$env:PRIVATE_REPOSITORY"
           $repo = Invoke-RestMethod -Method Get -Uri $repoUrl -Headers $headers
           if ($repo.full_name -ne $env:PRIVATE_REPOSITORY -or $repo.private -ne $true) { throw "RELEASE_TARGET_NOT_PRIVATE_EXPECTED_REPOSITORY" }
-          $tag = "marketanalysis-ai-v589-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
+          $tag = "marketanalysis-ai-v590-build-$env:GITHUB_RUN_NUMBER-$env:GITHUB_RUN_ATTEMPT"
           $releasePayload = @{
             tag_name = $tag
             target_commitish = $env:PRIVATE_SOURCE_SHA
-            name = "MarketAnalysis AI V589 Windows Installer"
-            body = "Private Windows installer and portable bundle for MarketAnalysis AI V589. Exact source revision: $env:PRIVATE_SOURCE_SHA. V589 adds a read-only robust adaptive research audit over the V588 matrix: worst-case returns across 0/5/10/20 bps per-side cost cases, maximum drawdown, cost sensitivity, trade sufficiency, receipt integrity and quarantine of extreme synthetic outcomes. This is a diagnostic only; synthetic fixtures do not select, approve or promote strategies and do not prove market profitability. Data admission, Paper orders and Live trading remain disabled."
+            name = "MarketAnalysis AI V590 Windows Installer"
+            body = "Private Windows installer and portable bundle for MarketAnalysis AI V590. Exact source revision: $env:PRIVATE_SOURCE_SHA. V590 adds a read-only preview of the already archived public EODHD 5-minute demo sample, including archive integrity recheck and historical descriptive metrics. The demo remains unverified and not admitted; no paid subscription, network request, strategy selection, Paper order, or Live trading is enabled. V589 robust synthetic diagnostics remain unchanged."
             draft = $true
             prerelease = $false
           } | ConvertTo-Json -Depth 8
