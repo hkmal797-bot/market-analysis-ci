@@ -1,3 +1,3 @@
-V585 final packaging and installer validation, including signal-audit UI contract.
+V585 final private release validation, correct V585 tag and isolated V585 runtime directory.
 Private source SHA: c8f2c7f4ae239073bb3676d535b209ebe1c168de
-Package must report V585 and isolate runtime state under the V585 data directory.
+Verify signal-audit UI markers in portable bundle and installed app; publish MarketAnalysis_AI_V585_Setup.exe.
