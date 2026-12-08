@@ -178,8 +178,14 @@ jobs:
           if (!$diagnostic.Contains('"ohlc_comparison"') -or !$diagnostic.Contains("TIMESTAMP_OVERLAP_NOT_COMPLETE")) { throw "V586_INSTALLED_DIAGNOSTIC_MISMATCH" }
           $v584Engine = Join-Path $installDir "tools\strategy_candidate_diagnostics_v584.py"
           if (!(Test-Path $v584Engine)) { throw "V586_INSTALLED_ENGINE_MISSING" }
+          $engineSource = Get-Content $v584Engine -Raw
+          foreach ($marker in @("PENDING_CANDIDATE_ROBUSTNESS_MATRIX_V586", "execution_cost_sensitivity", "mean_reversion_threshold_sensitivity")) {
+            if (!$engineSource.Contains($marker)) { throw "V586_INSTALLED_ENGINE_MARKER_MISSING=$marker" }
+          }
           $page = Get-Content (Join-Path $installDir "apps\research-command-center\strategy-performance-ledger.html") -Raw
-          if (!$page.Contains("timestamp-aligned 5-minute observations") -or !$page.Contains("Market-data diagnostic archived") -or !$page.Contains("v584-summary") -or !$page.Contains("v584-rows") -or !$page.Contains("signal_audit") -or !$page.Contains("ENTRY_THRESHOLD_NOT_REACHED") -or !$page.Contains("Signals (entry/exit)") -or !$page.Contains("V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows", "20 bps / side")) { throw "V586_INSTALLED_UI_MISMATCH" }
+          foreach ($marker in @("timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "signal_audit", "ENTRY_THRESHOLD_NOT_REACHED", "Signals (entry/exit)", "V585 · PENDING CANDIDATE DIAGNOSTICS", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows", "20 bps / side")) {
+            if (!$page.Contains($marker)) { throw "V586_INSTALLED_UI_MISMATCH=$marker" }
+          }
           $uninstaller = Join-Path $installDir "unins000.exe"
           if (!(Test-Path $uninstaller)) { throw "V586_UNINSTALLER_MISSING" }
           $remove = Start-Process -FilePath $uninstaller -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-") -Wait -PassThru
@@ -210,7 +216,10 @@ jobs:
               if ($diagnosticStatus.$gate -ne $false) { throw "V586_SAFETY_GATE_MUST_REMAIN_FALSE=$gate" }
             }
             $page = Invoke-WebRequest -Uri "$base/strategy-performance-ledger" -TimeoutSec 10
-            if ($page.StatusCode -ne 200 -or !$page.Content.Contains("timestamp-aligned 5-minute observations") -or !$page.Content.Contains("Market-data diagnostic archived") -or !$page.Content.Contains("v584-summary") -or !$page.Content.Contains("v584-rows")) { throw "V586_DIAGNOSTIC_PAGE_HTTP_FAILED" }
+            if ($page.StatusCode -ne 200) { throw "V586_DIAGNOSTIC_PAGE_HTTP_FAILED" }
+            foreach ($marker in @("timestamp-aligned 5-minute observations", "Market-data diagnostic archived", "v584-summary", "v584-rows", "V586 · CANDIDATE ROBUSTNESS MATRIX", "v586-summary", "v586-rows")) {
+              if (!$page.Content.Contains($marker)) { throw "V586_DIAGNOSTIC_PAGE_HTTP_MARKER_MISSING=$marker" }
+            }
             $libraryPage = Invoke-WebRequest -Uri "$base/strategy-library" -TimeoutSec 10
             if ($libraryPage.StatusCode -ne 200 -or !$libraryPage.Content.Contains("Candidate Review Inbox · V583")) { throw "V586_CANDIDATE_INBOX_PAGE_HTTP_FAILED" }
             $queue = Invoke-RestMethod -Uri "$base/api/strategy-candidate-review-queue" -TimeoutSec 10
