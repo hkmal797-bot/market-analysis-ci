@@ -18,7 +18,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      PRIVATE_SOURCE_SHA: 30369daf55988f3693eb445ff9e7af1378a37ed3
+      PRIVATE_SOURCE_SHA: 42ed68c344bfddee8a229dc4549e0bece02594df
       PRIVATE_REPOSITORY: hkmal797-bot/market-analysis-system
 
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 30369daf55988f3693eb445ff9e7af1378a37ed3
+          ref: 42ed68c344bfddee8a229dc4549e0bece02594df
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -71,6 +71,7 @@ jobs:
             "test_strategy_selection_audit_v589.py",
             "test_v589_research_audit_dashboard.py",
             "test_v589_calm_dashboard_navigation.py",
+            "test_v589_soft_pastel_theme.py",
             "test_v584_portable_package.py",
             "test_intraday_diagnostic_evaluation_v1.py",
             "test_strategy_candidate_review_queue_v583.py",
