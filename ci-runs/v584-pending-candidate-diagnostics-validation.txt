@@ -1,3 +1,1 @@
-V585 final merged-source validation.
-Private main SHA: c8f2c7f4ae239073bb3676d535b209ebe1c168de
-Ubuntu + Windows: V585 signal diagnostics, V579 archive, V583 inbox, V7/V8/V6 regressions.
+Trigger exact V586 private-source robustness matrix validation: 58a1006e0fd1bafadef8112d9c627a1166419417
