@@ -1,1 +1,2 @@
 Build private-source V586 installer and portable package for 43032b081dd94805935083858bda439567814b31
+Rebuild after package UI assertion correction
