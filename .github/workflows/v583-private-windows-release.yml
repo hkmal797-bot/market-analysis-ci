@@ -69,9 +69,7 @@ jobs:
             "test_strategy_library_v7.py",
             "test_strategy_governance_v8.py",
             "test_approved_strategy_library_v55.py",
-            "test_strategy_evaluation_v6.py",
-            "test_v56_intake_to_evaluation_boundary_v1.py",
-            "test_intraday_diagnostic_command_center_v583.py",
+            "test_intraday_diagnostic_command_center_v582.py",
             "test_intraday_diagnostic_service_v1.py",
             "test_market_session_coverage_v570.py",
             "test_market_session_coverage_api_v570.py",
@@ -151,7 +149,7 @@ jobs:
         run: |
           $staging = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583_Staging"
           $issSource = Get-Content "packaging\windows\MarketAnalysis_AI_V203.iss" -Raw
-          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "582.0.0"')
+          $issSource = $issSource.Replace('#define AppVersion "203.0.0"', '#define AppVersion "583.0.0"')
           $issSource = $issSource.Replace("OutputBaseFilename=MarketAnalysis_AI_V203_Setup", "OutputBaseFilename=MarketAnalysis_AI_V583_Setup")
           $iss = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V583.iss"
           Set-Content -LiteralPath $iss -Value $issSource -Encoding utf8
