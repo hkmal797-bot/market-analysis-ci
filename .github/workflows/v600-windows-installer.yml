@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9006738c4387fe0d6022baca06aa8841a4664d36
+          ref: 8a6d46a34332cfed24b6c2f7f96041e81b3371cf
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "9006738c4387fe0d6022baca06aa8841a4664d36"
+          $expected = "8a6d46a34332cfed24b6c2f7f96041e81b3371cf"
           if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -210,21 +210,22 @@ jobs:
           retention-days: 30
 
       - name: Publish V607 installer release
-        if: false # Validation candidate only; release is enabled after the private PR is merged.
         uses: softprops/action-gh-release@v2
         with:
           tag_name: marketanalysis-ai-v607-build-1
           target_commitish: main
           name: MarketAnalysis AI V607 — Local Multi-session CSV Research
           body: |
-            Windows installer validation build from exact private MarketAnalysis_AI source commit:
-            9006738c4387fe0d6022baca06aa8841a4664d36
+            Windows installer built from exact merged private MarketAnalysis_AI source commit:
+            8a6d46a34332cfed24b6c2f7f96041e81b3371cf
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
             Adds V605 multi-session candidate evaluation across deduplicated UTC-date buckets and V606 regime-adaptive research shortlisting with explicit abstention. UTC dates remain provisional until exchange-session reconciliation. Existing unknown source/rights/admission remain unknown.
 
-            Research-only. No provider request is made by the diagnostic action. Paper order submission and Live trading remain disabled.
+            Adds V607 local multi-session CSV research. Users can import one lawfully obtained 5-minute OHLCV CSV from the Strategy Library; the existing immutable local intake verifies and archives its bytes and normalized bars. V607 replays the same pending three-family candidate definitions over UTC-date buckets, excludes the newest date from historical adaptive-selection evidence, and requires five prior dates (six eligible dates total) before the historical threshold is met. One run is bounded to the latest 120 eligible date buckets. Source authenticity, rights, exchange-session reconciliation and corporate-action completeness remain unknown; local CSV intake does not admit a dataset. Any V606 shortlist remains research-priority only.
+
+            Research-only. No provider or broker request is made by this CSV research action. API units consumed: zero. Paper order submission and Live trading remain disabled.
           files: |
             MarketAnalysis_AI_V607_Setup.exe
             MarketAnalysis_AI_V607_Setup.exe.sha256
