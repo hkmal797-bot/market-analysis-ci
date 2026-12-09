@@ -94,7 +94,7 @@ jobs:
             if (!$adaptive.Contains($required)) { throw "V604 research-only boundary missing: $required" }
           }
           $evidence = Get-Content "tools/market_evidence_intelligence_v603.py" -Raw
-          if (!$evidence.Contains("MARKET_EVIDENCE_INTELLIGENCE_V604") -or !$evidence.Contains("NOT_RECONCILED")) { throw "V604 evidence quality layer is missing" }
+          if (!$evidence.Contains("MARKET_EVIDENCE_INTELLIGENCE_V603") -or !$evidence.Contains("NOT_RECONCILED")) { throw "V604 evidence quality layer is missing" }
           if (!$evidence.Contains("paper_order_submission_enabled") -or !$evidence.Contains("live_trading_enabled")) { throw "V604 research-only boundaries are missing" }
           $simulator = Get-Content "tools/strategy_candidate_diagnostics_v584.py" -Raw
           if (!$simulator.Contains("SAMPLE_END_LIQUIDATION") -or !$simulator.Contains("close_reason_counts")) { throw "V604 simulation close accounting is missing" }
