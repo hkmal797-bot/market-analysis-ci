@@ -1,4 +1,5 @@
 name: V614 Twelve Data temporary intake lifetime — exact private source
+# V614 release validation: pinned private mainline source is checked on Windows and Ubuntu.
 
 on:
   push:
