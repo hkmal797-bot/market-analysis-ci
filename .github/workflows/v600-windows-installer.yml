@@ -130,7 +130,7 @@ jobs:
             "../package/tests/test_practical_strategy_diagnostics_v600.py",
             "../package/tests/test_adaptive_strategy_research_v602.py",
             "../package/tests/test_strategy_candidate_diagnostics_v584.py",
-            "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V602.md",
+            "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V601.md",
             "../package/tests/test_v599_historical_intake_workspace.py",
             "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V602.md",
             "../package/docs/architecture/V599_HISTORICAL_INTAKE_AND_CALM_WORKSPACE.md",
