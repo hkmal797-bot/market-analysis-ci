@@ -1,10 +1,10 @@
-name: V613 Twelve Data MIC alignment — exact private source
+name: V613 Twelve Data session reconciliation — exact private source
 
 on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/v613-twelvedata-mic-alignment-validation.yml"
+      - ".github/workflows/v613-twelvedata-session-reconciliation.yml"
   workflow_dispatch:
 
 permissions:
