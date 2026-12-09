@@ -1,4 +1,4 @@
-name: V599 Windows installer from exact MarketAnalysis_AI source
+name: V599.1 Windows installer from exact MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: db3722f7193bcc76251f7f9b3bc6532250d31e08
+          ref: 2f5acb9d9a0af92fe12dc8a7f184581d5b0d110c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
         working-directory: private-source
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "db3722f7193bcc76251f7f9b3bc6532250d31e08") { throw "Unexpected private source revision: $actual" }
+          if ($actual -ne "2f5acb9d9a0af92fe12dc8a7f184581d5b0d110c") { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Set up Python 3.13
@@ -64,6 +64,11 @@ jobs:
         working-directory: private-source
         run: |
           $html = Get-Content "apps/research-command-center/strategy-intelligence.html" -Raw
+          $library = Get-Content "apps/research-command-center/strategy-library.html" -Raw
+          $system = Get-Content "apps/research-command-center/system-center.html" -Raw
+          if (!$library.Contains("advanced-strategy-workflows")) { throw "Advanced strategy workflows are not tucked away" }
+          if (!$system.Contains("advanced-system-controls")) { throw "Advanced system controls are not tucked away" }
+          if ($library.Contains("V589 Soft Pastel") -or $system.Contains("V589 Soft Pastel")) { throw "Legacy pastel override remains in an advanced page" }
           if ($html.Contains("V589 Soft Pastel")) { throw "Legacy pastel theme override remains" }
           foreach ($required in @("Offline synthetic diagnostics", "600-day historical SPY 5-minute backfill", "Import history · 5 API units", "refresh-v589", "refresh-v588")) {
             if (!$html.Contains($required)) { throw "V599 dashboard contract missing: $required" }
@@ -96,6 +101,8 @@ jobs:
             "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
             "../package/apps/research-command-center/market-motion-v591.css",
             "../package/apps/research-command-center/strategy-intelligence.html",
+            "../package/apps/research-command-center/strategy-library.html",
+            "../package/apps/research-command-center/system-center.html",
             "../package/tools/admitted_market_evidence_research_v596.py",
             "../package/tools/eodhd_intraday_import_v597.py",
             "../package/src/ma_engine/eodhd_intraday_adapter_v1.py",
@@ -147,12 +154,12 @@ jobs:
       - name: Publish V599 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v599-build-1
+          tag_name: marketanalysis-ai-v599-build-2
           target_commitish: main
           name: MarketAnalysis AI V599 — 600-Day SPY Research Intake
           body: |
             Windows installer built from exact MarketAnalysis_AI source commit:
-            db3722f7193bcc76251f7f9b3bc6532250d31e08
+            2f5acb9d9a0af92fe12dc8a7f184581d5b0d110c
 
             Includes the 600-day SPY 5-minute historical backfill path, local budget guard, immutable raw archive, and simplified English emerald research workspace.
             Research-only. No automatic strategy approval, Paper order submission, or Live trading.
