@@ -1,4 +1,4 @@
-name: V604 Windows installer from exact merged MarketAnalysis_AI source
+name: V606 Windows installer from exact merged MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v604-windows-installer
+  group: v606-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c7dc291870f624b3cef54e7637fb77781b108cf7
+          ref: 075972e7d6a0376c59a5f422217f9b53b41fdf6f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -49,16 +49,17 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Validate V604 practical research contracts
+      - name: Validate V604/V605/V606 practical research contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/multi_session_adaptive_selection_v606.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_multi_session_adaptive_selection_v606.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
           python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
           python -m unittest discover -s tests -p "test_market_evidence_intelligence_v603.py" -v
           python -m unittest discover -s tests -p "test_regime_aware_research_routing_v604.py" -v
+          python -m unittest discover -s tests -p "test_multi_session_adaptive_selection_v606.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
@@ -87,6 +88,9 @@ jobs:
           if (!$library.Contains("trade_close_explanation") -or !$library.Contains("walk_forward_unavailable_reason")) { throw "V604 transparent results are missing" }
           if (!$library.Contains("market_evidence_v603")) { throw "V604 market evidence is not shown in practical research results" }
           if (!$library.Contains("research_routing_v604")) { throw "V604 research routing is not shown in practical research results" }
+          if (!$library.Contains("multi_session_research_v605") -or !$library.Contains("adaptive_selection_v606")) { throw "V605/V606 reports are not displayed" }
+          $multi = Get-Content "tools/multi_session_adaptive_selection_v606.py" -Raw
+          foreach ($required in @("MULTI_SESSION_RESEARCH_EVALUATION_V605", "ADAPTIVE_STRATEGY_RESEARCH_SELECTION_V606", "DUPLICATE_UTC_SESSION_DATE", "paper_order_submission_enabled", "live_trading_enabled")) { if (!$multi.Contains($required)) { throw "V605/V606 boundary missing: $required" } }
           $router = Get-Content "tools/regime_aware_research_routing_v604.py" -Raw
           if (!$router.Contains("REGIME_AWARE_RESEARCH_ROUTING_V604") -or !$router.Contains("DATASET_NOT_ADMITTED")) { throw "V604 research routing boundary missing" }
           $adaptive = Get-Content "tools/adaptive_strategy_research_v602.py" -Raw
@@ -133,6 +137,9 @@ jobs:
             "../package/tools/adaptive_strategy_research_v602.py",
             "../package/tools/market_evidence_intelligence_v603.py",
             "../package/tools/regime_aware_research_routing_v604.py",
+            "../package/tools/multi_session_adaptive_selection_v606.py",
+            "../package/tests/test_multi_session_adaptive_selection_v606.py",
+            "../package/docs/architecture/MULTI_SESSION_ADAPTIVE_SELECTION_V605_V606.md",
             "../package/tests/test_regime_aware_research_routing_v604.py",
             "../package/docs/architecture/REGIME_AWARE_RESEARCH_ROUTING_V604.md",
             "../package/tests/test_market_evidence_intelligence_v603.py",
@@ -163,15 +170,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V604_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V604_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V604_Setup.exe" | Set-Content "MarketAnalysis_AI_V604_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V606_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V606_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V606_Setup.exe" | Set-Content "MarketAnalysis_AI_V606_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V604_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V606_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
@@ -180,27 +187,29 @@ jobs:
       - name: Upload V604 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V604_Windows_Installer
+          name: MarketAnalysis_AI_V606_Windows_Installer
           path: |
-            MarketAnalysis_AI_V604_Setup.exe
-            MarketAnalysis_AI_V604_Setup.exe.sha256
+            MarketAnalysis_AI_V606_Setup.exe
+            MarketAnalysis_AI_V606_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V604 installer release
+      - name: Publish V606 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v604-build-1
+          tag_name: marketanalysis-ai-v606-build-1
           target_commitish: main
-          name: MarketAnalysis AI V604 — Market Evidence & Regime Intelligence
+          name: MarketAnalysis AI V606 — Multi-session Research & Adaptive Selection
           body: |
             Windows installer built from exact merged MarketAnalysis_AI source commit:
             c7dc291870f624b3cef54e7637fb77781b108cf7
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
+            Adds V605 multi-session candidate evaluation across deduplicated UTC-date buckets and V606 regime-adaptive research shortlisting with explicit abstention. UTC dates remain provisional until exchange-session reconciliation. Existing unknown source/rights/admission remain unknown.
+
             Research-only. No provider request is made by the diagnostic action. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V604_Setup.exe
-            MarketAnalysis_AI_V604_Setup.exe.sha256
+            MarketAnalysis_AI_V606_Setup.exe
+            MarketAnalysis_AI_V606_Setup.exe.sha256
           fail_on_unmatched_files: true
