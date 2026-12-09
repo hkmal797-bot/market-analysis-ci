@@ -6,7 +6,8 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/v591-windows-installer.yml"
+      - ".github/workflows/v598-windows-installer.yml"
+      - "ci-runs/v598-build-trigger.txt"
 
 permissions:
   contents: write
