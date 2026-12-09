@@ -1,4 +1,4 @@
-name: V601 Windows installer from exact merged MarketAnalysis_AI source
+name: V602 Windows installer from exact merged MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v601-windows-installer
+  group: v602-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c9eb135d97dd0b6298d3ac30a9cae7e2d5fae373
+          ref: 740530cebf862952a0f172f82e08d66e0bdc3949
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "c9eb135d97dd0b6298d3ac30a9cae7e2d5fae373"
+          $expected = "740530cebf862952a0f172f82e08d66e0bdc3949"
           if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -49,14 +49,14 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Validate V601 practical research contracts
+      - name: Validate V602 practical research contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v601.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v601.py
-          python -m unittest discover -s tests -p "test_adaptive_strategy_research_v601.py" -v
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/strategy_candidate_diagnostics_v584.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
@@ -81,11 +81,15 @@ jobs:
           if (!$system.Contains("advanced-system-controls")) { throw "Advanced system controls are not tucked away" }
           if ($library -match 'V589 Soft Pastel' -or $system -match 'V589 Soft Pastel') { throw "Legacy pastel override remains" }
           $service = Get-Content "tools/practical_strategy_diagnostics_v600.py" -Raw
-          if (!$service.Contains("build_adaptive_strategy_research_v601")) { throw "V601 comparison integration is missing" }
-          $adaptive = Get-Content "tools/adaptive_strategy_research_v601.py" -Raw
-          foreach ($required in @('"MOMENTUM"', '"MEAN_REVERSION"', '"MOVING_AVERAGE_CROSS"', '"ZERO_COMPLETED_TRADES"', '"NOT_EVALUATED"', '"NO_STRATEGY_SELECTED_INSUFFICIENT_EVIDENCE"', '"selection_performed": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
-            if (!$adaptive.Contains($required)) { throw "V601 research-only boundary missing: $required" }
+          if (!$service.Contains("build_adaptive_strategy_research_v602")) { throw "V602 comparison integration is missing" }
+          if (!$library.Contains("trade_close_explanation") -or !$library.Contains("walk_forward_unavailable_reason")) { throw "V602 transparent results are missing" }
+          $adaptive = Get-Content "tools/adaptive_strategy_research_v602.py" -Raw
+          foreach ($required in @('"MOMENTUM"', '"MEAN_REVERSION"', '"MOVING_AVERAGE_CROSS"', '"ZERO_COMPLETED_TRADES"', '"NOT_EVALUATED"', '"NO_STRATEGY_SELECTED_INSUFFICIENT_EVIDENCE"', '"strategy_exit_round_trips"', '"sample_end_liquidations"', '"unique_holdout_interval_count"', '"candidate_window_evaluation_count"', '"selection_performed": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
+            if (!$adaptive.Contains($required)) { throw "V602 research-only boundary missing: $required" }
           }
+          $simulator = Get-Content "tools/strategy_candidate_diagnostics_v584.py" -Raw
+          if (!$simulator.Contains("SAMPLE_END_LIQUIDATION") -or !$simulator.Contains("close_reason_counts")) { throw "V602 simulation close accounting is missing" }
+
           foreach ($required in @('"source_authenticity": "UNKNOWN"', '"data_rights": "UNKNOWN"', '"dataset_admitted": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
             if (!$service.Contains($required)) { throw "V600 research-only boundary missing: $required" }
           }
@@ -109,7 +113,7 @@ jobs:
         working-directory: private-source
         run: |
           New-Item -ItemType Directory -Force -Path ../package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v601-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v602-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C ../package
           $required = @(
@@ -117,25 +121,26 @@ jobs:
             "../package/apps/research-command-center/strategy-library.html",
             "../package/apps/research-command-center/system-center.html",
             "../package/tools/practical_strategy_diagnostics_v600.py",
-            "../package/tools/adaptive_strategy_research_v601.py",
+            "../package/tools/adaptive_strategy_research_v602.py",
             "../package/tools/strategy_candidate_diagnostics_v584.py",
             "../package/tools/strategy_candidate_review_queue_v583.py",
             "../package/tools/eodhd_intraday_import_v597.py",
             "../package/src/ma_engine/eodhd_intraday_adapter_v1.py",
             "../package/src/ma_engine/eodhd_intraday_archive_v1.py",
             "../package/tests/test_practical_strategy_diagnostics_v600.py",
-            "../package/tests/test_adaptive_strategy_research_v601.py",
-            "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V601.md",
+            "../package/tests/test_adaptive_strategy_research_v602.py",
+            "../package/tests/test_strategy_candidate_diagnostics_v584.py",
+            "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V602.md",
             "../package/tests/test_v599_historical_intake_workspace.py",
-            "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V601.md",
+            "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V602.md",
             "../package/docs/architecture/V599_HISTORICAL_INTAKE_AND_CALM_WORKSPACE.md",
             "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
             "../package/tools/launch_local.py",
             "../package/tools/local_server.py"
           )
-          foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V601 package file missing: $item" } }
+          foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V602 package file missing: $item" } }
 
-      - name: Compile V601 installer
+      - name: Compile V602 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -144,44 +149,44 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V601_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V601_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V601_Setup.exe" | Set-Content "MarketAnalysis_AI_V601_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V602_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V602_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V602_Setup.exe" | Set-Content "MarketAnalysis_AI_V602_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V601_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V602_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V601 installer artifact
+      - name: Upload V602 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V601_Windows_Installer
+          name: MarketAnalysis_AI_V602_Windows_Installer
           path: |
-            MarketAnalysis_AI_V601_Setup.exe
-            MarketAnalysis_AI_V601_Setup.exe.sha256
+            MarketAnalysis_AI_V602_Setup.exe
+            MarketAnalysis_AI_V602_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V601 installer release
+      - name: Publish V602 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v601-build-1
+          tag_name: marketanalysis-ai-v602-build-1
           target_commitish: main
-          name: MarketAnalysis AI V601 — Adaptive Strategy Research
+          name: MarketAnalysis AI V602 — Adaptive Strategy Research
           body: |
             Windows installer built from exact merged MarketAnalysis_AI source commit:
-            c9eb135d97dd0b6298d3ac30a9cae7e2d5fae373
+            740530cebf862952a0f172f82e08d66e0bdc3949
 
-            Adds three-family adaptive strategy research diagnostics using an existing archived EODHD 5-minute snapshot and the $50 virtual research sandbox. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
+            Adds three-family adaptive strategy research with explicit strategy exits, sample-end liquidations and risk-stop closures, plus separate candidate-window evaluation and unique market-interval counts. Uses the same existing archived local 5-minute snapshot and $50 virtual research sandbox. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
             Research-only. No provider request is made by the diagnostic action. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V601_Setup.exe
-            MarketAnalysis_AI_V601_Setup.exe.sha256
+            MarketAnalysis_AI_V602_Setup.exe
+            MarketAnalysis_AI_V602_Setup.exe.sha256
           fail_on_unmatched_files: true
