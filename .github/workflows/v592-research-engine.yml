@@ -18,19 +18,19 @@ jobs:
     steps:
       - name: Checkout CI workflow
         uses: actions/checkout@v4
-      - name: Checkout exact V597 private source
+      - name: Checkout exact merged V597 main source
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 3d8b4cdcbdf5a2678bf556929d0cda1d8455653d
+          ref: 213e5d55cf03f71cb4786a79b4aa2a18debe5a33
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify exact V597 source revision
+      - name: Verify exact merged V597 main revision
         working-directory: private-source
         run: |
-          test "$(git rev-parse HEAD)" = "3d8b4cdcbdf5a2678bf556929d0cda1d8455653d"
+          test "$(git rev-parse HEAD)" = "213e5d55cf03f71cb4786a79b4aa2a18debe5a33"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
