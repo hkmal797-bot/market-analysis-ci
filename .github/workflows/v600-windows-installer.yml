@@ -66,7 +66,6 @@ jobs:
           python -m unittest discover -s tests -p "test_twelvedata_local_server_v608.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_local_server_v610.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_pipeline_v611.py" -v
-          python -m unittest discover -s tests -p "test_twelvedata_pipeline_v611.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_readiness_ui_v609.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
@@ -244,7 +243,7 @@ jobs:
           name: MarketAnalysis AI V611 — Background Twelve Data Research Pipeline
           body: |
             Windows installer built from exact merged private MarketAnalysis_AI source commit:
-            95441eef7414f6b40ec66d5ffc6d5cb565950e7c
+            9ee4f955502155dc719b4d284e129cd721fb7af0
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
