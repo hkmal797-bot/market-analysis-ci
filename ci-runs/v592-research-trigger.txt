@@ -1,1 +1,1 @@
-V596 merged-main SHA validation
+V597 exact-source validation for MarketAnalysis_AI commit 420546e31e9a06f6f8f0a8f222da214075740097
