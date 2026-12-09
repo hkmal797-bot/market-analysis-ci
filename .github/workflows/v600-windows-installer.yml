@@ -1,4 +1,4 @@
-name: V613 Windows installer from exact MarketAnalysis_AI source
+name: V614 Windows installer from exact MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v612-windows-installer
+  group: v614-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="2efa3878392f0ebe1c7d356db0d6659e86e4f205"
+          expected="3a645d83fe26988d2c9b1755aeb5662dfd02e8ae"
           test "$actual" = "$expected"
           echo "VERIFIED_SOURCE_SHA=$actual" >> "$GITHUB_STEP_SUMMARY"
 
@@ -179,6 +179,7 @@ jobs:
             "../package/tests/test_twelvedata_readiness_ui_v609.py",
             "../package/docs/architecture/TWELVE_DATA_BACKGROUND_RESEARCH_PIPELINE_V611.md",
             "../package/docs/architecture/TWELVE_DATA_SESSION_RECONCILIATION_V613.md",
+            "../package/docs/architecture/TWELVE_DATA_TEMPORARY_INTAKE_LIFETIME_V614.md",
             "../package/docs/architecture/TWELVE_DATA_LOCAL_RESEARCH_BRIDGE_V608.md",
             "../package/tests/test_multi_session_csv_research_v607.py",
             "../package/tests/test_intraday_market_data_intake_api_v1.py",
@@ -206,7 +207,7 @@ jobs:
           )
           foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V613 installer
+      - name: Compile V614 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -215,39 +216,39 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V613_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V613_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V613_Setup.exe" | Set-Content "MarketAnalysis_AI_V613_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V614_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V614_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V614_Setup.exe" | Set-Content "MarketAnalysis_AI_V614_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V613_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V614_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V613 installer artifact
+      - name: Upload V614 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V613_Windows_Installer
+          name: MarketAnalysis_AI_V614_Windows_Installer
           path: |
-            MarketAnalysis_AI_V613_Setup.exe
-            MarketAnalysis_AI_V613_Setup.exe.sha256
+            MarketAnalysis_AI_V614_Setup.exe
+            MarketAnalysis_AI_V614_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V613 installer release
+      - name: Publish V614 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v613-build-1
+          tag_name: marketanalysis-ai-v614-build-1
           target_commitish: main
-          name: MarketAnalysis AI V613 — Session Coverage Reconciliation
+          name: MarketAnalysis AI V614 — Temporary Intake Lifetime Fix
           body: |
             Windows installer built from exact merged private MarketAnalysis_AI source commit:
-            2efa3878392f0ebe1c7d356db0d6659e86e4f205
+            3a645d83fe26988d2c9b1755aeb5662dfd02e8ae
 
             Adds V613 Twelve Data session-window reconciliation. The requested provider date range is compared with the bundled XNYS trading-date snapshot as a reference proxy only; the report identifies missing expected proxy dates, confirms whether the requested final date appeared, and flags shortened-session-shaped dates such as a 42-bar day without asserting that an official NASDAQ early-close calendar was verified. Because XNYS is not authenticated NASDAQ calendar authority, adaptive shortlists remain withheld. The gate is applied before the V607 report digest and archive write, preserving report-hash consistency.
 
@@ -259,12 +260,12 @@ jobs:
             
             Adds V608 optional Twelve Data Basic local historical research with V609 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
             
-            V610 fixed secure credential save/read-back and local status reporting. V611 replaced the long synchronous browser request with a local background research worker and independent progress/status routes. V612 fixes Twelve Data listing identity: recognized NASDAQ segment MICs (XNGS, XNMS, XNCM) are reconciled to their XNAS operating MIC while the exact provider MIC is retained in imported rows and reports. V613 compares the requested date window against the XNYS calendar only as a reference proxy, reports missing expected dates and shortened-session-shaped days, and withholds adaptive shortlists until NASDAQ session-calendar authority is verified. The provider-session gate is included before V607 report hashing and immutable archival, so the archived report and its SHA-256 bind the same withheld decision. Raw OHLCV remains temporary and is purged after evaluation.
+            V610 fixed secure credential save/read-back and local status reporting. V611 replaced the long synchronous browser request with a local background research worker and independent progress/status routes. V612 fixes Twelve Data listing identity: recognized NASDAQ segment MICs (XNGS, XNMS, XNCM) are reconciled to their XNAS operating MIC while the exact provider MIC is retained in imported rows and reports. V613 compares the requested date window against the XNYS calendar only as a reference proxy, reports missing expected dates and shortened-session-shaped days, and withholds adaptive shortlists until NASDAQ session-calendar authority is verified. The provider-session gate is included before V607 report hashing and immutable archival, so the archived report and its SHA-256 bind the same withheld decision. Raw OHLCV remains temporary and is purged after evaluation. V614 fixes a background-worker lifetime defect that had deleted the temporary V607 intake before the replay could read it. The intake now remains available until V607 finishes, then is purged; the regression suite executes the real V607 engine on a deterministic six-date fixture, checks the missing-session gate and archive digest, and confirms temporary files are removed. This does not admit data or permit strategy selection.
 
             The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The worker requires explicit user action and does not promote source rights or dataset admission. Source authenticity, legal rights and completeness remain unverified. Strategy approval and selection remain false. Paper order submission and Live trading remain disabled. Existing EODHD and manual CSV paths remain unchanged.
             
             Research-only. No broker API is contacted. Strategy approval/selection is not implied. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V613_Setup.exe
-            MarketAnalysis_AI_V613_Setup.exe.sha256
+            MarketAnalysis_AI_V614_Setup.exe
+            MarketAnalysis_AI_V614_Setup.exe.sha256
           fail_on_unmatched_files: true
