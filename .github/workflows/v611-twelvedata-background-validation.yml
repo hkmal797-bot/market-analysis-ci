@@ -1,0 +1,90 @@
+name: V611 Twelve Data background research — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v611-twelvedata-background-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v611-twelvedata-background-validation
+  cancel-in-progress: false
+
+jobs:
+  exact-source-validation:
+    name: V611 background pipeline — Windows and Ubuntu
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout public CI repository
+        uses: actions/checkout@v4
+      - name: Checkout exact private V611 source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 6e20493c1bf1d00bdd7707c59ffa48217945751f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source revision
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          expected="6e20493c1bf1d00bdd7707c59ffa48217945751f"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile the V611 pipeline and integration tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/twelvedata_research_pipeline_v611.py tools/twelvedata_credential_vault_v608.py tools/twelvedata_intraday_import_v608.py tools/intraday_market_data_intake_v1.py tools/multi_session_csv_research_v607.py tools/research_archive.py tests/test_twelvedata_pipeline_v611.py tests/test_twelvedata_local_server_v610.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_readiness_ui_v609.py
+      - name: Test asynchronous HTTP lifecycle and UI
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_twelvedata_pipeline_v611.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_local_server_v610.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_readiness_ui_v609.py" -v
+      - name: Verify the research-only API and evidence boundaries
+        working-directory: private-source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          server = Path("tools/local_server.py").read_text(encoding="utf-8")
+          pipeline = Path("tools/twelvedata_research_pipeline_v611.py").read_text(encoding="utf-8")
+          page = Path("apps/research-command-center/strategy-library.html").read_text(encoding="utf-8")
+          assert '"/api/twelvedata/research-jobs"' in server
+          assert '"/api/twelvedata/research-jobs/latest"' in server
+          assert "TemporaryDirectory(prefix=\"marketanalysis-twelvedata-v611-")" in pipeline
+          assert '"dataset_admitted": False' in pipeline
+          assert '"strategy_approved": False' in pipeline
+          assert '"strategy_selected": False' in pipeline
+          assert '"paper_order_submission_enabled": False' in pipeline
+          assert '"live_trading_enabled": False' in pipeline
+          assert "fetch('/api/twelvedata/research-jobs'" in page
+          assert "tdPollTwelveDataJob" in page
+          assert "fetch('/api/twelvedata/intraday/import-v608'" not in page
+          print("V611_BACKGROUND_PIPELINE_AND_RESEARCH_BOUNDARIES=PASS")
+          PY
