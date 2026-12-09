@@ -30,7 +30,7 @@ jobs:
       - name: Verify exact V596 source revision
         working-directory: private-source
         run: |
-          test "$(git rev-parse HEAD)" = "6ffcaff2b9128baaa2a03adf171c7b48ec6dade5"
+          test "$(git rev-parse HEAD)" = "078de9b4756d283edebee31e4a022defb46f06b1"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
