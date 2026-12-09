@@ -55,9 +55,10 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v603.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
           python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
           python -m unittest discover -s tests -p "test_market_evidence_intelligence_v603.py" -v
+          python -m unittest discover -s tests -p "test_regime_aware_research_routing_v604.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
@@ -84,7 +85,10 @@ jobs:
           $service = Get-Content "tools/practical_strategy_diagnostics_v600.py" -Raw
           if (!$service.Contains("build_adaptive_strategy_research_v602")) { throw "V604 comparison integration is missing" }
           if (!$library.Contains("trade_close_explanation") -or !$library.Contains("walk_forward_unavailable_reason")) { throw "V604 transparent results are missing" }
-          if (!$library.Contains("market_evidence_v604")) { throw "V604 market evidence is not shown in practical research results" }
+          if (!$library.Contains("market_evidence_v603")) { throw "V604 market evidence is not shown in practical research results" }
+          if (!$library.Contains("research_routing_v604")) { throw "V604 research routing is not shown in practical research results" }
+          $router = Get-Content "tools/regime_aware_research_routing_v604.py" -Raw
+          if (!$router.Contains("REGIME_AWARE_RESEARCH_ROUTING_V604") -or !$router.Contains("DATASET_NOT_ADMITTED")) { throw "V604 research routing boundary missing" }
           $adaptive = Get-Content "tools/adaptive_strategy_research_v602.py" -Raw
           foreach ($required in @('"MOMENTUM"', '"MEAN_REVERSION"', '"MOVING_AVERAGE_CROSS"', '"ZERO_COMPLETED_TRADES"', '"NOT_EVALUATED"', '"NO_STRATEGY_SELECTED_INSUFFICIENT_EVIDENCE"', '"strategy_exit_round_trips"', '"sample_end_liquidations"', '"unique_holdout_interval_count"', '"candidate_window_evaluation_count"', '"selection_performed": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
             if (!$adaptive.Contains($required)) { throw "V604 research-only boundary missing: $required" }
@@ -128,6 +132,9 @@ jobs:
             "../package/tools/practical_strategy_diagnostics_v600.py",
             "../package/tools/adaptive_strategy_research_v602.py",
             "../package/tools/market_evidence_intelligence_v603.py",
+            "../package/tools/regime_aware_research_routing_v604.py",
+            "../package/tests/test_regime_aware_research_routing_v604.py",
+            "../package/docs/architecture/REGIME_AWARE_RESEARCH_ROUTING_V604.md",
             "../package/tests/test_market_evidence_intelligence_v603.py",
             "../package/docs/architecture/MARKET_EVIDENCE_REGIME_INTELLIGENCE_V603.md",
             "../package/tools/strategy_candidate_diagnostics_v584.py",
