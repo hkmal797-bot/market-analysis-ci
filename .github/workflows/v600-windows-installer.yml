@@ -1,4 +1,4 @@
-name: V611 Windows installer from exact MarketAnalysis_AI source
+name: V612 Windows installer from exact MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v611-windows-installer
+  group: v612-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="9ee4f955502155dc719b4d284e129cd721fb7af0"
+          expected="ea8d021188c5b990327d39383438f72a20bdc0b7"
           test "$actual" = "$expected"
           echo "VERIFIED_SOURCE_SHA=$actual" >> "$GITHUB_STEP_SUMMARY"
 
@@ -202,7 +202,7 @@ jobs:
           )
           foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V611 installer
+      - name: Compile V612 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -211,7 +211,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V611_Setup.exe" -Force
+          Copy-Item $installer "MarketAnalysis_AI_V612_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V611_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V611_Setup.exe" | Set-Content "MarketAnalysis_AI_V611_Setup.exe.sha256"
           }
@@ -228,7 +228,7 @@ jobs:
       - name: Upload V611 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V611_Windows_Installer
+          name: MarketAnalysis_AI_V612_Windows_Installer
           path: |
             MarketAnalysis_AI_V611_Setup.exe
             MarketAnalysis_AI_V611_Setup.exe.sha256
@@ -238,9 +238,9 @@ jobs:
       - name: Publish V611 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v611-build-1
+          tag_name: marketanalysis-ai-v612-build-1
           target_commitish: main
-          name: MarketAnalysis AI V611 — Background Twelve Data Research Pipeline
+          name: MarketAnalysis AI V612 — Twelve Data MIC Alignment
           body: |
             Windows installer built from exact merged private MarketAnalysis_AI source commit:
             9ee4f955502155dc719b4d284e129cd721fb7af0
@@ -255,7 +255,7 @@ jobs:
             
             Adds V608 optional Twelve Data Basic local historical research with V609 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
             
-            V610 fixed secure credential save/read-back and local status reporting. V611 replaces the long synchronous browser request with a local background research worker and independent progress/status routes. The interface restores the current job, displays phase and progress, and identical request fingerprints reuse the same job to avoid consuming another provider quota unit. A temporary intake passes normalized bars through V607; raw OHLCV is removed after evaluation and only the report plus hashes are retained. Public CI validates the lifecycle with mocked Twelve Data and V607 components on Windows and Ubuntu. No real API key or provider network request was used for validation.
+            V610 fixed secure credential save/read-back and local status reporting. V611 replaced the long synchronous browser request with a local background research worker and independent progress/status routes. V612 fixes Twelve Data listing identity: recognized NASDAQ segment MICs (XNGS, XNMS, XNCM) are reconciled to their XNAS operating MIC while the exact provider MIC is retained in imported rows and reports. V611's temporary intake, V607 multi-session research, and post-evaluation raw OHLCV purge remain unchanged.
 
             The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The worker requires explicit user action and does not promote source rights or dataset admission. Source authenticity, legal rights and completeness remain unverified. Strategy approval and selection remain false. Paper order submission and Live trading remain disabled. Existing EODHD and manual CSV paths remain unchanged.
             
