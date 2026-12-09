@@ -30,7 +30,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4064033b22082e6b064444f12aca5276dc948801
+          ref: dd5718ff57cc0048c68850d8912bcb6047694eaf
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="4064033b22082e6b064444f12aca5276dc948801"
+          expected="dd5718ff57cc0048c68850d8912bcb6047694eaf"
           test "$actual" = "$expected"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -55,13 +55,14 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/twelvedata_intraday_import_v608.py tools/twelvedata_research_pipeline_v611.py tools/twelvedata_credential_vault_v608.py tools/local_server.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_pipeline_v611.py tests/test_twelvedata_local_server_v610.py tests/test_twelvedata_readiness_ui_v609.py
+          python -m py_compile tools/twelvedata_intraday_import_v608.py tools/twelvedata_research_pipeline_v611.py tools/twelvedata_credential_vault_v608.py tools/local_server.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_pipeline_v611.py tools/multi_session_csv_research_v607.py tests/test_multi_session_csv_research_v607.py tests/test_twelvedata_local_server_v610.py tests/test_twelvedata_readiness_ui_v609.py
       - name: Test session reconciliation, provider identity, and V611 background regression suites
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
+          python -m unittest discover -s tests -p "test_multi_session_csv_research_v607.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_pipeline_v611.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_local_server_v610.py" -v
