@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4cb202e05c2d9d247f2f73e97d2f2fc3939b0ae5
+          ref: 9006738c4387fe0d6022baca06aa8841a4664d36
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "4cb202e05c2d9d247f2f73e97d2f2fc3939b0ae5"
+          $expected = "9006738c4387fe0d6022baca06aa8841a4664d36"
           if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -176,7 +176,7 @@ jobs:
           )
           foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V606 installer
+      - name: Compile V607 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -199,7 +199,7 @@ jobs:
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V606 installer artifact
+      - name: Upload V607 installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: MarketAnalysis_AI_V607_Windows_Installer
@@ -210,7 +210,7 @@ jobs:
           retention-days: 30
 
       - name: Publish V607 installer release
-        if: false # PR validation build only; release is enabled after the private PR is merged.
+        if: false # Validation candidate only; release is enabled after the private PR is merged.
         uses: softprops/action-gh-release@v2
         with:
           tag_name: marketanalysis-ai-v607-build-1
@@ -218,7 +218,7 @@ jobs:
           name: MarketAnalysis AI V607 — Local Multi-session CSV Research
           body: |
             Windows installer validation build from exact private MarketAnalysis_AI source commit:
-            4cb202e05c2d9d247f2f73e97d2f2fc3939b0ae5
+            9006738c4387fe0d6022baca06aa8841a4664d36
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
