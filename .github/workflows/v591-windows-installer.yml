@@ -1,11 +1,11 @@
-name: V591 Windows installer from exact private source
+name: V596 Windows installer from exact private source
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - "ci-runs/v591-build-trigger.txt"
+      - "ci-runs/v596-build-trigger.txt"
       - ".github/workflows/v591-windows-installer.yml"
 
 permissions:
@@ -19,11 +19,11 @@ jobs:
       - name: Checkout CI workflow
         uses: actions/checkout@v4
 
-      - name: Checkout exact MarketAnalysis_AI V591 source
+      - name: Checkout exact MarketAnalysis_AI V596 source
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0b8f5e76461a834bf1be82b8a529fd0b04e71358
+          ref: 8eda3d9bd54ac7cac66475492b9fdd63bd854b2f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         working-directory: private-source
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "0b8f5e76461a834bf1be82b8a529fd0b04e71358") {
+          if ($actual -ne "8eda3d9bd54ac7cac66475492b9fdd63bd854b2f") {
             throw "Unexpected private source revision: $actual"
           }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
@@ -44,7 +44,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Validate V591 theme and V590 sample preview
+      - name: Validate V596 admitted research and prior dashboard capabilities
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -52,6 +52,9 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
           python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_v590.py" -v
+          python -m unittest discover -s tests -p "test_admitted_market_evidence_research_v596.py" -v
+          python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
+          python -m unittest discover -s tests -p "test_integrated_synthetic_robustness_v595.py" -v
           python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_dashboard_v590.py" -v
           python -m unittest discover -s tests -p "test_windows_installer_v200.py" -v
 
@@ -80,6 +83,8 @@ jobs:
           $required = @(
             "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
             "../package/apps/research-command-center/market-motion-v591.css",
+            "../package/tools/admitted_market_evidence_research_v596.py",
+            "../package/tests/test_admitted_market_evidence_research_v596.py",
             "../package/tests/test_v591_emerald_market_motion.py",
             "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
             "../package/tools/launch_local.py",
@@ -89,7 +94,7 @@ jobs:
             if (!(Test-Path $item)) { throw "Required V591 package file missing: $item" }
           }
 
-      - name: Compile V203 installer with V591 source
+      - name: Compile V203 installer with V596 source
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -101,15 +106,15 @@ jobs:
             $installer = "MarketAnalysis_AI_V203_Setup.exe"
             if (!(Test-Path $installer)) { throw "Installer output was not created" }
           }
-          Copy-Item $installer "MarketAnalysis_AI_V591_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V591_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V591_Setup.exe" | Set-Content "MarketAnalysis_AI_V591_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V596_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V596_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V596_Setup.exe" | Set-Content "MarketAnalysis_AI_V596_Setup.exe.sha256"
           }
 
       - name: Verify installer signature metadata and size
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V591_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V596_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
@@ -118,26 +123,26 @@ jobs:
       - name: Upload installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V591_Windows_Installer
+          name: MarketAnalysis_AI_V596_Windows_Installer
           path: |
-            MarketAnalysis_AI_V591_Setup.exe
-            MarketAnalysis_AI_V591_Setup.exe.sha256
+            MarketAnalysis_AI_V596_Setup.exe
+            MarketAnalysis_AI_V596_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V591 installer release
+      - name: Publish V596 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v591-build-1
+          tag_name: marketanalysis-ai-v596-build-1
           target_commitish: main
-          name: MarketAnalysis AI V591 — Emerald Market Motion
+          name: MarketAnalysis AI V596 — Admitted Market Research
           body: |
             Windows installer built from the exact MarketAnalysis_AI source commit:
-            0b8f5e76461a834bf1be82b8a529fd0b04e71358
+            8eda3d9bd54ac7cac66475492b9fdd63bd854b2f
 
-            Includes the V591 emerald/black animated market dashboard theme.
+            Includes the V596 admitted-market evidence research pipeline in the emerald/black market dashboard.
             Research-only. No live trading is enabled.
           files: |
-            MarketAnalysis_AI_V591_Setup.exe
-            MarketAnalysis_AI_V591_Setup.exe.sha256
+            MarketAnalysis_AI_V596_Setup.exe
+            MarketAnalysis_AI_V596_Setup.exe.sha256
           fail_on_unmatched_files: true
