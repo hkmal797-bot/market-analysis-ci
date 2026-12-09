@@ -1,8 +1,12 @@
 name: V615 Windows installer from exact MarketAnalysis_AI source
-# V615 release build uses the exact merged private source SHA pinned below.
+# V615 release build: run after the dual-platform exact-source validator passes.
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v600-windows-installer.yml"
 
 permissions:
   contents: write
