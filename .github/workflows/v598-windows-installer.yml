@@ -72,7 +72,7 @@ jobs:
           if (!$html.Contains('<html lang="en" dir="ltr">')) { throw "Dashboard is not English LTR" }
           if ($html.Contains("V589 Soft Pastel")) { throw "Legacy pastel theme override remains" }
           if (!$html.Contains('/market-motion-v591.css')) { throw "Emerald motion stylesheet is not linked" }
-          foreach ($required in @("Everything important. Nothing cluttered.", "System overview", "Strategies", "Data &amp; Evidence", "System health")) {
+          foreach ($required in @("Everything important. Nothing cluttered.", "System overview", "Strategies", "Data & Evidence", "System health")) {
             if (!$html.Contains($required)) { throw "Expected English dashboard label missing: $required" }
           }
 
