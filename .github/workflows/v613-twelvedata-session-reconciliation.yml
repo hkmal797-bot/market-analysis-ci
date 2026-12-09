@@ -1,0 +1,92 @@
+name: V613 Twelve Data MIC alignment — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v613-twelvedata-mic-alignment-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v613-twelvedata-mic-alignment-validation
+  cancel-in-progress: false
+
+jobs:
+  exact-source-validation:
+    name: V613 session coverage — Windows and Ubuntu
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout public CI repository
+        uses: actions/checkout@v4
+      - name: Checkout exact private V613 source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 3b3e289db7a0f5694fe8aa0ee74beceb9351d798
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source revision
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          expected="3b3e289db7a0f5694fe8aa0ee74beceb9351d798"
+          test "$actual" = "$expected"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V613 session reconciliation and Twelve Data regression tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/twelvedata_intraday_import_v608.py tools/twelvedata_research_pipeline_v611.py tools/twelvedata_credential_vault_v608.py tools/local_server.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_pipeline_v611.py tests/test_twelvedata_local_server_v610.py tests/test_twelvedata_readiness_ui_v609.py
+      - name: Test session reconciliation, provider identity, and V611 background regression suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_pipeline_v611.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_local_server_v610.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_readiness_ui_v609.py" -v
+      - name: Verify the exact-MIC and research-only contracts
+        working-directory: private-source
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("tools/twelvedata_intraday_import_v608.py").read_text(encoding="utf-8")
+          assert '"XNGS": "XNAS"' in source
+          assert '"XNMS": "XNAS"' in source
+          assert '"XNCM": "XNAS"' in source
+          assert 'raise TwelveDataIntradayImportV608Error("PROVIDER_MIC_MISMATCH")' in source
+          assert '"instrument_id": inputs["ticker"] + "." + venue_mic' in source
+          assert '"provider_mic": reported_mic or None' in source
+          assert '"dataset_admitted": False' in source
+          assert '"paper_order_submission_enabled": False' in source
+          assert '"live_trading_enabled": False' in source
+          assert 'XNYS_REFERENCE_PROXY_NOT_NASDAQ_AUTHORITY' in source
+          assert 'missing_expected_session_dates_proxy' in source
+          assert 'POSSIBLE_EARLY_CLOSE_OR_MISSING_BARS' in source
+          pipeline = Path("tools/twelvedata_research_pipeline_v611.py").read_text(encoding="utf-8")
+          assert 'SELECTION_WITHHELD_SESSION_COVERAGE_UNRECONCILED' in pipeline
+          assert 'candidate_shortlist_permitted' in pipeline
+          print("V613_SESSION_COVERAGE_AND_RESEARCH_BOUNDARIES=PASS")
+          PY
