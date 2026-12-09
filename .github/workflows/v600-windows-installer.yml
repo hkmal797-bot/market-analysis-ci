@@ -212,30 +212,30 @@ jobs:
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
           Copy-Item $installer "MarketAnalysis_AI_V612_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V611_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V611_Setup.exe" | Set-Content "MarketAnalysis_AI_V611_Setup.exe.sha256"
+          Get-FileHash "MarketAnalysis_AI_V612_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V612_Setup.exe" | Set-Content "MarketAnalysis_AI_V612_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V611_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V612_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V611 installer artifact
+      - name: Upload V612 installer artifact
         uses: actions/upload-artifact@v4
         with:
           name: MarketAnalysis_AI_V612_Windows_Installer
           path: |
-            MarketAnalysis_AI_V611_Setup.exe
-            MarketAnalysis_AI_V611_Setup.exe.sha256
+            MarketAnalysis_AI_V612_Setup.exe
+            MarketAnalysis_AI_V612_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V611 installer release
+      - name: Publish V612 installer release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: marketanalysis-ai-v612-build-1
@@ -261,6 +261,6 @@ jobs:
             
             Research-only. No broker API is contacted. Strategy approval/selection is not implied. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V611_Setup.exe
-            MarketAnalysis_AI_V611_Setup.exe.sha256
+            MarketAnalysis_AI_V612_Setup.exe
+            MarketAnalysis_AI_V612_Setup.exe.sha256
           fail_on_unmatched_files: true
