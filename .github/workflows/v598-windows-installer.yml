@@ -1,0 +1,169 @@
+name: V598 Windows installer from exact private source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v591-windows-installer.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout CI workflow
+        uses: actions/checkout@v4
+
+      - name: Checkout exact merged MarketAnalysis_AI V598 source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 450a1539b4fcb9560cc926bbaf2336f2f1432e5e
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify exact source revision
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "450a1539b4fcb9560cc926bbaf2336f2f1432e5e") {
+            throw "Unexpected private source revision: $actual"
+          }
+          "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate V598 intraday intake and prior dashboard capabilities
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_v590.py" -v
+          python -m unittest discover -s tests -p "test_admitted_market_evidence_research_v596.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v598.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v598_api.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_adapter_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_sync_v2.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_supervisor_api_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
+          python -m unittest discover -s tests -p "test_integrated_synthetic_robustness_v595.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_dashboard_v590.py" -v
+          python -m unittest discover -s tests -p "test_windows_installer_v200.py" -v
+
+      - name: Validate restored English emerald dashboard
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          $html = Get-Content "apps/research-command-center/index.html" -Raw
+          if (!$html.Contains('<html lang="en" dir="ltr">')) { throw "Dashboard is not English LTR" }
+          if ($html.Contains("V589 Soft Pastel")) { throw "Legacy pastel theme override remains" }
+          if (!$html.Contains('/market-motion-v591.css')) { throw "Emerald motion stylesheet is not linked" }
+          foreach ($required in @("Everything important. Nothing cluttered.", "System overview", "Strategies", "Data &amp; Evidence", "System health")) {
+            if (!$html.Contains($required)) { throw "Expected English dashboard label missing: $required" }
+          }
+
+      - name: Validate V203 installer definition
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V203.iss" -Raw
+          foreach ($required in @('#define AppVersion "203.0.0"', 'OutputBaseFilename=MarketAnalysis_AI_V203_Setup', 'PrivilegesRequired=lowest', 'UsePreviousAppDir=yes', 'CloseApplications=no')) {
+            if (!$iss.Contains($required)) { throw "V203 installer contract missing: $required" }
+          }
+          if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Stage exact tracked source
+        shell: pwsh
+        working-directory: private-source
+        run: |
+          New-Item -ItemType Directory -Force -Path ../package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v598-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C ../package
+          $required = @(
+            "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
+            "../package/apps/research-command-center/market-motion-v591.css",
+            "../package/tools/admitted_market_evidence_research_v596.py",
+            "../package/tools/eodhd_intraday_import_v598.py",
+            "../package/apps/research-command-center/strategy-intelligence.html",
+            "../package/docs/architecture/EODHD_INTRADAY_IMPORT_V598.md",
+            "../package/tests/test_eodhd_intraday_import_v598.py",
+            "../package/tests/test_eodhd_intraday_import_v598_api.py",
+            "../package/tests/test_admitted_market_evidence_research_v596.py",
+            "../package/tests/test_v591_emerald_market_motion.py",
+            "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "../package/tools/launch_local.py",
+            "../package/tools/local_server.py"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V591 package file missing: $item" }
+          }
+
+      - name: Compile V203 installer with V598 source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\packaging\windows\MarketAnalysis_AI_V203.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
+          if (!(Test-Path $installer)) {
+            $installer = "MarketAnalysis_AI_V203_Setup.exe"
+            if (!(Test-Path $installer)) { throw "Installer output was not created" }
+          }
+          Copy-Item $installer "MarketAnalysis_AI_V598_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V598_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V598_Setup.exe" | Set-Content "MarketAnalysis_AI_V598_Setup.exe.sha256"
+          }
+
+      - name: Verify installer signature metadata and size
+        shell: pwsh
+        run: |
+          $file = Get-Item "MarketAnalysis_AI_V598_Setup.exe"
+          if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
+          $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
+          "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V598_Windows_Installer
+          path: |
+            MarketAnalysis_AI_V598_Setup.exe
+            MarketAnalysis_AI_V598_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish V598 installer release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: marketanalysis-ai-v598-build-1
+          target_commitish: main
+          name: MarketAnalysis AI V598 — Bounded SPY Intraday Intake
+          body: |
+            Windows installer built from the exact MarketAnalysis_AI source commit:
+            450a1539b4fcb9560cc926bbaf2336f2f1432e5e
+
+            Includes the V598 bounded SPY 5-minute intraday intake, secure local credential storage, and immutable raw archive controls.
+            Research-only. No live trading is enabled.
+          files: |
+            MarketAnalysis_AI_V598_Setup.exe
+            MarketAnalysis_AI_V598_Setup.exe.sha256
+          fail_on_unmatched_files: true
