@@ -54,8 +54,8 @@ jobs:
           python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
           python -m unittest discover -s tests -p "test_eodhd_demo_sample_preview_v590.py" -v
           python -m unittest discover -s tests -p "test_admitted_market_evidence_research_v596.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v598.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v598_api.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597_api.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_adapter_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_sync_v2.py" -v
           python -m unittest discover -s tests -p "test_eodhd_intraday_supervisor_api_v1.py" -v
@@ -102,11 +102,11 @@ jobs:
             "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
             "../package/apps/research-command-center/market-motion-v591.css",
             "../package/tools/admitted_market_evidence_research_v596.py",
-            "../package/tools/eodhd_intraday_import_v598.py",
+            "../package/tools/eodhd_intraday_import_v597.py",
             "../package/apps/research-command-center/strategy-intelligence.html",
-            "../package/docs/architecture/EODHD_INTRADAY_IMPORT_V598.md",
-            "../package/tests/test_eodhd_intraday_import_v598.py",
-            "../package/tests/test_eodhd_intraday_import_v598_api.py",
+            "../package/docs/architecture/EODHD_INTRADAY_IMPORT_V597.md",
+            "../package/tests/test_eodhd_intraday_import_v597.py",
+            "../package/tests/test_eodhd_intraday_import_v597_api.py",
             "../package/tests/test_admitted_market_evidence_research_v596.py",
             "../package/tests/test_v591_emerald_market_motion.py",
             "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
