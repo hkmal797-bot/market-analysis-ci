@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 95441eef7416f4b60ec66d5ffc6d5cb565950e7c
+          ref: main
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -245,7 +245,7 @@ jobs:
 
             Research-only. No provider or broker request is made by this CSV research action. API units consumed: zero. Paper order submission and Live trading remain disabled.
             
-            Adds V608 optional Twelve Data Basic local historical research with V610 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
+            Adds V608 optional Twelve Data Basic local historical research with V609 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
             
             V610 fixes the local credential status route and requires secure credential save to be read back and verified before the UI reports readiness. The API key is never returned in the save response. The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The build requires an explicit user acknowledgement and does not promote source rights or dataset admission. Existing EODHD and manual CSV paths remain unchanged.
             
