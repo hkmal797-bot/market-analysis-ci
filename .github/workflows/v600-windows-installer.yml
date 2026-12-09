@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "c7dc291870f624b3cef54e7637fb77781b108cf7"
+          $expected = "075972e7d6a0376c59a5f422217f9b53b41fdf6f"
           if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
