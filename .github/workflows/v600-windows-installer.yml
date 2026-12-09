@@ -126,7 +126,7 @@ jobs:
         working-directory: private-source
         run: |
           New-Item -ItemType Directory -Force -Path ../package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v604-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v606-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C ../package
           $required = @(
@@ -202,7 +202,7 @@ jobs:
           name: MarketAnalysis AI V606 — Multi-session Research & Adaptive Selection
           body: |
             Windows installer built from exact merged MarketAnalysis_AI source commit:
-            c7dc291870f624b3cef54e7637fb77781b108cf7
+            5cb9c1b9f77595a278f5a9eec2f44dbfdee98487
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
