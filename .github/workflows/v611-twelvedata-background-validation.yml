@@ -77,7 +77,7 @@ jobs:
           page = Path("apps/research-command-center/strategy-library.html").read_text(encoding="utf-8")
           assert '"/api/twelvedata/research-jobs"' in server
           assert '"/api/twelvedata/research-jobs/latest"' in server
-          assert "TemporaryDirectory(prefix=\"marketanalysis-twelvedata-v611-")" in pipeline
+          assert "TemporaryDirectory(prefix=" in pipeline and "marketanalysis-twelvedata-v611-" in pipeline
           assert '"dataset_admitted": False' in pipeline
           assert '"strategy_approved": False' in pipeline
           assert '"strategy_selected": False' in pipeline
