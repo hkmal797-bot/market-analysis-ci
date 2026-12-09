@@ -1,0 +1,146 @@
+name: V600 exact-source validation and installer candidate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v600-exact-source-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v600-exact-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-validation:
+    name: V600 exact-source contracts — Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout CI workflow
+        uses: actions/checkout@v4
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 955d65fd176115db87f6446b4f4a4ff07f2fd391
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "955d65fd176115db87f6446b4f4a4ff07f2fd391"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile changed runtime and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/strategy_candidate_diagnostics_v584.py tools/strategy_candidate_review_queue_v583.py tools/approved_strategy_library_v55.py tools/eodhd_intraday_import_v597.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_archive_v1.py tests/test_practical_strategy_diagnostics_v600.py
+      - name: Run V600 service, archive, candidate and import contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
+          python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
+          python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
+          python -m unittest discover -s tests -p "test_strategy_library_v7.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_http_v55.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_adapter_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_archive_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597_api.py" -v
+          python -m unittest discover -s tests -p "test_v599_historical_intake_workspace.py" -v
+      - name: Validate Strategies page HTML and JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/strategy-library.html").read_text(encoding="utf-8")
+          class Checker(HTMLParser):
+              def error(self, message):
+                  raise RuntimeError(message)
+          Checker().feed(html)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S | re.I)
+          assert len(scripts) == 1, "Expected one inline script"
+          assert 'id="practical-research-v600"' in html
+          assert 'id="run-practical-diagnostic-v600"' in html
+          assert "READY_TO_GENERATE_AND_RUN_DIAGNOSTIC" in scripts[0]
+          Path("v600-dashboard-check.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check v600-dashboard-check.js
+      - name: Verify research-only boundaries
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          service = Path("tools/practical_strategy_diagnostics_v600.py").read_text(encoding="utf-8")
+          assert '"source_authenticity": "UNKNOWN"' in service
+          assert '"data_rights": "UNKNOWN"' in service
+          assert '"dataset_admitted": False' in service
+          assert '"paper_order_submission_enabled": False' in service
+          assert '"live_trading_enabled": False' in service
+          assert "EODHDIntradayAdapterV1" not in service
+          print("V600_NO_PROVIDER_REQUEST_OR_TRADING_AUTHORITY=PASS")
+          PY
+
+  windows-validation:
+    name: V600 exact-source contracts — Windows
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact MarketAnalysis_AI source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 955d65fd176115db87f6446b4f4a4ff07f2fd391
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "955d65fd176115db87f6446b4f4ff07f2fd391") { throw "Unexpected source revision: $actual" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V600 runtime and run cross-platform API contracts
+        working-directory: private-source
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tests/test_practical_strategy_diagnostics_v600.py
+          python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_eodhd_intraday_archive_v1.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597_api.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
