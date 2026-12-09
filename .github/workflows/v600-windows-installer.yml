@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="95441eef7416f4b60ec66d5ffc6d5cb565950e7c"
+          expected="95441eef7414f6b40ec66d5ffc6d5cb565950e7c"
           test "$actual" = "$expected"
           echo "VERIFIED_SOURCE_SHA=$actual" >> "$GITHUB_STEP_SUMMARY"
 
@@ -235,7 +235,7 @@ jobs:
           name: MarketAnalysis AI V610 — Twelve Data Credential Verification Fix
           body: |
             Windows installer built from exact merged private MarketAnalysis_AI source commit:
-            95441eef7416f4b60ec66d5ffc6d5cb565950e7c
+            95441eef7414f6b40ec66d5ffc6d5cb565950e7c
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
