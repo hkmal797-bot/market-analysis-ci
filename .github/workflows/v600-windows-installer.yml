@@ -1,4 +1,5 @@
 name: V614 Windows installer from exact MarketAnalysis_AI source
+# V614 release build uses the merged private source SHA pinned below.
 
 on:
   workflow_dispatch:
