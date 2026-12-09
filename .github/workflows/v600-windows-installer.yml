@@ -55,8 +55,9 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v603.py tools/strategy_candidate_diagnostics_v584.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v603.py tests/test_strategy_candidate_diagnostics_v584.py
-          python -m unittest discover -s tests -p "test_adaptive_strategy_research_v603.py" -v
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v603.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_intelligence_v603.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
@@ -81,13 +82,16 @@ jobs:
           if (!$system.Contains("advanced-system-controls")) { throw "Advanced system controls are not tucked away" }
           if ($library -match 'V589 Soft Pastel' -or $system -match 'V589 Soft Pastel') { throw "Legacy pastel override remains" }
           $service = Get-Content "tools/practical_strategy_diagnostics_v600.py" -Raw
-          if (!$service.Contains("build_adaptive_strategy_research_v603")) { throw "V603 comparison integration is missing" }
+          if (!$service.Contains("build_adaptive_strategy_research_v602")) { throw "V603 comparison integration is missing" }
           if (!$library.Contains("trade_close_explanation") -or !$library.Contains("walk_forward_unavailable_reason")) { throw "V603 transparent results are missing" }
           if (!$library.Contains("market_evidence_v603")) { throw "V603 market evidence is not shown in practical research results" }
-          $adaptive = Get-Content "tools/adaptive_strategy_research_v603.py" -Raw
+          $adaptive = Get-Content "tools/adaptive_strategy_research_v602.py" -Raw
           foreach ($required in @('"MOMENTUM"', '"MEAN_REVERSION"', '"MOVING_AVERAGE_CROSS"', '"ZERO_COMPLETED_TRADES"', '"NOT_EVALUATED"', '"NO_STRATEGY_SELECTED_INSUFFICIENT_EVIDENCE"', '"strategy_exit_round_trips"', '"sample_end_liquidations"', '"unique_holdout_interval_count"', '"candidate_window_evaluation_count"', '"selection_performed": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
             if (!$adaptive.Contains($required)) { throw "V603 research-only boundary missing: $required" }
           }
+          $evidence = Get-Content "tools/market_evidence_intelligence_v603.py" -Raw
+          if (!$evidence.Contains("MARKET_EVIDENCE_INTELLIGENCE_V603") -or !$evidence.Contains("NOT_RECONCILED")) { throw "V603 evidence quality layer is missing" }
+          if (!$evidence.Contains("paper_order_submission_enabled") -or !$evidence.Contains("live_trading_enabled")) { throw "V603 research-only boundaries are missing" }
           $simulator = Get-Content "tools/strategy_candidate_diagnostics_v584.py" -Raw
           if (!$simulator.Contains("SAMPLE_END_LIQUIDATION") -or !$simulator.Contains("close_reason_counts")) { throw "V603 simulation close accounting is missing" }
 
@@ -122,14 +126,17 @@ jobs:
             "../package/apps/research-command-center/strategy-library.html",
             "../package/apps/research-command-center/system-center.html",
             "../package/tools/practical_strategy_diagnostics_v600.py",
-            "../package/tools/adaptive_strategy_research_v603.py",
+            "../package/tools/adaptive_strategy_research_v602.py",
+            "../package/tools/market_evidence_intelligence_v603.py",
+            "../package/tests/test_market_evidence_intelligence_v603.py",
+            "../package/docs/architecture/MARKET_EVIDENCE_REGIME_INTELLIGENCE_V603.md",
             "../package/tools/strategy_candidate_diagnostics_v584.py",
             "../package/tools/strategy_candidate_review_queue_v583.py",
             "../package/tools/eodhd_intraday_import_v597.py",
             "../package/src/ma_engine/eodhd_intraday_adapter_v1.py",
             "../package/src/ma_engine/eodhd_intraday_archive_v1.py",
             "../package/tests/test_practical_strategy_diagnostics_v600.py",
-            "../package/tests/test_adaptive_strategy_research_v603.py",
+            "../package/tests/test_adaptive_strategy_research_v602.py",
             "../package/tests/test_strategy_candidate_diagnostics_v584.py",
             "../package/docs/architecture/ADAPTIVE_STRATEGY_RESEARCH_V601.md",
             "../package/tests/test_v599_historical_intake_workspace.py",
