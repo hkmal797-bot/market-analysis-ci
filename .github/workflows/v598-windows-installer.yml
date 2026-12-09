@@ -1,4 +1,5 @@
 name: V598 Windows installer from exact private source
+# Re-trigger build after workflow registration
 
 on:
   workflow_dispatch:
