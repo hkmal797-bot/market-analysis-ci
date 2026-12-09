@@ -1,18 +1,14 @@
-name: V614 Windows installer from exact MarketAnalysis_AI source
-# V614 release build uses the merged private source SHA pinned below.
+name: V615 Windows installer from exact MarketAnalysis_AI source
+# V615 release build uses the exact merged private source SHA pinned below.
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/v600-windows-installer.yml"
 
 permissions:
   contents: write
 
 concurrency:
-  group: v614-windows-installer
+  group: v615-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -38,7 +34,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="3a645d83fe26988d2c9b1755aeb5662dfd02e8ae"
+          expected="ecc625a9eeafeb7b368403ac984c105656e726a3"
           test "$actual" = "$expected"
           echo "VERIFIED_SOURCE_SHA=$actual" >> "$GITHUB_STEP_SUMMARY"
 
@@ -56,13 +52,14 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/twelvedata_research_pipeline_v611.py tests/test_twelvedata_pipeline_v611.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/multi_session_adaptive_selection_v606.py tools/strategy_candidate_diagnostics_v584.py tools/multi_session_csv_research_v607.py tools/twelvedata_credential_vault_v608.py tools/twelvedata_intraday_import_v608.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_local_server_v608.py tests/test_twelvedata_readiness_ui_v609.py tests/test_multi_session_csv_research_v607.py tests/test_intraday_market_data_intake_api_v1.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_multi_session_adaptive_selection_v606.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m py_compile tools/nasdaq_session_reconciliation_v615.py tests/test_nasdaq_session_reconciliation_v615.py tools/local_server.py tools/twelvedata_research_pipeline_v611.py tests/test_twelvedata_pipeline_v611.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/multi_session_adaptive_selection_v606.py tools/strategy_candidate_diagnostics_v584.py tools/multi_session_csv_research_v607.py tools/twelvedata_credential_vault_v608.py tools/twelvedata_intraday_import_v608.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_local_server_v608.py tests/test_twelvedata_readiness_ui_v609.py tests/test_multi_session_csv_research_v607.py tests/test_intraday_market_data_intake_api_v1.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_multi_session_adaptive_selection_v606.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
           python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
           python -m unittest discover -s tests -p "test_market_evidence_intelligence_v603.py" -v
           python -m unittest discover -s tests -p "test_regime_aware_research_routing_v604.py" -v
           python -m unittest discover -s tests -p "test_multi_session_adaptive_selection_v606.py" -v
           python -m unittest discover -s tests -p "test_intraday_market_data_intake_api_v1.py" -v
           python -m unittest discover -s tests -p "test_multi_session_csv_research_v607.py" -v
+          python -m unittest discover -s tests -p "test_nasdaq_session_reconciliation_v615.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_local_server_v608.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_local_server_v610.py" -v
@@ -115,8 +112,11 @@ jobs:
           if (!$server.Contains("/api/practical-research/multi-session-csv-v607")) { throw "V607 local API route is missing" }
           if (!$server.Contains("/api/twelvedata/intraday/import-v608") -or !$server.Contains("TemporaryDirectory(prefix=`"marketanalysis-twelvedata-v608-`"")) { throw "V608 temporary research bridge is missing" }
           $v607 = Get-Content "tools/multi_session_csv_research_v607.py" -Raw
-          if (!$v607.Contains("provider_session_gate_v613") -or !$v607.Contains("SELECTION_WITHHELD_SESSION_COVERAGE_UNRECONCILED")) { throw "V613 pre-hash session-gate integration is missing" }
-          if (!$v607.Contains("report_sha256")) { throw "V613 report hash/archive binding is missing" }
+          if (!$v607.Contains("provider_session_gate_v613") -or !$v607.Contains("provider_session_gate_v615") -or !$v607.Contains("SELECTION_WITHHELD_SESSION_COVERAGE_UNRECONCILED")) { throw "V615 pre-hash session-gate integration is missing" }
+          if (!$v607.Contains("NASDAQ_SESSION_GRID_RECONCILED") -or !$v607.Contains("report_sha256")) { throw "V615 session proof/report hash binding is missing" }
+          $calendar = Get-Content "tools/nasdaq_session_reconciliation_v615.py" -Raw
+          foreach ($required in @("NASDAQ_US_EQUITY_2026_2027", "2026-11-27", "2027-11-26", "COMPLETE_EXPECTED_5M_GRID", "calendar_snapshot_sha256")) { if (!$calendar.Contains($required)) { throw "V615 NASDAQ calendar contract missing: $required" } }
+          if (!$v608.Contains("23:59:59") -or !$v608.Contains("reconcile_nasdaq_session_coverage_v615")) { throw "V615 Twelve Data end-date/session reconciliation fix is missing" }
           $v611 = Get-Content "tools/twelvedata_research_pipeline_v611.py" -Raw
           foreach ($required in @('TWELVE_DATA_RESEARCH_JOB_V611', 'CREDENTIAL_CHECK', 'PROVIDER_FETCH', 'MULTI_SESSION_RESEARCH', 'ARCHIVING', 'COMPLETED', 'TemporaryDirectory(prefix="marketanalysis-twelvedata-v611-"', 'request_sha256', 'dataset_admitted', 'paper_order_submission_enabled', 'live_trading_enabled')) { if (!$v611.Contains($required)) { throw "V611 background pipeline contract missing: $required" } }
           if (!$server.Contains("/api/twelvedata/research-jobs/latest") -or !$server.Contains("twelvedata_research_job_request_v611")) { throw "V611 background job HTTP routes are missing" }
@@ -172,6 +172,9 @@ jobs:
             "../package/tools/multi_session_csv_research_v607.py",
             "../package/tools/twelvedata_credential_vault_v608.py",
             "../package/tools/twelvedata_intraday_import_v608.py",
+            "../package/tools/nasdaq_session_reconciliation_v615.py",
+            "../package/tests/test_nasdaq_session_reconciliation_v615.py",
+            "../package/docs/architecture/NASDAQ_SESSION_RECONCILIATION_V615.md",
             "../package/tests/test_twelvedata_intraday_import_v608.py",
             "../package/tests/test_twelvedata_local_server_v608.py",
             "../package/tests/test_twelvedata_local_server_v610.py",
@@ -208,7 +211,7 @@ jobs:
           )
           foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V614 installer
+      - name: Compile V615 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -217,56 +220,50 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V614_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V614_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V614_Setup.exe" | Set-Content "MarketAnalysis_AI_V614_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V615_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V615_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V615_Setup.exe" | Set-Content "MarketAnalysis_AI_V615_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V614_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V615_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V614 installer artifact
+      - name: Upload V615 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V614_Windows_Installer
+          name: MarketAnalysis_AI_V615_Windows_Installer
           path: |
-            MarketAnalysis_AI_V614_Setup.exe
-            MarketAnalysis_AI_V614_Setup.exe.sha256
+            MarketAnalysis_AI_V615_Setup.exe
+            MarketAnalysis_AI_V615_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V614 installer release
+      - name: Publish V615 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v614-build-1
+          tag_name: marketanalysis-ai-v615-build-1
           target_commitish: main
-          name: MarketAnalysis AI V614 — Temporary Intake Lifetime Fix
+          name: MarketAnalysis AI V615 — NASDAQ Session Reconciliation
           body: |
-            Windows installer built from exact merged private MarketAnalysis_AI source commit:
-            3a645d83fe26988d2c9b1755aeb5662dfd02e8ae
+            Windows installer built from the exact merged private MarketAnalysis_AI source commit:
+            ecc625a9eeafeb7b368403ac984c105656e726a3
 
-            Adds V613 Twelve Data session-window reconciliation. The requested provider date range is compared with the bundled XNYS trading-date snapshot as a reference proxy only; the report identifies missing expected proxy dates, confirms whether the requested final date appeared, and flags shortened-session-shaped dates such as a 42-bar day without asserting that an official NASDAQ early-close calendar was verified. Because XNYS is not authenticated NASDAQ calendar authority, adaptive shortlists remain withheld. The gate is applied before the V607 report digest and archive write, preserving report-hash consistency.
+            V615 delivers one consolidated reliability milestone:
+            - Adds pinned official Nasdaq U.S. equity session calendars for 2026 and 2027, including published holidays and early closes.
+            - Reconciles every expected 5-minute regular-session bar against the exact New York session grid. November 27, 2026 and November 26, 2027 are recognized as valid 1:00 p.m. ET early closes (42 bars), not missing-data anomalies.
+            - Corrects Twelve Data's end_date parameter to include 23:59:59 UTC on the requested final date, avoiding an unintended midnight upper bound while retaining one provider request.
+            - Retains the V614 fix: temporary raw intake remains available throughout the real V607 evaluation, then is deleted after the report is archived.
 
-            Adds V605 multi-session candidate evaluation across deduplicated UTC-date buckets and V606 regime-adaptive research shortlisting with explicit abstention. UTC dates remain provisional until exchange-session reconciliation. Existing unknown source/rights/admission remain unknown.
+            A complete NASDAQ session grid clears only the session-coverage gate and permits evidence-based research shortlisting. It does not verify provider authenticity, Twelve Data Basic usage rights, corporate-action completeness, or dataset admission. Strategy approval/selection remains separate.
 
-            Adds V607 local multi-session CSV research. Users can import one lawfully obtained 5-minute OHLCV CSV from the Strategy Library; the existing immutable local intake verifies and archives its bytes and normalized bars. V607 replays the same pending three-family candidate definitions over UTC-date buckets, excludes the newest date from historical adaptive-selection evidence, and requires five prior dates (six eligible dates total) before the historical threshold is met. One run is bounded to the latest 120 eligible date buckets. Source authenticity, rights, exchange-session reconciliation and corporate-action completeness remain unknown; local CSV intake does not admit a dataset. Any V606 shortlist remains research-priority only.
-
-            Research-only. No provider or broker request is made by this CSV research action. API units consumed: zero. Paper order submission and Live trading remain disabled.
-            
-            Adds V608 optional Twelve Data Basic local historical research with V609 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
-            
-            V610 fixed secure credential save/read-back and local status reporting. V611 replaced the long synchronous browser request with a local background research worker and independent progress/status routes. V612 fixes Twelve Data listing identity: recognized NASDAQ segment MICs (XNGS, XNMS, XNCM) are reconciled to their XNAS operating MIC while the exact provider MIC is retained in imported rows and reports. V613 compares the requested date window against the XNYS calendar only as a reference proxy, reports missing expected dates and shortened-session-shaped days, and withholds adaptive shortlists until NASDAQ session-calendar authority is verified. The provider-session gate is included before V607 report hashing and immutable archival, so the archived report and its SHA-256 bind the same withheld decision. Raw OHLCV remains temporary and is purged after evaluation. V614 fixes a background-worker lifetime defect that had deleted the temporary V607 intake before the replay could read it. The intake now remains available until V607 finishes, then is purged; the regression suite executes the real V607 engine on a deterministic six-date fixture, checks the missing-session gate and archive digest, and confirms temporary files are removed. This does not admit data or permit strategy selection.
-
-            The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The worker requires explicit user action and does not promote source rights or dataset admission. Source authenticity, legal rights and completeness remain unverified. Strategy approval and selection remain false. Paper order submission and Live trading remain disabled. Existing EODHD and manual CSV paths remain unchanged.
-            
-            Research-only. No broker API is contacted. Strategy approval/selection is not implied. Paper order submission and Live trading remain disabled.
+            Twelve Data Basic remains limited to personal/internal non-commercial research. Raw OHLCV remains temporary and is purged after evaluation. No broker API is contacted. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V614_Setup.exe
-            MarketAnalysis_AI_V614_Setup.exe.sha256
+            MarketAnalysis_AI_V615_Setup.exe
+            MarketAnalysis_AI_V615_Setup.exe.sha256
           fail_on_unmatched_files: true
