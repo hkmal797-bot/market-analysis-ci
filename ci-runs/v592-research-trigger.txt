@@ -1,1 +1,1 @@
-V596 exact-source verification retry after corrected pin
+V596 merged-main SHA validation
