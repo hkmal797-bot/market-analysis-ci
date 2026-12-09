@@ -1,4 +1,4 @@
-name: V603 Windows installer from exact merged MarketAnalysis_AI source
+name: V604 Windows installer from exact merged MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v603-windows-installer
+  group: v604-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 3116a266e5837519cf5e0c69182637a54405a328
+          ref: c7dc291870f624b3cef54e7637fb77781b108cf7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "3116a266e5837519cf5e0c69182637a54405a328"
+          $expected = "c7dc291870f624b3cef54e7637fb77781b108cf7"
           if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -49,15 +49,15 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Validate V603 practical research contracts
+      - name: Validate V604 practical research contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v603.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v604.py tools/strategy_candidate_diagnostics_v584.py tests/test_market_evidence_intelligence_v604.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
           python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
-          python -m unittest discover -s tests -p "test_market_evidence_intelligence_v603.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_intelligence_v604.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
@@ -82,18 +82,18 @@ jobs:
           if (!$system.Contains("advanced-system-controls")) { throw "Advanced system controls are not tucked away" }
           if ($library -match 'V589 Soft Pastel' -or $system -match 'V589 Soft Pastel') { throw "Legacy pastel override remains" }
           $service = Get-Content "tools/practical_strategy_diagnostics_v600.py" -Raw
-          if (!$service.Contains("build_adaptive_strategy_research_v602")) { throw "V603 comparison integration is missing" }
-          if (!$library.Contains("trade_close_explanation") -or !$library.Contains("walk_forward_unavailable_reason")) { throw "V603 transparent results are missing" }
-          if (!$library.Contains("market_evidence_v603")) { throw "V603 market evidence is not shown in practical research results" }
+          if (!$service.Contains("build_adaptive_strategy_research_v602")) { throw "V604 comparison integration is missing" }
+          if (!$library.Contains("trade_close_explanation") -or !$library.Contains("walk_forward_unavailable_reason")) { throw "V604 transparent results are missing" }
+          if (!$library.Contains("market_evidence_v604")) { throw "V604 market evidence is not shown in practical research results" }
           $adaptive = Get-Content "tools/adaptive_strategy_research_v602.py" -Raw
           foreach ($required in @('"MOMENTUM"', '"MEAN_REVERSION"', '"MOVING_AVERAGE_CROSS"', '"ZERO_COMPLETED_TRADES"', '"NOT_EVALUATED"', '"NO_STRATEGY_SELECTED_INSUFFICIENT_EVIDENCE"', '"strategy_exit_round_trips"', '"sample_end_liquidations"', '"unique_holdout_interval_count"', '"candidate_window_evaluation_count"', '"selection_performed": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
-            if (!$adaptive.Contains($required)) { throw "V603 research-only boundary missing: $required" }
+            if (!$adaptive.Contains($required)) { throw "V604 research-only boundary missing: $required" }
           }
-          $evidence = Get-Content "tools/market_evidence_intelligence_v603.py" -Raw
-          if (!$evidence.Contains("MARKET_EVIDENCE_INTELLIGENCE_V603") -or !$evidence.Contains("NOT_RECONCILED")) { throw "V603 evidence quality layer is missing" }
-          if (!$evidence.Contains("paper_order_submission_enabled") -or !$evidence.Contains("live_trading_enabled")) { throw "V603 research-only boundaries are missing" }
+          $evidence = Get-Content "tools/market_evidence_intelligence_v604.py" -Raw
+          if (!$evidence.Contains("MARKET_EVIDENCE_INTELLIGENCE_V604") -or !$evidence.Contains("NOT_RECONCILED")) { throw "V604 evidence quality layer is missing" }
+          if (!$evidence.Contains("paper_order_submission_enabled") -or !$evidence.Contains("live_trading_enabled")) { throw "V604 research-only boundaries are missing" }
           $simulator = Get-Content "tools/strategy_candidate_diagnostics_v584.py" -Raw
-          if (!$simulator.Contains("SAMPLE_END_LIQUIDATION") -or !$simulator.Contains("close_reason_counts")) { throw "V603 simulation close accounting is missing" }
+          if (!$simulator.Contains("SAMPLE_END_LIQUIDATION") -or !$simulator.Contains("close_reason_counts")) { throw "V604 simulation close accounting is missing" }
 
           foreach ($required in @('"source_authenticity": "UNKNOWN"', '"data_rights": "UNKNOWN"', '"dataset_admitted": False', '"paper_order_submission_enabled": False', '"live_trading_enabled": False')) {
             if (!$service.Contains($required)) { throw "V600 research-only boundary missing: $required" }
@@ -118,7 +118,7 @@ jobs:
         working-directory: private-source
         run: |
           New-Item -ItemType Directory -Force -Path ../package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v603-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v604-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C ../package
           $required = @(
@@ -127,9 +127,9 @@ jobs:
             "../package/apps/research-command-center/system-center.html",
             "../package/tools/practical_strategy_diagnostics_v600.py",
             "../package/tools/adaptive_strategy_research_v602.py",
-            "../package/tools/market_evidence_intelligence_v603.py",
-            "../package/tests/test_market_evidence_intelligence_v603.py",
-            "../package/docs/architecture/MARKET_EVIDENCE_REGIME_INTELLIGENCE_V603.md",
+            "../package/tools/market_evidence_intelligence_v604.py",
+            "../package/tests/test_market_evidence_intelligence_v604.py",
+            "../package/docs/architecture/MARKET_EVIDENCE_REGIME_INTELLIGENCE_V604.md",
             "../package/tools/strategy_candidate_diagnostics_v584.py",
             "../package/tools/strategy_candidate_review_queue_v583.py",
             "../package/tools/eodhd_intraday_import_v597.py",
@@ -145,9 +145,9 @@ jobs:
             "../package/tools/launch_local.py",
             "../package/tools/local_server.py"
           )
-          foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V603 package file missing: $item" } }
+          foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V603 installer
+      - name: Compile V604 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -156,44 +156,44 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V603_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V603_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V603_Setup.exe" | Set-Content "MarketAnalysis_AI_V603_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V604_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V604_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V604_Setup.exe" | Set-Content "MarketAnalysis_AI_V604_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V603_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V604_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V603 installer artifact
+      - name: Upload V604 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V603_Windows_Installer
+          name: MarketAnalysis_AI_V604_Windows_Installer
           path: |
-            MarketAnalysis_AI_V603_Setup.exe
-            MarketAnalysis_AI_V603_Setup.exe.sha256
+            MarketAnalysis_AI_V604_Setup.exe
+            MarketAnalysis_AI_V604_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V603 installer release
+      - name: Publish V604 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v603-build-1
+          tag_name: marketanalysis-ai-v604-build-1
           target_commitish: main
-          name: MarketAnalysis AI V603 — Market Evidence & Regime Intelligence
+          name: MarketAnalysis AI V604 — Market Evidence & Regime Intelligence
           body: |
             Windows installer built from exact merged MarketAnalysis_AI source commit:
-            3116a266e5837519cf5e0c69182637a54405a328
+            c7dc291870f624b3cef54e7637fb77781b108cf7
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
             Research-only. No provider request is made by the diagnostic action. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V603_Setup.exe
-            MarketAnalysis_AI_V603_Setup.exe.sha256
+            MarketAnalysis_AI_V604_Setup.exe
+            MarketAnalysis_AI_V604_Setup.exe.sha256
           fail_on_unmatched_files: true
