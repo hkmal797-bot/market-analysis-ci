@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="ecc625a9eeafeb7b368403ac984c105656e726a3"
+          expected="981d915565fba3affae6fb505638721795bcf263"
           test "$actual" = "$expected"
           echo "VERIFIED_SOURCE_SHA=$actual" >> "$GITHUB_STEP_SUMMARY"
 
@@ -252,7 +252,7 @@ jobs:
           name: MarketAnalysis AI V615 — NASDAQ Session Reconciliation
           body: |
             Windows installer built from the exact merged private MarketAnalysis_AI source commit:
-            ecc625a9eeafeb7b368403ac984c105656e726a3
+            981d915565fba3affae6fb505638721795bcf263
 
             V615 delivers one consolidated reliability milestone:
             - Adds pinned official Nasdaq U.S. equity session calendars for 2026 and 2027, including published holidays and early closes.
