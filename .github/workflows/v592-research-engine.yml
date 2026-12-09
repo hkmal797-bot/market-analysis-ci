@@ -1,4 +1,4 @@
-name: V596 admitted market evidence research validation
+name: V597 bounded SPY intraday research validation
 
 on:
   workflow_dispatch:
@@ -18,19 +18,19 @@ jobs:
     steps:
       - name: Checkout CI workflow
         uses: actions/checkout@v4
-      - name: Checkout exact V596 private source
+      - name: Checkout exact V597 private source
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 8eda3d9bd54ac7cac66475492b9fdd63bd854b2f
+          ref: 420546e31e9a06f6f8f0a8f222da214075740097
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify exact V596 source revision
+      - name: Verify exact V597 source revision
         working-directory: private-source
         run: |
-          test "$(git rev-parse HEAD)" = "8eda3d9bd54ac7cac66475492b9fdd63bd854b2f"
+          test "$(git rev-parse HEAD)" = "420546e31e9a06f6f8f0a8f222da214075740097"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
@@ -45,6 +45,7 @@ jobs:
           python -m py_compile tools/strategy_cost_regime_robustness_v594.py
           python -m py_compile tools/integrated_synthetic_robustness_v595.py
           python -m py_compile tools/admitted_market_evidence_research_v596.py
+          python -m py_compile tools/eodhd_intraday_import_v597.py
           python -m py_compile tools/local_server.py
       - name: Run integrated regime and strategy research suites
         working-directory: private-source
@@ -60,6 +61,11 @@ jobs:
           python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
           python -m unittest discover -s tests -p "test_integrated_synthetic_robustness_v595.py" -v
           python -m unittest discover -s tests -p "test_admitted_market_evidence_research_v596.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597_api.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_adapter_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_sync_v2.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_intraday_supervisor_api_v1.py" -v
           python -m unittest discover -s tests -p "test_strategy_catalog_import_service_v1.py" -v
           python -m unittest discover -s tests -p "test_strategy_catalog_evaluation_bridge_v201.py" -v
           python -m unittest discover -s tests -p "test_adaptive_research_suite_http_v211_v214.py" -v
