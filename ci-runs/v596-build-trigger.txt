@@ -1,0 +1,1 @@
+Build MarketAnalysis AI V596 Windows installer from merged main source.
