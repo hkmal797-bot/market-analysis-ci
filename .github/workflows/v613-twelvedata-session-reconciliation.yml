@@ -1,4 +1,5 @@
 name: V614 Twelve Data temporary intake lifetime — exact private source
+# PR validation branch marker: validate the pinned V614 private-source commit before merge.
 
 on:
   push:
