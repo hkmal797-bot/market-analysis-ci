@@ -1,4 +1,4 @@
-name: V608 Windows installer from exact MarketAnalysis_AI source
+name: V609 Windows installer from exact MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v608-windows-installer
+  group: v609-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -192,7 +192,7 @@ jobs:
           )
           foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V607 installer
+      - name: Compile V609 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -201,36 +201,36 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V608_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V608_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V608_Setup.exe" | Set-Content "MarketAnalysis_AI_V608_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V609_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V609_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V609_Setup.exe" | Set-Content "MarketAnalysis_AI_V609_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V608_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V609_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V608 installer artifact
+      - name: Upload V609 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V608_Windows_Installer
+          name: MarketAnalysis_AI_V609_Windows_Installer
           path: |
-            MarketAnalysis_AI_V608_Setup.exe
-            MarketAnalysis_AI_V608_Setup.exe.sha256
+            MarketAnalysis_AI_V609_Setup.exe
+            MarketAnalysis_AI_V609_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V608 installer release
+      - name: Publish V609 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v608-build-1
+          tag_name: marketanalysis-ai-v609-build-1
           target_commitish: main
-          name: MarketAnalysis AI V608 — Free Local Historical Research Bridge
+          name: MarketAnalysis AI V609 — Twelve Data Readiness Fix
           body: |
             Windows installer built from exact merged private MarketAnalysis_AI source commit:
             e81603245a0b14510b10bcccf2ad5a0ac623355f
@@ -243,12 +243,12 @@ jobs:
 
             Research-only. No provider or broker request is made by this CSV research action. API units consumed: zero. Paper order submission and Live trading remain disabled.
             
-            Adds V608 optional Twelve Data Basic local historical research. The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
+            Adds V608 optional Twelve Data Basic local historical research with V609 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
             
             The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The build requires an explicit user acknowledgement and does not promote source rights or dataset admission. Existing EODHD and manual CSV paths remain unchanged.
             
             Research-only. No broker API is contacted. Strategy approval/selection is not implied. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V608_Setup.exe
-            MarketAnalysis_AI_V608_Setup.exe.sha256
+            MarketAnalysis_AI_V609_Setup.exe
+            MarketAnalysis_AI_V609_Setup.exe.sha256
           fail_on_unmatched_files: true
