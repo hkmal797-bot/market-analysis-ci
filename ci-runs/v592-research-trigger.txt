@@ -1,1 +1,1 @@
-V597 exact-source validation for MarketAnalysis_AI commit 420546e31e9a06f6f8f0a8f222da214075740097
+V597 diagnostic API validation 13ecad79734b0c989f9a60cb19f82f788faa55cc
