@@ -1,4 +1,4 @@
-name: V609 Windows installer from exact MarketAnalysis_AI source
+name: V610 Windows installer from exact MarketAnalysis_AI source
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: v609-windows-installer
+  group: v610-windows-installer
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e81603245a0b14510b10bcccf2ad5a0ac623355f
+          ref: 95441eef7416f4b60ec66d5ffc6d5cb565950e7c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "e81603245a0b14510b10bcccf2ad5a0ac623355f"
+          $expected = "95441eef7416f4b60ec66d5ffc6d5cb565950e7c"
           if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
           "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -55,7 +55,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/multi_session_adaptive_selection_v606.py tools/strategy_candidate_diagnostics_v584.py tools/multi_session_csv_research_v607.py tools/twelvedata_credential_vault_v608.py tools/twelvedata_intraday_import_v608.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_local_server_v608.py tests/test_twelvedata_readiness_ui_v609.py tests/test_multi_session_csv_research_v607.py tests/test_intraday_market_data_intake_api_v1.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_multi_session_adaptive_selection_v606.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
+          python -m py_compile tools/local_server.py tools/practical_strategy_diagnostics_v600.py tools/adaptive_strategy_research_v602.py tools/market_evidence_intelligence_v603.py tools/regime_aware_research_routing_v604.py tools/multi_session_adaptive_selection_v606.py tools/strategy_candidate_diagnostics_v584.py tools/multi_session_csv_research_v607.py tools/twelvedata_credential_vault_v608.py tools/twelvedata_intraday_import_v608.py tests/test_twelvedata_intraday_import_v608.py tests/test_twelvedata_local_server_v608.py tests/test_twelvedata_readiness_ui_v610.py tests/test_multi_session_csv_research_v607.py tests/test_intraday_market_data_intake_api_v1.py tests/test_market_evidence_intelligence_v603.py tests/test_regime_aware_research_routing_v604.py tests/test_multi_session_adaptive_selection_v606.py tests/test_practical_strategy_diagnostics_v600.py tests/test_adaptive_strategy_research_v602.py tests/test_strategy_candidate_diagnostics_v584.py
           python -m unittest discover -s tests -p "test_adaptive_strategy_research_v602.py" -v
           python -m unittest discover -s tests -p "test_market_evidence_intelligence_v603.py" -v
           python -m unittest discover -s tests -p "test_regime_aware_research_routing_v604.py" -v
@@ -64,7 +64,8 @@ jobs:
           python -m unittest discover -s tests -p "test_multi_session_csv_research_v607.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_local_server_v608.py" -v
-          python -m unittest discover -s tests -p "test_twelvedata_readiness_ui_v609.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_local_server_v610.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_readiness_ui_v610.py" -v
           python -m unittest discover -s tests -p "test_practical_strategy_diagnostics_v600.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_diagnostics_v584.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_review_queue_v583.py" -v
@@ -98,7 +99,7 @@ jobs:
             if (!$library.Contains($required)) { throw "V607 CSV workflow is missing: $required" }
           }
           $v608ui = Get-Content "apps/research-command-center/strategy-library.html" -Raw
-          foreach ($required in @("Save the Twelve Data key securely in this app", "confirm personal, non-commercial use", "confirm temporary raw-data handling", "choose at least 6 calendar days", "choose no more than 45 calendar days", "tdRun.disabled=missing.length>0")) { if (!$v608ui.Contains($required)) { throw "V609 Twelve Data readiness guidance missing: $required" } }
+          foreach ($required in @("Save the Twelve Data key securely in this app", "confirm personal, non-commercial use", "confirm temporary raw-data handling", "choose at least 6 calendar days", "choose no more than 45 calendar days", "tdRun.disabled=missing.length>0")) { if (!$v608ui.Contains($required)) { throw "V610 Twelve Data readiness guidance missing: $required" } }
           foreach ($required in @('id="twelvedata-v608"', '/api/twelvedata/credentials/save', '/api/twelvedata/intraday/import-v608')) { if (!$v608ui.Contains($required)) { throw "V608 dashboard workflow missing: $required" } }
           $v608 = Get-Content "tools/twelvedata_intraday_import_v608.py" -Raw
           foreach ($required in @('TWELVE_DATA_INTRADAY_IMPORT_RESULT_V608', 'LOCAL_DAILY_REQUEST_CAP', 'XNYSCalendarProviderV1', 'dataset_admitted')) { if (!$v608.Contains($required)) { throw "V608 data contract missing: $required" } }
@@ -165,6 +166,7 @@ jobs:
             "../package/tools/twelvedata_intraday_import_v608.py",
             "../package/tests/test_twelvedata_intraday_import_v608.py",
             "../package/tests/test_twelvedata_local_server_v608.py",
+            "../package/tests/test_twelvedata_local_server_v610.py",
             "../package/docs/architecture/TWELVE_DATA_LOCAL_RESEARCH_BRIDGE_V608.md",
             "../package/tests/test_multi_session_csv_research_v607.py",
             "../package/tests/test_intraday_market_data_intake_api_v1.py",
@@ -192,7 +194,7 @@ jobs:
           )
           foreach ($item in $required) { if (!(Test-Path $item)) { throw "Required V604 package file missing: $item" } }
 
-      - name: Compile V609 installer
+      - name: Compile V610 installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -201,39 +203,39 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V203_Setup.exe"
           if (!(Test-Path $installer)) { throw "Installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V609_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V609_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V609_Setup.exe" | Set-Content "MarketAnalysis_AI_V609_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V610_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V610_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V610_Setup.exe" | Set-Content "MarketAnalysis_AI_V610_Setup.exe.sha256"
           }
 
       - name: Verify installer
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V609_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V610_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           $hash = (Get-FileHash $file.FullName -Algorithm SHA256).Hash
           "Installer: $($file.Length) bytes" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
           "SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
-      - name: Upload V609 installer artifact
+      - name: Upload V610 installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V609_Windows_Installer
+          name: MarketAnalysis_AI_V610_Windows_Installer
           path: |
-            MarketAnalysis_AI_V609_Setup.exe
-            MarketAnalysis_AI_V609_Setup.exe.sha256
+            MarketAnalysis_AI_V610_Setup.exe
+            MarketAnalysis_AI_V610_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
 
-      - name: Publish V609 installer release
+      - name: Publish V610 installer release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: marketanalysis-ai-v609-build-1
+          tag_name: marketanalysis-ai-v610-build-1
           target_commitish: main
-          name: MarketAnalysis AI V609 — Twelve Data Readiness Fix
+          name: MarketAnalysis AI V610 — Twelve Data Credential Verification Fix
           body: |
             Windows installer built from exact merged private MarketAnalysis_AI source commit:
-            e81603245a0b14510b10bcccf2ad5a0ac623355f
+            95441eef7416f4b60ec66d5ffc6d5cb565950e7c
 
             Adds sample-structure quality checks and multi-horizon market-regime context to the practical research report, reusing the existing V487 classifier. Timestamp gaps remain unreconciled until exchange-session evidence is available. The same local 5-minute sample and $50 virtual research sandbox are used. Candidate definitions remain pending and unapproved. Source authenticity, data rights, and dataset admission are not promoted by this workflow.
 
@@ -243,12 +245,12 @@ jobs:
 
             Research-only. No provider or broker request is made by this CSV research action. API units consumed: zero. Paper order submission and Live trading remain disabled.
             
-            Adds V608 optional Twelve Data Basic local historical research with V609 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
+            Adds V608 optional Twelve Data Basic local historical research with V610 dynamic readiness guidance. The Strategy Library now identifies missing prerequisites instead of showing a generic readiness error.  The user explicitly stores their own API key in Windows Credential Manager and starts one bounded U.S. 5-minute history request. The importer requests UTC timestamps, checks the listing venue and pinned XNYS trading-date / regular-hours bounds, normalizes the bars into the V607 contract, and runs the existing multi-session evaluator. At least six exchange dates and 20 bars per date are required. Full interval continuity, early-close completeness, halts, corporate actions, source authenticity and legal rights remain unverified. A local hash-chained guard caps this importer at 20 requests per UTC day; provider credit cost is not assumed. Raw OHLCV is held only in a temporary local intake and removed after V607 evaluation; the report and digests remain archived.
             
-            The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The build requires an explicit user acknowledgement and does not promote source rights or dataset admission. Existing EODHD and manual CSV paths remain unchanged.
+            V610 fixes the local credential status route and requires secure credential save to be read back and verified before the UI reports readiness. The API key is never returned in the save response. The Twelve Data Basic free tier is for personal/internal non-commercial use only. It is not a commercial-use or redistribution license. The build requires an explicit user acknowledgement and does not promote source rights or dataset admission. Existing EODHD and manual CSV paths remain unchanged.
             
             Research-only. No broker API is contacted. Strategy approval/selection is not implied. Paper order submission and Live trading remain disabled.
           files: |
-            MarketAnalysis_AI_V609_Setup.exe
-            MarketAnalysis_AI_V609_Setup.exe.sha256
+            MarketAnalysis_AI_V610_Setup.exe
+            MarketAnalysis_AI_V610_Setup.exe.sha256
           fail_on_unmatched_files: true
