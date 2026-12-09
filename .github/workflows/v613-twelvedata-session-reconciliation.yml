@@ -87,7 +87,10 @@ jobs:
           assert 'missing_expected_session_dates_proxy' in source
           assert 'POSSIBLE_EARLY_CLOSE_OR_MISSING_BARS' in source
           pipeline = Path("tools/twelvedata_research_pipeline_v611.py").read_text(encoding="utf-8")
-          assert 'SELECTION_WITHHELD_SESSION_COVERAGE_UNRECONCILED' in pipeline
-          assert 'candidate_shortlist_permitted' in pipeline
-          print("V613_SESSION_COVERAGE_AND_RESEARCH_BOUNDARIES=PASS")
+          assert 'provider_session_gate_v613=session_gate' in pipeline
+          v607 = Path("tools/multi_session_csv_research_v607.py").read_text(encoding="utf-8")
+          assert 'SELECTION_WITHHELD_SESSION_COVERAGE_UNRECONCILED' in v607
+          assert 'provider_session_gate_v613' in v607
+          assert 'report_sha256' in v607
+          print("V613_SESSION_COVERAGE_AND_ARCHIVE_BOUNDARIES=PASS")
           PY
