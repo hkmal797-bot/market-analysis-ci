@@ -1,1 +1,1 @@
-Rebuild V598 Windows installer after correcting dashboard label assertion. Source 450a1539b4fcb9560cc926bbaf2336f2f1432e5e.
+Rebuild V598 Windows installer with corrected source manifest. UI source 450a1539b4fcb9560cc926bbaf2336f2f1432e5e; intake implementation remains V597.
