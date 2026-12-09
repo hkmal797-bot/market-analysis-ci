@@ -34,12 +34,12 @@ jobs:
 
       - name: Verify exact source revision
         working-directory: private-source
-        shell: pwsh
+        shell: bash
         run: |
-          $actual = (git rev-parse HEAD).Trim()
-          $expected = "95441eef7416f4b60ec66d5ffc6d5cb565950e7c"
-          if ($actual -cne $expected) { throw "Unexpected private source revision: $actual" }
-          "VERIFIED_SOURCE_SHA=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          actual="$(git rev-parse HEAD)"
+          expected="95441eef7416f4b60ec66d5ffc6d5cb565950e7c"
+          test "$actual" = "$expected"
+          echo "VERIFIED_SOURCE_SHA=$actual" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
