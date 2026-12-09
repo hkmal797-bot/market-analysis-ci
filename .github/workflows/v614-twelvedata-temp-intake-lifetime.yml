@@ -76,6 +76,7 @@ jobs:
 
       - name: Verify V614 lifetime, archive, and research-only contracts
         working-directory: private-source
+        shell: bash
         env:
           PYTHONPATH: src
         run: |
