@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout exact private V633 source (read-only)
+      - name: Checkout exact private V634 source (read-only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
@@ -214,10 +214,10 @@ $live = Get-Content "tools/eodhd_live_market_feed_v634.py" -Raw
           $file = Get-Item "MarketAnalysis_AI_V634_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           "Installer bytes: $($file.Length)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
-      - name: Upload V633 Windows installer artifact
+      - name: Upload V634 Windows installer artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V633_Windows_Installer
+          name: MarketAnalysis_AI_V634_Windows_Installer
           path: |
             MarketAnalysis_AI_V634_Setup.exe
             MarketAnalysis_AI_V634_Setup.exe.sha256
