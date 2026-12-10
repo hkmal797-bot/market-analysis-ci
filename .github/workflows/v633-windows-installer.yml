@@ -61,7 +61,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/local_server.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v633.py
+          python -m py_compile tools/local_server.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py
 
       - name: Run V626–V633 and regression contracts
         working-directory: private-source
@@ -78,8 +78,11 @@ jobs:
             "test_paper_trial_eligibility_v629.py",
             "test_paper_portfolio_ledger_v630.py",
             "test_autonomous_paper_decision_cycle_v631.py",
+            "test_autonomous_paper_trader_v632.py",
             "test_autonomous_paper_trader_v633.py",
-            "test_autonomous_paper_trader_local_server_v633.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_twelvedata_universe_selector_v633.py",
+            "test_twelvedata_universe_selector_v633.py",
             "test_twelvedata_intraday_import_v608.py",
             "test_adaptive_selection_cost_stress_v625.py",
             "test_adaptive_multi_symbol_strategy_selector_v624.py",
@@ -102,12 +105,16 @@ jobs:
           foreach ($required in @('BUILD_VERSION = "V633"', "/api/autonomous-paper-trader/start", "/api/autonomous-paper-trader/stop")) {
             if (!$server.Contains($required)) { throw "V633 server contract missing: $required" }
           }
+          $universe = Get-Content "tools/twelvedata_universe_selector_v633.py" -Raw
+          $budget = Get-Content "tools/twelvedata_intraday_import_v608.py" -Raw
           foreach ($required in @("live_trading_enabled", "dataset_admitted", "strategy_approved", "SUBMISSION_UNKNOWN")) {
             if (!$cycle.Contains($required)) { throw "V631 safety contract missing: $required" }
           }
+          if (!$universe.Contains("credit_weight=len(CANDIDATE_UNIVERSE)")) { throw "Weighted universe credit reservation missing" }
+          if (!$budget.Contains("credit_weight: int = 1")) { throw "Weighted local credit ledger missing" }
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
-          foreach ($required in @('#define AppVersion "632.0.0"', "VersionInfoVersion=632.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V633_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
+          foreach ($required in @('#define AppVersion "633.0.0"', "VersionInfoVersion=633.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V633_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
             if (!$iss.Contains($required)) { throw "V633 installer contract missing: $required" }
           }
           foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
@@ -138,9 +145,12 @@ jobs:
             "../package/tools/paper_trial_eligibility_v629.py",
             "../package/tools/paper_portfolio_ledger_v630.py",
             "../package/tools/autonomous_paper_decision_cycle_v631.py",
+            "../package/tools/twelvedata_universe_selector_v633.py",
             "../package/tools/autonomous_paper_trader_v633.py",
             "../package/apps/research-command-center/index.html",
-            "../package/tests/test_autonomous_paper_trader_local_server_v633.py"
+            "../package/tests/test_autonomous_paper_trader_local_server_v632.py",
+            "../package/tests/test_twelvedata_universe_selector_v633.py",
+            "../package/tests/test_autonomous_paper_trader_v633.py"
           )
           foreach ($item in $required) {
             if (!(Test-Path $item)) { throw "Required V633 package file missing: $item" }
@@ -168,6 +178,7 @@ jobs:
           if ($proc.ExitCode -ne 0) { throw "V633 silent install failed: $($proc.ExitCode)" }
           $required = @(
             "$installDir/tools/local_server.py",
+            "$installDir/tools/twelvedata_universe_selector_v633.py",
             "$installDir/tools/autonomous_paper_trader_v633.py",
             "$installDir/tools/autonomous_paper_decision_cycle_v631.py",
             "$installDir/apps/research-command-center/index.html"
