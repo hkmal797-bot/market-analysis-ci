@@ -1,4 +1,4 @@
-name: V626-V630 exact-source paper trader foundation # fill-value reconciliation
+name: V626-V631 exact-source autonomous paper trader # integrated cycle
 
 on:
   pull_request:
