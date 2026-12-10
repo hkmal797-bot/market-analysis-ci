@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c35e58875d6ced782b64ae381b9b493dece21e1d
+          ref: 184473b41a557f56426d68273490c3c4ad290268
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -30,13 +30,11 @@ jobs:
       - name: Verify immutable source SHA
         working-directory: private-source
         env:
-          EXPECTED_PRIVATE_SOURCE_SHA: c35e58875d6ced782b64ae381b9b493dece21e1d
+          EXPECTED_PRIVATE_SOURCE_SHA: 184473b41a557f56426d68273490c3c4ad290268
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_PRIVATE_SOURCE_SHA"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
-      - name: Apply V624 adaptive-selection overlay
-        run: python .ci/v624/apply_v624_adaptive_selector.py private-source
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -86,7 +84,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c35e58875d6ced782b64ae381b9b493dece21e1d
+          ref: 184473b41a557f56426d68273490c3c4ad290268
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -95,13 +93,11 @@ jobs:
         working-directory: private-source
         shell: pwsh
         env:
-          EXPECTED_PRIVATE_SOURCE_SHA: c35e58875d6ced782b64ae381b9b493dece21e1d
+          EXPECTED_PRIVATE_SOURCE_SHA: 184473b41a557f56426d68273490c3c4ad290268
         run: |
           $actual = (git rev-parse HEAD).Trim()
           if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
-      - name: Apply V624 adaptive-selection overlay
-        run: python .ci/v624/apply_v624_adaptive_selector.py private-source
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
