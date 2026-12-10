@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 5625198b5ec48e7aeeb688e286f77eaf95c6976a
+          ref: eac47685d03bb94e080b9fb4a07e990715fbb6a0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -45,7 +45,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "5625198b5ec48e7aeeb688e286f77eaf95c6976a"
+          $expected = "eac47685d03bb94e080b9fb4a07e990715fbb6a0"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -128,7 +128,7 @@ jobs:
           foreach ($required in @('#define AppVersion "636.0.0"', "VersionInfoVersion=636.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V636_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
             if (!$iss.Contains($required)) { throw "V636 installer contract missing: $required" }
           }
-          foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
+          foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-refresh"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
             if (!$html.Contains($required)) { throw "V636 dashboard control missing: $required" }
           }
           if (!$html.Contains("v636-cockpit-grid") -or !$html.Contains("باستخدام EODHD حصراً")) { throw "V636 Arabic trading cockpit missing" }
