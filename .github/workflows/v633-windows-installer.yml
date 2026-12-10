@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a3dd13e21dc16473678bb27dbf45f9f380081d9d
+          ref: d17266fc42fb34d414c7c7712ddae88d16f3f297
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "a3dd13e21dc16473678bb27dbf45f9f380081d9d"
+          $expected = "d17266fc42fb34d414c7c7712ddae88d16f3f297"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -110,7 +110,9 @@ jobs:
           foreach ($required in @("live_trading_enabled", "dataset_admitted", "strategy_approved", "SUBMISSION_UNKNOWN")) {
             if (!$cycle.Contains($required)) { throw "V631 safety contract missing: $required" }
           }
-          if (!$universe.Contains("credit_weight=len(CANDIDATE_UNIVERSE)")) { throw "Weighted universe credit reservation missing" }
+          if (!$universe.Contains("credit_weight=len(batch)")) { throw "Weighted universe credit reservation missing" }
+          if (!$universe.Contains("BATCH_SIZE=8")) { throw "V633 batch size must remain within the Basic per-minute credit ceiling" }
+          if (!$universe.Contains("MAX_CACHE_AGE_SECONDS=14400")) { throw "V633 candidate score freshness limit missing" }
           if (!$budget.Contains("credit_weight: int = 1")) { throw "Weighted local credit ledger missing" }
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
