@@ -3,7 +3,10 @@ name: V623 exact-source multi-symbol replay validation
 on:
   push:
     branches:
-      - ci/v623-exact-source-run
+      - main
+      - "ci/v623-*"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
