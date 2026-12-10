@@ -265,6 +265,7 @@ def _replay_metrics(raw_window, catalogue, strategy_id, symbols, *,
     constraints = report.get("constraints")
     if (not isinstance(guards, dict)
             or type(guards.get("daily_loss_blocked_current_day")) is not bool
+            or type(guards.get("daily_loss_guard_triggered_any_session")) is not bool
             or type(guards.get("max_drawdown_blocked_remainder_of_replay")) is not bool
             or not isinstance(constraints, list)):
         evidence_complete = False
@@ -275,6 +276,7 @@ def _replay_metrics(raw_window, catalogue, strategy_id, symbols, *,
     risk_guard_clear = (
         evidence_complete
         and guards["daily_loss_blocked_current_day"] is False
+        and guards["daily_loss_guard_triggered_any_session"] is False
         and guards["max_drawdown_blocked_remainder_of_replay"] is False
         and not ({"DAILY_LOSS_GUARD", "MAX_DRAWDOWN_GUARD"} & guard_reasons)
         and maximum_daily_loss < Decimal("0.05")
