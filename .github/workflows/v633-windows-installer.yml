@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d17266fc42fb34d414c7c7712ddae88d16f3f297
+          ref: f02fa70978448867bbea855a6c713418bbc68af2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "d17266fc42fb34d414c7c7712ddae88d16f3f297"
+          $expected = "f02fa70978448867bbea855a6c713418bbc68af2"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -114,6 +114,7 @@ jobs:
           if (!$universe.Contains("BATCH_SIZE=8")) { throw "V633 batch size must remain within the Basic per-minute credit ceiling" }
           if (!$universe.Contains("MAX_CACHE_AGE_SECONDS=14400")) { throw "V633 candidate score freshness limit missing" }
           if (!$budget.Contains("credit_weight: int = 1")) { throw "Weighted local credit ledger missing" }
+          if (!$budget.Contains("LOCAL_PER_MINUTE_CREDIT_CAP = 8")) { throw "Per-minute credit ceiling missing" }
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
           foreach ($required in @('#define AppVersion "633.0.0"', "VersionInfoVersion=633.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V633_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
