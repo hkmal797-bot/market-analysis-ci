@@ -89,6 +89,11 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
             "entries": [],
         }))
 
+    def test_definition_fingerprint_mismatch_withholds_catalogue(self):
+        status = catalogue_status()
+        status["entries"][0]["definition_sha256"] = "0" * 64
+        self.assertIsNone(materialize_reviewed_strategy_catalogue_v624(status))
+
     def test_no_approved_catalogue_is_fail_closed(self):
         raw = {
             "AAA": csv_for("AAA", [12, 8] * 45),
