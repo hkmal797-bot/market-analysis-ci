@@ -81,6 +81,8 @@ jobs:
 
       - name: Verify V625 safety boundaries
         working-directory: private-source
+        env:
+          PYTHONPATH: src
         run: |
           python - <<'PY'
           from tools.adaptive_selection_cost_stress_v625 import COST_MULTIPLIERS, SCHEMA
