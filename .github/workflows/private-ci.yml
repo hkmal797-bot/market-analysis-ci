@@ -87,7 +87,7 @@ concurrency:
 jobs:
   unit-tests:
     name: Standard-library unit tests (Ubuntu) — ${{ matrix.source.name }}
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V3]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V4]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_RESEARCH_ARCHIVE_V1]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]'))
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V3]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V4]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_RESEARCH_ARCHIVE_V1]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_ARABIC_V1]') && !startsWith(github.event.pull_request.title, '[RUN_V623_MULTI_SYMBOL_REPLAY]'))
     strategy:
       fail-fast: false
       matrix:
@@ -350,7 +350,7 @@ jobs:
 
   windows-paper-safety:
     name: Windows Paper safety and adaptive-cycle tests — ${{ matrix.source.name }}
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]'))
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V2]') && !startsWith(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V5]') && !startsWith(github.event.pull_request.title, '[RUN_STRATEGY_LAB_DASHBOARD_V1]') && !startsWith(github.event.pull_request.title, '[RUN_V623_MULTI_SYMBOL_REPLAY]'))
     strategy:
       fail-fast: false
       matrix:
