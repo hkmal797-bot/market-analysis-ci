@@ -35,6 +35,8 @@ jobs:
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_PRIVATE_SOURCE_SHA"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Apply public-runner V623 datetime scope overlay
+        run: python .ci/apply_v623_datetime_scope_fix.py private-source/tools/local_server.py
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -93,6 +95,8 @@ jobs:
           $actual = (git rev-parse HEAD).Trim()
           if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Apply public-runner V623 datetime scope overlay
+        run: python .ci/apply_v623_datetime_scope_fix.py private-source/tools/local_server.py
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
