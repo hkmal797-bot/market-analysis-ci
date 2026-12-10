@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d87df06ae7030bc6256b1c19d3b129ae69acf66f
+          ref: 661ebdcc7984d37d7c46891be556cf888e07ff8f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
       - name: Verify immutable source SHA
         working-directory: private-source
         env:
-          EXPECTED_PRIVATE_SOURCE_SHA: d87df06ae7030bc6256b1c19d3b129ae69acf66f
+          EXPECTED_PRIVATE_SOURCE_SHA: 661ebdcc7984d37d7c46891be556cf888e07ff8f
         run: |
           actual="$(git rev-parse HEAD)"
           test "$actual" = "$EXPECTED_PRIVATE_SOURCE_SHA"
@@ -60,7 +60,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d87df06ae7030bc6256b1c19d3b129ae69acf66f
+          ref: 661ebdcc7984d37d7c46891be556cf888e07ff8f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -69,7 +69,7 @@ jobs:
         working-directory: private-source
         shell: pwsh
         env:
-          EXPECTED_PRIVATE_SOURCE_SHA: d87df06ae7030bc6256b1c19d3b129ae69acf66f
+          EXPECTED_PRIVATE_SOURCE_SHA: 661ebdcc7984d37d7c46891be556cf888e07ff8f
         run: |
           $actual = (git rev-parse HEAD).Trim()
           if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
