@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f726be435f722ebab71f3ee253cad0b495cf343f
+          ref: aca227dbdcb72e2796810ac062776a82999c65e4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="f726be435f722ebab71f3ee253cad0b495cf343f"
+          expected="aca227dbdcb72e2796810ac062776a82999c65e4"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -208,6 +208,6 @@ jobs:
           assert "selected_market_data_provider_v635" in server
           assert "TwelveDataUniverseSelectorV633" in server
           assert "TWELVE_DATA_BASIC" in server
-          assert "24 NASDAQ candidates" in trader if "24 NASDAQ candidates" in trader else "BOUNDED_24_NASDAQ_CANDIDATES_NOT_EXHAUSTIVE_MARKET" in trader
+          assert "BOUNDED_24_NASDAQ_CANDIDATES_NOT_EXHAUSTIVE_MARKET" in trader
           print("V635 Windows runtime recovery, automatic provider fallback and paper-only boundaries verified")
           PY
