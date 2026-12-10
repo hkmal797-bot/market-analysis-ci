@@ -1,4 +1,4 @@
-name: V626-V627 exact-source paper trader foundation
+name: V626-V627 exact-source paper trader foundation # provider usage acknowledgement gate
 
 on:
   pull_request:
