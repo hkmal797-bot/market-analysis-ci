@@ -1,4 +1,4 @@
-name: V626-V628 exact-source paper trader foundation # provider usage acknowledgement gate
+name: V626-V628 exact-source paper trader foundation # autonomous scheduler validation
 
 on:
   pull_request:
