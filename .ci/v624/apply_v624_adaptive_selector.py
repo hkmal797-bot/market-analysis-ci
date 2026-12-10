@@ -61,22 +61,6 @@ def main() -> None:
     )
     replace_exact(
         v622,
-        '    replay_status = ("BENCHMARK_AND_STRATEGY_REPLAY_COMPLETED"\n'
-        '                     if strategy_replay["performed"]\n'
-        '                     else "BENCHMARK_COMPLETED_STRATEGY_REPLAY_WITHHELD")',
-        '    adaptive_status = adaptive_selection.get("status")\n'
-        '    replay_status = (\n'
-        '        "BENCHMARK_AND_ADAPTIVE_SELECTION_COMPLETED_RESEARCH_ONLY"\n'
-        '        if adaptive_status == "RESEARCH_CANDIDATE_PASSED_THREE_STAGE_OUT_OF_SAMPLE"\n'
-        '        else "BENCHMARK_COMPLETED_ADAPTIVE_SELECTION_WITHHELD"\n'
-        '        if isinstance(adaptive_status, str) and adaptive_status.startswith("SELECTION_WITHHELD_")\n'
-        '        else "BENCHMARK_AND_STRATEGY_REPLAY_COMPLETED"\n'
-        '        if strategy_replay["performed"]\n'
-        '        else "BENCHMARK_COMPLETED_STRATEGY_REPLAY_WITHHELD"\n'
-        '    )',
-    )
-    replace_exact(
-        v622,
         '        "strategy_replay": strategy_replay,\n'
         '        "benchmark_vs_strategy_comparison": comparison,',
         '        "strategy_replay": strategy_replay,\n'
