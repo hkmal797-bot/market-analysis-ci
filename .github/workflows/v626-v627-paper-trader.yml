@@ -1,4 +1,4 @@
-name: V626-V634 EODHD-primary exact-source autonomous paper trader service # installer source pin
+name: V626-V635 provider-aware exact-source autonomous paper trader service # installer source pin
 
 on:
   pull_request:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v626-v634-eodhd-paper-trader-foundation
+  group: v626-v635-eodhd-paper-trader-foundation
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 14565812df7364979a500c3c7d122f5426a5fbb7
+          ref: aca227dbdcb72e2796810ac062776a82999c65e4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="14565812df7364979a500c3c7d122f5426a5fbb7"
+          expected="aca227dbdcb72e2796810ac062776a82999c65e4"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -49,12 +49,12 @@ jobs:
           python-version: "3.13"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V626-V634 services
+      - name: Compile V626-V635 services
         working-directory: private-source
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
+          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/autonomous_paper_trader_v635.py tools/market_timezones_v1.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
       - name: Run V626 paper execution contracts
         working-directory: private-source
         env:
@@ -139,6 +139,12 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
+      - name: Run V635 Windows timezone and startup recovery contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_autonomous_paper_trader_startup_v635.py" -v
       - name: Verify live data budget and paper-only boundary
         working-directory: private-source
         run: |
@@ -164,6 +170,7 @@ jobs:
           live = Path("tools/eodhd_live_market_feed_v634.py").read_text()
           universe = Path("tools/eodhd_universe_selector_v634.py").read_text()
           server = Path("tools/local_server.py").read_text()
+          trader = Path("tools/autonomous_paper_trader_v635.py").read_text()
           dashboard = Path("apps/research-command-center/index.html").read_text()
           assert "DEFAULT_INTERVAL_SECONDS=300" in v628
           assert "V634_SCHEMA" in v629 and "EODHD_PROVIDER_IDENTITY_MISMATCH" in v629
@@ -184,7 +191,7 @@ jobs:
           assert "https://eodhd.com/api/screener" in universe
           assert "EODHD_SCREENER_API_UNITS_PER_REQUEST = 5" in universe
           assert "LOCAL_DAILY_API_UNIT_CAP = 1000" in universe
-          assert 'BUILD_VERSION = "V634"' in server
+          assert 'BUILD_VERSION = "V635"' in server
           assert "eodhd_credential_vault.load()" in server
           assert "/api/autonomous-paper-trader/start" in server
           assert "/api/autonomous-paper-trader/stop" in server
@@ -193,7 +200,15 @@ jobs:
           assert 'id="paper-trader-stop"' in dashboard
           assert 'id="paper-trader-ack"' in dashboard
           assert "لا تُحفظ على القرص" in dashboard
-          assert "يختار الأسهم المرشحة" in dashboard
-          assert "استخدام بيانات EODHD" in dashboard
-          print("V634 EODHD primary feed, dynamic universe, and paper-only boundaries verified")
+          assert "يختار الأسهم والاستراتيجيات" in dashboard
+          assert "استخدام مزود بيانات السوق المختار" in dashboard
+          timezone = Path("tools/market_timezones_v1.py").read_text()
+          assert "USEasternTimezoneFallback" in timezone and "ZoneInfoNotFoundError" in timezone
+          assert "build_autonomous_paper_trader_initialization_diagnostic" in server
+          assert "build_local_credential_readiness" in server
+          assert "selected_market_data_provider_v635" in server
+          assert "TwelveDataUniverseSelectorV633" in server
+          assert "TWELVE_DATA_BASIC" in server
+          assert "BOUNDED_24_NASDAQ_CANDIDATES_NOT_EXHAUSTIVE_MARKET" in trader
+          print("V635 Windows runtime recovery, automatic provider fallback and paper-only boundaries verified")
           PY
