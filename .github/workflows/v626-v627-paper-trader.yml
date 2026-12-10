@@ -1,4 +1,4 @@
-name: V626-V632 exact-source autonomous paper trader service
+name: V626-V632 exact-source autonomous paper trader service # explicit activation
 
 on:
   pull_request:
