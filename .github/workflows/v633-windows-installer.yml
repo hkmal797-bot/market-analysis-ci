@@ -107,12 +107,12 @@ jobs:
           foreach ($required in @('BUILD_VERSION = "V634"', "/api/autonomous-paper-trader/start", "/api/autonomous-paper-trader/stop")) {
             if (!$server.Contains($required)) { throw "V634 server contract missing: $required" }
           }
-$universe = Get-Content "tools/eodhd_universe_selector_v634.py" -Raw
-$live = Get-Content "tools/eodhd_live_market_feed_v634.py" -Raw
+          $universe = Get-Content "tools/eodhd_universe_selector_v634.py" -Raw
+          $live = Get-Content "tools/eodhd_live_market_feed_v634.py" -Raw
           foreach ($required in @("live_trading_enabled", "dataset_admitted", "strategy_approved", "SUBMISSION_UNKNOWN")) {
             if (!$cycle.Contains($required)) { throw "V631 safety contract missing: $required" }
           }
-          if (!$universe.Contains("credit_weight=len(batch)")) { throw "Weighted universe credit reservation missing" }
+          if (!$universe.Contains("LOCAL_DAILY_API_UNIT_CAP = 1000")) { throw "V634 daily EODHD Screener budget guard missing" }
           if (!$universe.Contains("https://eodhd.com/api/screener")) { throw "V634 EODHD Screener endpoint missing" }
           if (!$universe.Contains("SCAN_INTERVAL_SECONDS = 20 * 3600")) { throw "V634 Screener refresh interval missing" }
           if (!$live.Contains("MIN_READY_BARS = 120")) { throw "V634 live warm-up bar count missing" }
@@ -169,7 +169,7 @@ $live = Get-Content "tools/eodhd_live_market_feed_v634.py" -Raw
             "../package/tests/test_autonomous_paper_trader_v633.py"
           )
           foreach ($item in $required) {
-            if (!(Test-Path $item)) { throw "Required V633 package file missing: $item" }
+            if (!(Test-Path $item)) { throw "Required V634 package file missing: $item" }
           }
 
       - name: Compile V634 Windows installer
@@ -189,7 +189,7 @@ $live = Get-Content "tools/eodhd_live_market_feed_v634.py" -Raw
       - name: Install V634 silently into isolated directory
         shell: pwsh
         run: |
-          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V633_Smoke"
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V634_Smoke"
           $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V634_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "V634 silent install failed: $($proc.ExitCode)" }
           $required = @(
