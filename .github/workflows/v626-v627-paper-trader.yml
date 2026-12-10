@@ -1,4 +1,4 @@
-name: V626-V628 exact-source paper trader foundation # paper-trial gates
+name: V626-V629 exact-source paper trader foundation # paper-trial gates
 
 on:
   pull_request:
