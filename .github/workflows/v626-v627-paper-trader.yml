@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1c4dc90e395850b6562502d0111f0480557df065
+          ref: be90f05c3c4e90c1a502c2d723f69ca1d8df6ee0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="1c4dc90e395850b6562502d0111f0480557df065"
+          expected="be90f05c3c4e90c1a502c2d723f69ca1d8df6ee0"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
