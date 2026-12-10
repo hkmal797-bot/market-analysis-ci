@@ -2,9 +2,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
+import threading
 import unittest
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
+from urllib.request import urlopen
+
+from ma_engine import MarketAnalysisRuntime
+from tools.local_server import create_server
+from tools.research_archive import ResearchRunArchive
 
 from ma_engine import (
     StrategyCatalogEntry, StrategyLicenseStatus, StrategyReviewStatus,
@@ -138,6 +146,36 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
         self.assertFalse(result["strategy_promotion_authorized"])
         self.assertFalse(result["paper_order_submission_enabled"])
         self.assertFalse(result["live_trading_enabled"])
+
+    def test_read_only_http_endpoint_exposes_latest_selection_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = ResearchRunArchive(root / "archive")
+            dashboard = root / "index.html"
+            dashboard.write_text("<html></html>", encoding="utf-8")
+            server = create_server(
+                MarketAnalysisRuntime(), dashboard, port=0,
+                research_archive=archive,
+            )
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            url = (
+                "http://127.0.0.1:"
+                + str(server.server_address[1])
+                + "/api/adaptive-multi-symbol-selection-v624"
+            )
+            try:
+                with urlopen(url, timeout=10) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                self.assertEqual(payload["schema"], "ADAPTIVE_MULTI_SYMBOL_SELECTION_STATUS_V624")
+                self.assertEqual(payload["status"], "NO_ARCHIVED_MULTI_SYMBOL_BUNDLE")
+                self.assertFalse(payload["dataset_admitted"])
+                self.assertFalse(payload["paper_order_submission_enabled"])
+                self.assertFalse(payload["live_trading_enabled"])
+            finally:
+                server.shutdown()
+                server.server_close()
+                thread.join(timeout=3)
 
     def test_insufficient_history_and_grid_mismatch_withhold_selection(self):
         short = {
