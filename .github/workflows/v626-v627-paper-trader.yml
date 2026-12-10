@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f4414b5f320a2bdb3fd0636a3a1eee408a15eafe
+          ref: 0aafad828022f210f16c70e3dec215bcd944a7b2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="f4414b5f320a2bdb3fd0636a3a1eee408a15eafe"
+          expected="0aafad828022f210f16c70e3dec215bcd944a7b2"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -54,7 +54,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/market_timezones_v1.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
+          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/autonomous_paper_trader_v635.py tools/market_timezones_v1.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
       - name: Run V626 paper execution contracts
         working-directory: private-source
         env:
@@ -205,5 +205,8 @@ jobs:
           assert "USEasternTimezoneFallback" in timezone and "ZoneInfoNotFoundError" in timezone
           assert "build_autonomous_paper_trader_initialization_diagnostic" in server
           assert "build_local_credential_readiness" in server
+          assert "selected_market_data_provider_v635" in server
+          assert "TwelveDataUniverseSelectorV633" in server
+          assert "TWELVE_DATA_BASIC" in server
           print("V635 Windows runtime recovery, EODHD primary feed, and paper-only boundaries verified")
           PY
