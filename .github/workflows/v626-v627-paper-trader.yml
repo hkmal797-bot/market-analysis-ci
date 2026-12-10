@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f6a86a23995041c127aba800ecb4ccbb8cd24f02
+          ref: 9b5be0c52a203ef779f81ee8d5893c5b26e30c90
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="f6a86a23995041c127aba800ecb4ccbb8cd24f02"
+          expected="9b5be0c52a203ef779f81ee8d5893c5b26e30c90"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -54,7 +54,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/twelvedata_intraday_import_v608.py
+          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/twelvedata_intraday_import_v608.py
       - name: Run V626 paper execution contracts
         working-directory: private-source
         env:
@@ -73,6 +73,12 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_autonomous_paper_scheduler_v628.py" -v
+      - name: Run V629 paper-trial eligibility contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_paper_trial_eligibility_v629.py" -v
       - name: Run V608 provider regression contracts
         working-directory: private-source
         env:
@@ -94,8 +100,11 @@ jobs:
           assert "paper_strategy_trial_eligible" in v626
           assert "raw_bars_persisted" in v627
           v628 = Path("tools/autonomous_paper_scheduler_v628.py").read_text()
+          v629 = Path("tools/paper_trial_eligibility_v629.py").read_text()
           assert "MAX_SYMBOLS=5" in v627
           assert "usage_scope_confirmed" in v627 and "raw_data_purge_confirmed" in v627
           assert "DEFAULT_INTERVAL_SECONDS=300" in v628
+          assert "PAPER_TRIAL_ELIGIBILITY_V629" in v629
+          assert "paper_strategy_trial_eligible" in v629
           print("V626-V628 boundaries verified")
           PY
