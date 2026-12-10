@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0c6320c56a49e3685d884c42dec94c9b889c31aa
+          ref: 55e55b4b12dc1e4e8022b881239a03cb85521257
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="0c6320c56a49e3685d884c42dec94c9b889c31aa"
+          expected="55e55b4b12dc1e4e8022b881239a03cb85521257"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -141,5 +141,6 @@ jobs:
           assert "AUTONOMOUS_PAPER_TRADER_V632" in v632
           assert "get_paper_market_clock_v626" in v632
           assert "feed.purge()" in v632
+          assert "def activate(self,acknowledgements)" in v632
           print("V626-V628 boundaries verified")
           PY
