@@ -1,0 +1,90 @@
+name: V626-V627 exact-source paper trader foundation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v626-v627-paper-trader.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v626-v627-paper-trader.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v626-v627-paper-trader-foundation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout public CI workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact private V626-V627 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 394344b8c1f8d9bcdd7073ef6054e531ffb28a08
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          expected="394344b8c1f8d9bcdd7073ef6054e531ffb28a08"
+          test "$actual" = "$expected"
+          echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V626-V627 services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/twelvedata_intraday_import_v608.py
+      - name: Run V626 paper execution contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py" -v
+      - name: Run V627 live feed contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_twelvedata_live_market_feed_v627.py" -v
+      - name: Run V608 provider regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_twelvedata_intraday_import_v608.py" -v
+      - name: Verify live data budget and paper-only boundary
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          v608 = Path("tools/twelvedata_intraday_import_v608.py").read_text()
+          v626 = Path("tools/alpaca_paper_execution_v626.py").read_text()
+          v627 = Path("tools/twelvedata_live_market_feed_v627.py").read_text()
+          assert "LOCAL_DAILY_REQUEST_CAP = 600" in v608
+          assert "https://paper-api.alpaca.markets" in v626
+          assert "https://api.alpaca.markets" not in v626
+          assert "raw_bars_persisted" in v627
+          assert "MAX_SYMBOLS=5" in v627
+          print("V626-V627 boundaries verified")
+          PY
