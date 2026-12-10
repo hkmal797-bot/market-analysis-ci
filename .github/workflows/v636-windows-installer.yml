@@ -1,0 +1,238 @@
+name: V636 exact-source provider-aware Windows paper trader installer
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v636-windows-installer.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v636-windows-installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v636-eodhd-only-exact-source-windows-installer
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate, install-smoke-test and build V636
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout public CI workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact private V636 source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: f4579ba1bc673d4904b3a10ac9f9bb932653daef
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          $expected = "f4579ba1bc673d4904b3a10ac9f9bb932653daef"
+          if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile integrated V626–V636 provider-aware app
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py src/ma_engine/eodhd_websocket_session_v1.py tools/local_server.py tools/alpaca_paper_execution_v626.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/autonomous_paper_trader_v635.py tools/market_timezones_v1.py
+
+      - name: Run V626–V636 and provider regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_alpaca_paper_execution_v626.py",
+            "test_eodhd_websocket_stream_v1.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_universe_selector_v634.py",
+            "test_autonomous_paper_scheduler_v628.py",
+            "test_paper_trial_eligibility_v629.py",
+            "test_paper_portfolio_ledger_v630.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_autonomous_paper_trader_v632.py",
+            "test_autonomous_paper_trader_v633.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_autonomous_paper_trader_startup_v635.py",
+            "test_adaptive_selection_cost_stress_v625.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Verify provider-aware paper-only safety and installer metadata
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $server = Get-Content "tools/local_server.py" -Raw
+          $cycle = Get-Content "tools/autonomous_paper_decision_cycle_v631.py" -Raw
+          $adapter = Get-Content "tools/alpaca_paper_execution_v626.py" -Raw
+          $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V203.iss" -Raw
+          $html = Get-Content "apps/research-command-center/index.html" -Raw
+          foreach ($required in @('BUILD_VERSION = "V636"', "/api/autonomous-paper-trader/start", "/api/autonomous-paper-trader/stop")) {
+            if (!$server.Contains($required)) { throw "V636 server contract missing: $required" }
+          }
+          $universe = Get-Content "tools/eodhd_universe_selector_v634.py" -Raw
+          $live = Get-Content "tools/eodhd_live_market_feed_v634.py" -Raw
+          $timezone = Get-Content "tools/market_timezones_v1.py" -Raw
+          if (!$timezone.Contains("USEasternTimezoneFallback") -or !$timezone.Contains("ZoneInfoNotFoundError")) { throw "V636 timezone fallback missing" }
+          if (!$server.Contains("build_autonomous_paper_trader_initialization_diagnostic") -or !$server.Contains("diagnostic_code")) { throw "V636 safe startup diagnostics missing" }
+          if (!$server.Contains("build_local_credential_readiness")) { throw "V636 credential readiness missing" }
+          if (!$server.Contains('selected_market_data_provider_v636 = "EODHD"') -or $server.Contains("TwelveDataResearchPipelineV611") -or !$server.Contains("PROVIDER_RETIRED_EODHD_ONLY")) { throw "V636 EODHD-only runtime contract missing" }
+          foreach ($required in @("live_trading_enabled", "dataset_admitted", "strategy_approved", "SUBMISSION_UNKNOWN")) {
+            if (!$cycle.Contains($required)) { throw "V631 safety contract missing: $required" }
+          }
+          if (!$universe.Contains("LOCAL_DAILY_API_UNIT_CAP = 1000")) { throw "V634 daily EODHD Screener budget guard missing" }
+          if (!$universe.Contains("EODHD_SCREENER_API_UNITS_PER_REQUEST = 5")) { throw "V634 Screener five-unit cost missing" }
+          if (!$universe.Contains("https://eodhd.com/api/screener")) { throw "V634 EODHD Screener endpoint missing" }
+          if (!$universe.Contains("SCAN_INTERVAL_SECONDS = 20 * 3600")) { throw "V634 Screener refresh interval missing" }
+          if (!$live.Contains("MIN_READY_BARS = 120")) { throw "V634 live warm-up bar count missing" }
+          if (!$live.Contains("CBOE_EDGX")) { throw "V634 venue identity missing" }
+          if (!$live.Contains("NOT_CONSOLIDATED_SIP")) { throw "V634 volume scope disclosure missing" }
+          if (!$server.Contains("eodhd_credential_vault.load()") -or $server.Contains("else twelvedata_credential_vault.load()")) { throw "V636 EODHD-only credential routing failed" }
+          if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
+          if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
+          foreach ($required in @('#define AppVersion "635.0.0"', "VersionInfoVersion=635.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V636_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
+            if (!$iss.Contains($required)) { throw "V636 installer contract missing: $required" }
+          }
+          foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
+            if (!$html.Contains($required)) { throw "V636 dashboard control missing: $required" }
+          if (!$html.Contains("v636-cockpit-grid") -or !$html.Contains("باستخدام EODHD حصراً")) { throw "V636 Arabic trading cockpit missing" }
+          }
+          if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Stage exact tracked private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ../package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v635-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C ../package
+          $required = @(
+            "../package/src/ma_engine/eodhd_websocket_stream_v1.py",
+            "../package/src/ma_engine/eodhd_websocket_transport_v1.py",
+            "../package/tools/eodhd_credential_vault_v1.py",
+            "../package/tools/eodhd_live_market_feed_v634.py",
+            "../package/tools/market_timezones_v1.py",
+            "../package/tools/eodhd_universe_selector_v634.py",
+            "../package/tools/autonomous_paper_trader_v634.py",
+            "../package/tools/autonomous_paper_trader_v635.py",
+            "../package/tests/test_eodhd_websocket_stream_v1.py",
+            "../package/tests/test_eodhd_live_market_feed_v634.py",
+            "../package/tests/test_autonomous_paper_trader_startup_v635.py",
+            "../package/tests/test_eodhd_universe_selector_v634.py",
+            "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
+            "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "../package/tools/launch_local.py",
+            "../package/tools/local_server.py",
+            "../package/tools/alpaca_paper_execution_v626.py",
+            "../package/tools/autonomous_paper_scheduler_v628.py",
+            "../package/tools/paper_trial_eligibility_v629.py",
+            "../package/tools/paper_portfolio_ledger_v630.py",
+            "../package/tools/autonomous_paper_decision_cycle_v631.py",
+            "../package/tools/autonomous_paper_trader_v633.py",
+            "../package/apps/research-command-center/index.html",
+            "../package/tests/test_autonomous_paper_trader_local_server_v632.py",
+            "../package/tests/test_autonomous_paper_trader_v633.py"
+          )
+          Get-ChildItem -Path ../package -Recurse -File | Where-Object { $_.Name -match "(?i)twelve.?data" } | Remove-Item -Force
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V636 package file missing: $item" }
+          }
+
+      - name: Compile V636 Windows installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\packaging\windows\MarketAnalysis_AI_V203.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V636_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V636 installer output was not created" }
+          Copy-Item $installer "MarketAnalysis_AI_V636_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V636_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V636_Setup.exe" | Set-Content "MarketAnalysis_AI_V636_Setup.exe.sha256"
+          "Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Install V636 silently into isolated directory
+        shell: pwsh
+        run: |
+          $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V636_Smoke"
+          $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V636_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "V636 silent install failed: $($proc.ExitCode)" }
+          $required = @(
+            "$installDir/tools/local_server.py",
+            "$installDir/tools/eodhd_live_market_feed_v634.py",
+            "$installDir/tools/market_timezones_v1.py",
+            "$installDir/tools/eodhd_universe_selector_v634.py",
+            "$installDir/tools/autonomous_paper_trader_v635.py",
+            "$installDir/tools/autonomous_paper_trader_v634.py",
+            "$installDir/tools/eodhd_credential_vault_v1.py",
+            "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py",
+            "$installDir/src/ma_engine/eodhd_websocket_transport_v1.py",
+            "$installDir/tools/autonomous_paper_trader_v633.py",
+            "$installDir/tools/autonomous_paper_decision_cycle_v631.py",
+            "$installDir/apps/research-command-center/index.html"
+          )
+          foreach ($item in $required) { if (!(Test-Path $item)) { throw "Installed V636 file missing: $item" } }
+          $isolated = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V636_IsolatedRuntime"
+          python -m venv --without-pip $isolated
+          $env:PYTHONPATH = "$installDir;$installDir/src"
+          & "$isolated/Scripts/python.exe" -c "from tools.eodhd_live_market_feed_v634 import EODHDLiveMarketFeedV634; from tools.autonomous_paper_trader_v635 import AutonomousPaperTraderV635; print('V636_EODHD_ONLY_RUNTIME_IMPORT_OK')"
+          if ($LASTEXITCODE -ne 0) { throw "V636 isolated runtime failed to import EODHD components" }
+          $legacyModules = Get-ChildItem -Path $installDir -Recurse -File | Where-Object { $_.Name -match "(?i)twelve.?data" }
+          if ($legacyModules) { throw "Twelve Data modules remain in V636 installer" }
+          python -m py_compile "$installDir/tools/local_server.py" "$installDir/tools/autonomous_paper_trader_v634.py" "$installDir/tools/eodhd_live_market_feed_v634.py" "$installDir/tools/eodhd_universe_selector_v634.py" "$installDir/tools/autonomous_paper_decision_cycle_v631.py" "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py" "$installDir/src/ma_engine/eodhd_websocket_transport_v1.py"
+
+      - name: Verify V636 installer output and upload
+        shell: pwsh
+        run: |
+          $file = Get-Item "MarketAnalysis_AI_V636_Setup.exe"
+          if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
+          "Installer bytes: $($file.Length)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+      - name: Upload V636 Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V636_Windows_Installer
+          path: |
+            MarketAnalysis_AI_V636_Setup.exe
+            MarketAnalysis_AI_V636_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
