@@ -28,6 +28,38 @@ def main() -> None:
     shutil.copyfile(source_module, root / "tools" / source_module.name)
     shutil.copyfile(source_test, root / "tests" / source_test.name)
 
+    v621 = root / "tools" / "twelvedata_multi_symbol_portfolio_replay_v621.py"
+    replace_exact(
+        v621,
+        '    daily_blocked = False\n'
+        '    drawdown_blocked = False',
+        '    daily_blocked = False\n'
+        '    daily_loss_guard_triggered_any_session = False\n'
+        '    drawdown_blocked = False',
+    )
+    for old_gate in (
+        '        if open_daily_loss >= daily_cap:\n'
+        '            daily_blocked = True',
+        '            if current_daily_loss >= daily_cap:\n'
+        '                daily_blocked = True',
+        '        if daily_loss >= daily_cap:\n'
+        '            daily_blocked = True',
+    ):
+        new_gate = old_gate + '\n' + (
+            '            daily_loss_guard_triggered_any_session = True'
+            if old_gate.startswith('            if current_daily_loss')
+            else '            daily_loss_guard_triggered_any_session = True'
+        )
+        replace_exact(v621, old_gate, new_gate)
+    replace_exact(
+        v621,
+        '            "daily_loss_blocked_current_day": daily_blocked,\n'
+        '            "max_drawdown_blocked_remainder_of_replay": drawdown_blocked,',
+        '            "daily_loss_blocked_current_day": daily_blocked,\n'
+        '            "daily_loss_guard_triggered_any_session": daily_loss_guard_triggered_any_session,\n'
+        '            "max_drawdown_blocked_remainder_of_replay": drawdown_blocked,',
+    )
+
     v622 = root / "tools" / "twelvedata_multi_symbol_bundle_v622.py"
     replace_exact(
         v622,
@@ -184,7 +216,7 @@ def main() -> None:
         if not path.is_file():
             raise SystemExit("V624_SOURCE_FILE_MISSING:" + path.name)
     print("V624_OVERLAY_APPLIED=1")
-    print("V624_SOURCE_FILES=4")
+    print("V624_SOURCE_FILES=5")
     print("V624_GET_ENDPOINT=/api/adaptive-multi-symbol-selection-v624")
     print("V624_DASHBOARD_CARD=1")
     print("V624_RAW_OHLCV_PERSISTED=0")
