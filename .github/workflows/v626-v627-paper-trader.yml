@@ -1,4 +1,4 @@
-name: V626-V635 EODHD-primary exact-source autonomous paper trader service # installer source pin
+name: V626-V635 provider-aware exact-source autonomous paper trader service # installer source pin
 
 on:
   pull_request:
@@ -199,8 +199,8 @@ jobs:
           assert 'id="paper-trader-stop"' in dashboard
           assert 'id="paper-trader-ack"' in dashboard
           assert "لا تُحفظ على القرص" in dashboard
-          assert "يختار الأسهم المرشحة" in dashboard
-          assert "استخدام بيانات EODHD" in dashboard
+          assert "يختار الأسهم والاستراتيجيات" in dashboard
+          assert "استخدام مزود بيانات السوق المختار" in dashboard
           timezone = Path("tools/market_timezones_v1.py").read_text()
           assert "USEasternTimezoneFallback" in timezone and "ZoneInfoNotFoundError" in timezone
           assert "build_autonomous_paper_trader_initialization_diagnostic" in server
@@ -208,5 +208,6 @@ jobs:
           assert "selected_market_data_provider_v635" in server
           assert "TwelveDataUniverseSelectorV633" in server
           assert "TWELVE_DATA_BASIC" in server
-          print("V635 Windows runtime recovery, EODHD primary feed, and paper-only boundaries verified")
+          assert "24 NASDAQ candidates" in trader if "24 NASDAQ candidates" in trader else "BOUNDED_24_NASDAQ_CANDIDATES_NOT_EXHAUSTIVE_MARKET" in trader
+          print("V635 Windows runtime recovery, automatic provider fallback and paper-only boundaries verified")
           PY
