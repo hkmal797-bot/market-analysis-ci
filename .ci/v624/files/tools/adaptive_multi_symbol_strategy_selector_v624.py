@@ -37,7 +37,7 @@ _MIN_BARS_PER_PHASE = 4
 
 
 def strategy_fingerprint(strategy):
-    entry = _StrategyCatalogEntry(
+    entry = StrategyCatalogEntry(
         strategy=strategy,
         origin="fingerprint-check",
         source_ref="fingerprint-check",
