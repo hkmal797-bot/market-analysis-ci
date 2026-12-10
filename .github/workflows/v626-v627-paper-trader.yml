@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9398180a48fb2c39c4c5d3564a96e73197e79dd3
+          ref: d6a44650ec1437a8702cb96100c318ec6a3da496
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="9398180a48fb2c39c4c5d3564a96e73197e79dd3"
+          expected="d6a44650ec1437a8702cb96100c318ec6a3da496"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -119,5 +119,6 @@ jobs:
           assert 'MAX_ORDER_NOTIONAL_USD=Decimal("12.50")' in v630
           assert 'MAX_DRAWDOWN=Decimal("0.10")' in v630
           assert 'MAX_DAILY_LOSS=Decimal("0.05")' in v630
+          assert "apply_paper_fill_v630" in v630
           print("V626-V628 boundaries verified")
           PY
