@@ -1,4 +1,4 @@
-name: V626-V629 exact-source paper trader foundation # paper-trial gates
+name: V626-V629 exact-source paper trader foundation # data-scope attestation
 
 on:
   pull_request:
