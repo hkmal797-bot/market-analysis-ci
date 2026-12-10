@@ -1,4 +1,4 @@
-name: V626 exact-source paper execution contracts # source pin 535940eb
+name: V626 exact-source paper execution contracts # computed-notional guard
 
 on:
   pull_request:
