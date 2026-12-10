@@ -46,7 +46,7 @@ def main() -> None:
         '            daily_blocked = True',
     ):
         new_gate = old_gate + '\n' + (
-            '            daily_loss_guard_triggered_any_session = True'
+            '                daily_loss_guard_triggered_any_session = True'
             if old_gate.startswith('            if current_daily_loss')
             else '            daily_loss_guard_triggered_any_session = True'
         )
