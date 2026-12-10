@@ -1,4 +1,4 @@
-name: V626-V632 exact-source autonomous paper trader service # credential gate
+name: V626-V632 exact-source autonomous paper trader service # installer source pin
 
 on:
   pull_request:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7cc4247404b0d04286065cbde28f6bbeef93d06f
+          ref: 77c440d3a4f68034f24397de997110dc7a062a30
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="7cc4247404b0d04286065cbde28f6bbeef93d06f"
+          expected="77c440d3a4f68034f24397de997110dc7a062a30"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
