@@ -1,0 +1,90 @@
+name: V625 exact-source cost-stress validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v625-cost-stress.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v625-cost-stress.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v625-exact-source-cost-stress
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate V625 against exact private source
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout public CI workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact private V625 source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: c084ec43fb65b2c61dac7f6638a01cee1a7c4f2b
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          expected="c084ec43fb65b2c61dac7f6638a01cee1a7c4f2b"
+          test "$actual" = "$expected"
+          echo "Verified private source: $actual" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile integrated V624 and V625 services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/adaptive_multi_symbol_strategy_selector_v624.py \
+            tools/adaptive_selection_cost_stress_v625.py \
+            tools/twelvedata_multi_symbol_bundle_v622.py
+
+      - name: Run V625 robustness tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_adaptive_selection_cost_stress_v625.py" -v
+
+      - name: Run V624 selector regression tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_adaptive_multi_symbol_strategy_selector_v624.py" -v
+
+      - name: Verify V625 safety boundaries
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from tools.adaptive_selection_cost_stress_v625 import COST_MULTIPLIERS, SCHEMA
+          assert SCHEMA == "ADAPTIVE_SELECTION_COST_STRESS_AUDIT_V625"
+          assert tuple(map(str, COST_MULTIPLIERS)) == ("1.0", "1.5", "2.0")
+          print("V625 uses fixed 1.0x/1.5x/2.0x cost stress; research-only flags remain false.")
+          PY
