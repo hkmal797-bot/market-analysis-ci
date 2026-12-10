@@ -1,4 +1,4 @@
-name: V626-V627 exact-source paper trader foundation # provider usage acknowledgement gate
+name: V626-V628 exact-source paper trader foundation # provider usage acknowledgement gate
 
 on:
   pull_request:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 96e7f5d100a192c3f1be9079504adbb472faee48
+          ref: ba3f8d108f99cfeb1d4a830b9c5fda9bebe7e82b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="394344b8c1f8d9bcdd7073ef6054e531ffb28a08"
+          expected="ba3f8d108f99cfeb1d4a830b9c5fda9bebe7e82b"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -54,7 +54,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/twelvedata_intraday_import_v608.py
+          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/twelvedata_intraday_import_v608.py
       - name: Run V626 paper execution contracts
         working-directory: private-source
         env:
@@ -67,6 +67,12 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_twelvedata_live_market_feed_v627.py" -v
+      - name: Run V628 autonomous scheduler contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_autonomous_paper_scheduler_v628.py" -v
       - name: Run V608 provider regression contracts
         working-directory: private-source
         env:
@@ -85,6 +91,9 @@ jobs:
           assert "https://paper-api.alpaca.markets" in v626
           assert "https://api.alpaca.markets" not in v626
           assert "raw_bars_persisted" in v627
+          v628 = Path("tools/autonomous_paper_scheduler_v628.py").read_text()
           assert "MAX_SYMBOLS=5" in v627
-          print("V626-V627 boundaries verified")
+          assert "usage_scope_confirmed" in v627 and "raw_data_purge_confirmed" in v627
+          assert "DEFAULT_INTERVAL_SECONDS=300" in v628
+          print("V626-V628 boundaries verified")
           PY
