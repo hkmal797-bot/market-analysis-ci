@@ -247,10 +247,45 @@ def _replay_metrics(raw_window, catalogue, strategy_id, symbols, *,
     closed = min(buys, sells)
     net_return = _decimal(report.get("net_return"), "NET_RETURN")
     drawdown = _decimal(report.get("maximum_drawdown"), "MAXIMUM_DRAWDOWN")
+
+    # A positive ending return is not enough if the path hit a portfolio guard.
+    # V621 records daily loss per bar and guard-trigger constraints; require both
+    # forms of evidence so a recovered intraday loss cannot silently pass.
+    curve = report.get("equity_curve")
+    daily_losses = []
+    evidence_complete = isinstance(curve, list) and bool(curve)
+    if evidence_complete:
+        for point in curve:
+            if not isinstance(point, dict) or point.get("daily_loss") is None:
+                evidence_complete = False
+                break
+            daily_losses.append(_decimal(point["daily_loss"], "DAILY_LOSS"))
+    maximum_daily_loss = max(daily_losses) if evidence_complete else None
+    guards = report.get("risk_guards")
+    constraints = report.get("constraints")
+    if (not isinstance(guards, dict)
+            or type(guards.get("daily_loss_blocked_current_day")) is not bool
+            or type(guards.get("max_drawdown_blocked_remainder_of_replay")) is not bool
+            or not isinstance(constraints, list)):
+        evidence_complete = False
+    guard_reasons = {
+        row.get("reason") for row in constraints
+        if isinstance(row, dict)
+    } if isinstance(constraints, list) else set()
+    risk_guard_clear = (
+        evidence_complete
+        and guards["daily_loss_blocked_current_day"] is False
+        and guards["max_drawdown_blocked_remainder_of_replay"] is False
+        and not ({"DAILY_LOSS_GUARD", "MAX_DRAWDOWN_GUARD"} & guard_reasons)
+        and maximum_daily_loss < Decimal("0.05")
+        and drawdown < _decimal(max_drawdown, "MAX_DRAWDOWN")
+    )
     return {
         "status": report.get("status"),
         "net_return": str(net_return),
         "maximum_drawdown": str(drawdown),
+        "maximum_daily_loss": str(maximum_daily_loss) if maximum_daily_loss is not None else None,
+        "risk_guard_status": "CLEAR" if risk_guard_clear else "TRIGGERED_OR_EVIDENCE_MISSING",
         "final_equity": report.get("final_equity"),
         "total_fees": report.get("total_fees"),
         "buy_events": buys,
@@ -261,6 +296,7 @@ def _replay_metrics(raw_window, catalogue, strategy_id, symbols, *,
         "_score": net_return - drawdown,
         "_net": net_return,
         "_drawdown": drawdown,
+        "_risk_clear": risk_guard_clear,
     }
 
 
@@ -422,7 +458,8 @@ def evaluate_adaptive_multi_symbol_strategy_selection_v624(
             )
             passed = (
                 metrics["_net"] > 0
-                and metrics["_drawdown"] <= risk_limit
+                and metrics["_drawdown"] < risk_limit
+                and metrics["_risk_clear"]
                 and metrics["closed_trade_count_proxy"] >= 2
             )
             development_rows.append({
@@ -457,7 +494,7 @@ def evaluate_adaptive_multi_symbol_strategy_selection_v624(
         return {
             **_withheld(
                 "SELECTION_WITHHELD_NO_DEVELOPMENT_CANDIDATE_PASSED",
-                reason="NO_CANDIDATE_MET_RETURN_DRAWDOWN_AND_MINIMUM_TRADE_GATES",
+                reason="NO_CANDIDATE_MET_RETURN_DRAWDOWN_RISK_GUARD_AND_MINIMUM_TRADE_GATES",
                 candidate_count=len(eligible),
                 catalogue_status=catalogue_status,
                 symbol_count=len(symbols),
@@ -483,7 +520,8 @@ def evaluate_adaptive_multi_symbol_strategy_selection_v624(
     )
     validation_passed = (
         validation["_net"] > 0
-        and validation["_drawdown"] <= risk_limit
+        and validation["_drawdown"] < risk_limit
+        and validation["_risk_clear"]
         and validation["closed_trade_count_proxy"] >= 1
     )
     if not validation_passed:
@@ -535,7 +573,8 @@ def evaluate_adaptive_multi_symbol_strategy_selection_v624(
     benchmark_net = _decimal(benchmark["net_return"], "BENCHMARK_RETURN")
     holdout_passed = (
         holdout["_net"] > 0
-        and holdout["_drawdown"] <= risk_limit
+        and holdout["_drawdown"] < risk_limit
+        and holdout["_risk_clear"]
         and holdout["closed_trade_count_proxy"] >= 1
         and holdout["_net"] > benchmark_net
     )
