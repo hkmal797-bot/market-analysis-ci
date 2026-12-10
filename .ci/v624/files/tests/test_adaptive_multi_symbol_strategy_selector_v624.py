@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from urllib.request import urlopen
+from unittest.mock import patch
 
 from ma_engine import MarketAnalysisRuntime
 from tools.local_server import create_server
@@ -118,6 +119,48 @@ def v622_request():
 
 
 class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
+    def test_positive_candidate_is_withheld_when_daily_loss_guard_was_triggered(self):
+        values = [12, 8] * 45
+        raw = {
+            "AAA": csv_for("AAA", values),
+            "BBB": csv_for("BBB", values),
+        }
+        guarded_metrics = {
+            "status": "MULTI_SYMBOL_REPLAY_COMPLETED_DIAGNOSTIC_ONLY",
+            "net_return": "0.20",
+            "maximum_drawdown": "0.01",
+            "maximum_daily_loss": "0.08",
+            "risk_guard_status": "TRIGGERED_OR_EVIDENCE_MISSING",
+            "final_equity": "60.00",
+            "total_fees": "0.10",
+            "buy_events": 5,
+            "sell_events": 5,
+            "closed_trade_count_proxy": 5,
+            "source_hashes": {},
+            "terminal_liquidation_performed": True,
+            "_score": Decimal("0.19"),
+            "_net": Decimal("0.20"),
+            "_drawdown": Decimal("0.01"),
+            "_risk_clear": False,
+        }
+        with patch(
+            "tools.adaptive_multi_symbol_strategy_selector_v624._replay_metrics",
+            return_value=guarded_metrics,
+        ):
+            result = evaluate_adaptive_multi_symbol_strategy_selection_v624(
+                raw_csv_by_symbol=raw, catalogue=catalogue(),
+                catalogue_status=catalogue_status(),
+            )
+        self.assertEqual(
+            result["status"],
+            "SELECTION_WITHHELD_NO_DEVELOPMENT_CANDIDATE_PASSED",
+        )
+        self.assertEqual(result["development"]["passed_candidate_count"], 0)
+        self.assertEqual(
+            result["candidate_rankings"][0]["risk_guard_status"],
+            "TRIGGERED_OR_EVIDENCE_MISSING",
+        )
+
     def test_materializer_uses_only_reviewed_licensed_entries(self):
         status = catalogue_status()
         status["entries"].append({
