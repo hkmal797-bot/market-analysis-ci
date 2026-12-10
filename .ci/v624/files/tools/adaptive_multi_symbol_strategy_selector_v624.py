@@ -24,7 +24,6 @@ from ma_engine import (
     ThresholdStrategy,
     build_strategy_catalog,
 )
-from ma_engine.strategy_catalog import StrategyCatalogEntry as _StrategyCatalogEntry
 from tools.twelvedata_multi_symbol_portfolio_replay_v621 import (
     FIELDS,
     replay_multi_symbol_portfolio_v621,
