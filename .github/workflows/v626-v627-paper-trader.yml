@@ -182,6 +182,8 @@ jobs:
           assert "EODHD_SCREENER" in universe
           assert "SCAN_INTERVAL_SECONDS = 20 * 3600" in universe
           assert "https://eodhd.com/api/screener" in universe
+          assert "EODHD_SCREENER_API_UNITS_PER_REQUEST = 5" in universe
+          assert "LOCAL_DAILY_API_UNIT_CAP = 1000" in universe
           assert 'BUILD_VERSION = "V634"' in server
           assert "eodhd_credential_vault.load()" in server
           assert "/api/autonomous-paper-trader/start" in server
@@ -192,5 +194,6 @@ jobs:
           assert 'id="paper-trader-ack"' in dashboard
           assert "لا تُحفظ على القرص" in dashboard
           assert "يختار الأسهم المرشحة" in dashboard
+          assert "استخدام بيانات EODHD" in dashboard
           print("V634 EODHD primary feed, dynamic universe, and paper-only boundaries verified")
           PY
