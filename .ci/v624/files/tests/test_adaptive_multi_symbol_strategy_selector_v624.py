@@ -18,6 +18,10 @@ from tools.twelvedata_multi_symbol_bundle_v622 import (
     SCHEMA as V622_SCHEMA,
     import_multi_symbol_bundle_v622,
 )
+from tools.twelvedata_multi_symbol_portfolio_replay_v621 import (
+    FIELDS as V621_FIELDS,
+    replay_multi_symbol_portfolio_v621,
+)
 
 from ma_engine import (
     StrategyCatalogEntry, StrategyLicenseStatus, StrategyReviewStatus,
@@ -119,6 +123,46 @@ def v622_request():
 
 
 class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
+    def test_v621_retains_daily_loss_guard_hit_even_after_later_session_reset(self):
+        stamps = [
+            "2026-12-01T14:30:00Z",
+            "2026-12-01T14:35:00Z",
+            "2026-12-02T14:30:00Z",
+            "2026-12-03T14:30:00Z",
+        ]
+        points = [
+            ("10", "10", "10", "10"),
+            ("10", "10", "10", "10"),
+            ("5", "10", "5", "10"),
+            ("10", "10", "10", "10"),
+        ]
+
+        def gap_csv(symbol):
+            rows = [",".join(V621_FIELDS)]
+            for stamp, (opening, high, low, close) in zip(stamps, points):
+                rows.append(",".join([
+                    symbol + ".XNAS", symbol, "XNAS", stamp, "5m",
+                    opening, high, low, close, "100", "UNKNOWN",
+                ]))
+            return ("\n".join(rows) + "\n").encode("utf-8")
+
+        strategy = ThresholdStrategy("threshold-guard", Decimal("1"))
+        catalogue_value = build_strategy_catalog([StrategyCatalogEntry(
+            strategy, origin="local", source_ref="daily-gap-test",
+            license_status=StrategyLicenseStatus.CONFIRMED_RESEARCH,
+            review_status=StrategyReviewStatus.ACCEPTED,
+        )])
+        report = replay_multi_symbol_portfolio_v621(
+            {"AAA": gap_csv("AAA"), "BBB": gap_csv("BBB")},
+            catalogue=catalogue_value,
+            strategy_ids_by_symbol={"AAA": "threshold-guard", "BBB": "threshold-guard"},
+            max_daily_loss="0.05",
+            max_drawdown="0.10",
+        )
+        self.assertEqual(report["status"], "MULTI_SYMBOL_REPLAY_COMPLETED_DIAGNOSTIC_ONLY")
+        self.assertTrue(report["risk_guards"]["daily_loss_guard_triggered_any_session"])
+        self.assertFalse(report["risk_guards"]["daily_loss_blocked_current_day"])
+
     def test_positive_candidate_is_withheld_when_daily_loss_guard_was_triggered(self):
         values = [12, 8] * 45
         raw = {
