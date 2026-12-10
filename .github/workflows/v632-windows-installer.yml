@@ -34,7 +34,7 @@ jobs:
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: 77c440d3a4f68034f24397de997110dc7a062a30
-          token: \${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
@@ -149,7 +149,7 @@ jobs:
       - name: Compile V632 Windows installer
         shell: pwsh
         run: |
-          $iscc = Join-Path \${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\packaging\windows\MarketAnalysis_AI_V203.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
