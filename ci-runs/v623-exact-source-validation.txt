@@ -1,0 +1,4 @@
+V623 exact-source validation request
+Private source: hkmal797-bot/market-analysis-system
+Immutable source SHA: d87df06ae7030bc6256b1c19d3b129ae69acf66f
+Required: Ubuntu full deterministic suite; Windows local API and safety contracts.
