@@ -1,0 +1,72 @@
+name: V626 exact-source paper execution contracts
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v626-paper-execution.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v626-paper-execution.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v626-paper-execution-contracts
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout public CI workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact private V626 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 74e28d917e8a1a01038e9f6e026134dd1e1ec33d
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source revision
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          expected="74e28d917e8a1a01038e9f6e026134dd1e1ec33d"
+          test "$actual" = "$expected"
+          echo "Verified private source: $actual" >> "$GITHUB_STEP_SUMMARY"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile V626 adapter
+        working-directory: private-source
+        run: python -m py_compile tools/alpaca_paper_execution_v626.py
+      - name: Run V626 safety contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py" -v
+      - name: Verify paper-only boundary
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("tools/alpaca_paper_execution_v626.py").read_text()
+          assert 'https://paper-api.alpaca.markets' in p
+          assert 'https://api.alpaca.markets' not in p
+          assert 'operator_enabled' in p and 'market_data_admitted' in p
+          assert 'strategy_approved' in p and 'risk_approved' in p
+          assert 'SUBMISSION_UNKNOWN' in p
+          assert 'extended_hours' in p
+          print("V626 paper-only safety boundary verified")
+          PY
