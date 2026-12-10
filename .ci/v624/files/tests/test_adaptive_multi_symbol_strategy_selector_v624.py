@@ -244,6 +244,56 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
         self.assertFalse(latest["paper_order_submission_enabled"])
         self.assertFalse(latest["live_trading_enabled"])
 
+    def test_v622_without_reviewed_catalogue_keeps_benchmark_and_withholds_v624(self):
+        archive = MemoryArchive()
+
+        def fetch(request, **kwargs):
+            return csv_for(request["ticker"], [12, 8] * 15), {
+                "provider": "TWELVE_DATA",
+                "exchange": "NASDAQ",
+                "venue_mic": "XNAS",
+                "session_evidence": {"session_completeness": "UNKNOWN"},
+            }
+
+        catalogue_receipt = {
+            "schema": "STRATEGY_CATALOG_IMPORT_STATUS_V1",
+            "catalogue_configured": True,
+            "catalogue_status": "REVIEWED_NO_RESEARCH_CANDIDATES",
+            "entries": [],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            result = import_multi_symbol_bundle_v622(
+                v622_request(),
+                token="unit-test-key",
+                budget_ledger_path=Path(directory) / "provider-budget.jsonl",
+                research_archive=archive,
+                now_utc=datetime(2026, 12, 10, tzinfo=timezone.utc),
+                fetcher=fetch,
+                strategy_replay_requested=True,
+                adaptive_strategy_catalogue=None,
+                adaptive_catalogue_status=catalogue_receipt,
+            )
+
+        selection = result["adaptive_strategy_selection_v624"]
+        self.assertEqual(
+            result["market_benchmark"]["status"],
+            "COMPLETED_DIAGNOSTIC_REFERENCE_ONLY",
+        )
+        self.assertEqual(
+            selection["status"],
+            "SELECTION_WITHHELD_NO_APPROVED_CATALOGUE",
+        )
+        self.assertEqual(selection["reason"], "NO_FULLY_REVIEWED_RESEARCH_ELIGIBLE_CATALOGUE")
+        self.assertFalse(result["strategy_replay"]["performed"])
+        self.assertFalse(selection["strategy_approved"])
+        self.assertFalse(selection["strategy_promotion_authorized"])
+        self.assertFalse(selection["paper_order_submission_enabled"])
+        self.assertFalse(selection["live_trading_enabled"])
+        self.assertFalse(result["raw_ohlcv_persisted"])
+        archived = archive.read(result["run_id"])["result"]
+        self.assertNotIn("raw_csv_by_symbol", archived)
+        self.assertIn("adaptive_strategy_selection_v624", archived)
+
     def test_read_only_http_endpoint_exposes_latest_selection_status(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
