@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ba3f8d108f99cfeb1d4a830b9c5fda9bebe7e82b
+          ref: f6a86a23995041c127aba800ecb4ccbb8cd24f02
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="ba3f8d108f99cfeb1d4a830b9c5fda9bebe7e82b"
+          expected="f6a86a23995041c127aba800ecb4ccbb8cd24f02"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -90,6 +90,8 @@ jobs:
           assert "LOCAL_DAILY_REQUEST_CAP = 600" in v608
           assert "https://paper-api.alpaca.markets" in v626
           assert "https://api.alpaca.markets" not in v626
+          assert "paper_data_scope_confirmed" in v626
+          assert "paper_strategy_trial_eligible" in v626
           assert "raw_bars_persisted" in v627
           v628 = Path("tools/autonomous_paper_scheduler_v628.py").read_text()
           assert "MAX_SYMBOLS=5" in v627
