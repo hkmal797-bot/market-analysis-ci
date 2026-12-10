@@ -124,13 +124,13 @@ jobs:
           if (!$server.Contains("eodhd_credential_vault.load()") -or $server.Contains("else twelvedata_credential_vault.load()")) { throw "V636 EODHD-only credential routing failed" }
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
-          foreach ($required in @('#define AppVersion "635.0.0"', "VersionInfoVersion=635.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V636_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
+          foreach ($required in @('#define AppVersion "636.0.0"', "VersionInfoVersion=636.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V636_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
             if (!$iss.Contains($required)) { throw "V636 installer contract missing: $required" }
           }
           foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
             if (!$html.Contains($required)) { throw "V636 dashboard control missing: $required" }
-          if (!$html.Contains("v636-cockpit-grid") -or !$html.Contains("باستخدام EODHD حصراً")) { throw "V636 Arabic trading cockpit missing" }
           }
+          if (!$html.Contains("v636-cockpit-grid") -or !$html.Contains("باستخدام EODHD حصراً")) { throw "V636 Arabic trading cockpit missing" }
           if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
 
       - name: Install Inno Setup
