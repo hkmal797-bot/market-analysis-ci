@@ -1,4 +1,4 @@
-name: V626 exact-source paper execution contracts
+name: V626 exact-source paper execution contracts # source pin 535940eb
 
 on:
   pull_request:
