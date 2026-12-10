@@ -1,0 +1,149 @@
+name: V625 exact-source Windows installer
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v625-windows-installer.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v625-windows-installer.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v625-exact-source-windows-installer
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Validate and build V625 Windows installer
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout public CI workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Checkout exact merged private V625 source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 0f9f725b4f487e3c66934d098a2ca04e3d06afc2
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source revision
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          $expected = "0f9f725b4f487e3c66934d098a2ca04e3d06afc2"
+          if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile integrated V624 and V625 services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/local_server.py tools/twelvedata_multi_symbol_bundle_v622.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py
+
+      - name: Run V625 and V624 regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          foreach ($pattern in @("test_adaptive_selection_cost_stress_v625.py", "test_adaptive_multi_symbol_strategy_selector_v624.py", "test_twelvedata_multi_symbol_bundle_v622.py")) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Verify V625 research-only and installer version contract
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $stress = Get-Content "tools/adaptive_selection_cost_stress_v625.py" -Raw
+          $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V203.iss" -Raw
+          foreach ($required in @("COST_STRESS_ROBUSTNESS_CONFIRMED", "paper_order_submission_enabled", "live_trading_enabled", "1.5", "2.0")) {
+            if (!$stress.Contains($required)) { throw "V625 contract missing: $required" }
+          }
+          foreach ($required in @('#define AppVersion "625.0.0"', "VersionInfoVersion=625.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V625_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
+            if (!$iss.Contains($required)) { throw "V625 installer contract missing: $required" }
+          }
+          if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Stage exact tracked private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ../package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v625-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C ../package
+          $required = @(
+            "../package/packaging/windows/MarketAnalysis_AI_V203.iss",
+            "../package/START_MARKETANALYSIS_AI_HIDDEN.vbs",
+            "../package/tools/launch_local.py",
+            "../package/tools/local_server.py",
+            "../package/tools/adaptive_multi_symbol_strategy_selector_v624.py",
+            "../package/tools/adaptive_selection_cost_stress_v625.py",
+            "../package/tools/twelvedata_multi_symbol_bundle_v622.py",
+            "../package/apps/research-command-center/strategy-intelligence.html",
+            "../package/tests/test_adaptive_selection_cost_stress_v625.py"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V625 package file missing: $item" }
+          }
+
+      - name: Compile V625 Windows installer
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\packaging\windows\MarketAnalysis_AI_V203.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
+          $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V625_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V625 installer output was not created" }
+          Copy-Item $installer "MarketAnalysis_AI_V625_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V625_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V625_Setup.exe" | Set-Content "MarketAnalysis_AI_V625_Setup.exe.sha256"
+          "Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Verify installer output
+        shell: pwsh
+        run: |
+          $file = Get-Item "MarketAnalysis_AI_V625_Setup.exe"
+          if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
+          "Installer bytes: $($file.Length)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+
+      - name: Upload V625 installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V625_Windows_Installer
+          path: |
+            MarketAnalysis_AI_V625_Setup.exe
+            MarketAnalysis_AI_V625_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
