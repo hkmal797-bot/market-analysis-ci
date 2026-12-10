@@ -1,4 +1,4 @@
-name: V626-V629 exact-source paper trader foundation # order reconciliation
+name: V626-V630 exact-source paper trader foundation # $50 portfolio risk
 
 on:
   pull_request:
