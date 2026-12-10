@@ -22,7 +22,7 @@ def main() -> int:
         raise SystemExit("V623_PATCH_REFUSED: do_POST handler not found")
     end = next(
         (i for i in range(start + 1, len(lines))
-         if lines[i].startswith("        def do_GET(")),
+         if lines[i].startswith("        def do_PUT(")),
         None,
     )
     if end is None:
