@@ -170,6 +170,7 @@ jobs:
           live = Path("tools/eodhd_live_market_feed_v634.py").read_text()
           universe = Path("tools/eodhd_universe_selector_v634.py").read_text()
           server = Path("tools/local_server.py").read_text()
+          trader = Path("tools/autonomous_paper_trader_v635.py").read_text()
           dashboard = Path("apps/research-command-center/index.html").read_text()
           assert "DEFAULT_INTERVAL_SECONDS=300" in v628
           assert "V634_SCHEMA" in v629 and "EODHD_PROVIDER_IDENTITY_MISMATCH" in v629
