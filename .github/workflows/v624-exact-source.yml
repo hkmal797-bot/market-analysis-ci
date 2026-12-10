@@ -1,9 +1,6 @@
 name: V624 adaptive multi-symbol walk-forward validation
 
 on:
-  push:
-    branches:
-      - "ci/v624-*"
   pull_request:
     branches: [main]
   workflow_dispatch:
