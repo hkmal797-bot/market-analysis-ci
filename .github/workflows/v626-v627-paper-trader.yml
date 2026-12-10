@@ -1,4 +1,4 @@
-name: V626-V633 exact-source autonomous paper trader service # installer source pin
+name: V626-V634 EODHD-primary exact-source autonomous paper trader service # installer source pin
 
 on:
   pull_request:
@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v626-v627-paper-trader-foundation
+  group: v626-v634-eodhd-paper-trader-foundation
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d17266fc42fb34d414c7c7712ddae88d16f3f297
+          ref: 46ae0ddbebb306fde58ddc19464b2ebafae01a5b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="d17266fc42fb34d414c7c7712ddae88d16f3f297"
+          expected="46ae0ddbebb306fde58ddc19464b2ebafae01a5b"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -49,12 +49,12 @@ jobs:
           python-version: "3.13"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V626-V627 services
+      - name: Compile V626-V634 services
         working-directory: private-source
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
+          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
       - name: Run V626 paper execution contracts
         working-directory: private-source
         env:
@@ -115,6 +115,24 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_autonomous_paper_trader_local_server_v632.py" -v
+      - name: Run EODHD WebSocket stream contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_websocket_stream_v1.py" -v
+      - name: Run V634 EODHD live feed contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_live_market_feed_v634.py" -v
+      - name: Run V634 EODHD universe selector contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_universe_selector_v634.py" -v
       - name: Run V608 provider regression contracts
         working-directory: private-source
         env:
@@ -128,31 +146,27 @@ jobs:
           from pathlib import Path
           v608 = Path("tools/twelvedata_intraday_import_v608.py").read_text()
           v626 = Path("tools/alpaca_paper_execution_v626.py").read_text()
-          v627 = Path("tools/twelvedata_live_market_feed_v627.py").read_text()
           assert "LOCAL_DAILY_REQUEST_CAP = 600" in v608
-          assert "https://paper-api.alpaca.markets" in v626
+          assert 'PAPER_API_BASE = "https://paper-api.alpaca.markets"' in v626
           assert "https://api.alpaca.markets" not in v626
           assert "paper_data_scope_confirmed" in v626
           assert "paper_strategy_trial_eligible" in v626
           assert "lookup_paper_order_v626" in v626
           assert "get_paper_market_clock_v626" in v626
           assert "ORDER_FOUND" in v626
+          v627 = Path("tools/twelvedata_live_market_feed_v627.py").read_text()
           assert "raw_bars_persisted" in v627
           v628 = Path("tools/autonomous_paper_scheduler_v628.py").read_text()
           v629 = Path("tools/paper_trial_eligibility_v629.py").read_text()
           v630 = Path("tools/paper_portfolio_ledger_v630.py").read_text()
           v631 = Path("tools/autonomous_paper_decision_cycle_v631.py").read_text()
-          v632 = Path("tools/autonomous_paper_trader_v632.py").read_text()
-          v633 = Path("tools/autonomous_paper_trader_v633.py").read_text()
-          universe = Path("tools/twelvedata_universe_selector_v633.py").read_text()
-          budget = Path("tools/twelvedata_intraday_import_v608.py").read_text()
+          v634 = Path("tools/autonomous_paper_trader_v634.py").read_text()
+          live = Path("tools/eodhd_live_market_feed_v634.py").read_text()
+          universe = Path("tools/eodhd_universe_selector_v634.py").read_text()
           server = Path("tools/local_server.py").read_text()
           dashboard = Path("apps/research-command-center/index.html").read_text()
-          assert "MAX_SYMBOLS=5" in v627
-          assert "usage_scope_confirmed" in v627 and "raw_data_purge_confirmed" in v627
           assert "DEFAULT_INTERVAL_SECONDS=300" in v628
-          assert "PAPER_TRIAL_ELIGIBILITY_V629" in v629
-          assert "paper_strategy_trial_eligible" in v629
+          assert "V634_SCHEMA" in v629 and "EODHD_PROVIDER_IDENTITY_MISMATCH" in v629
           assert 'MAX_GROSS_EXPOSURE=Decimal("0.80")' in v630
           assert 'MAX_ORDER_NOTIONAL_USD=Decimal("12.50")' in v630
           assert 'MAX_DRAWDOWN=Decimal("0.10")' in v630
@@ -161,22 +175,25 @@ jobs:
           assert "run_autonomous_paper_decision_cycle_v631" in v631
           assert "lookup_paper_order_v626" in v631
           assert "SUBMISSION_UNKNOWN" in v631
-          assert "AUTONOMOUS_PAPER_TRADER_V632" in v632
-          assert "get_paper_market_clock_v626" in v632
-          assert "feed.purge()" in v632
-          assert "def activate(self,acknowledgements)" in v632
-          assert "AutonomousPaperTraderV633" in v633
-          assert "TwelveDataUniverseSelectorV633" in universe
-          assert "credit_weight" in budget
-          assert "_quote_timestamp" in universe
-          assert "HELD_POSITION_COUNT_EXCEEDS_FEED_CAP" in v633
-          assert 'BUILD_VERSION = "V633"' in server
+          assert "AUTONOMOUS_PAPER_TRADER_V634" in v634
+          assert 'endpoint="us-candles"' in live
+          assert "MIN_READY_BARS = 120" in live
+          assert "CBOE_EDGX" in live and "NOT_CONSOLIDATED_SIP" in live
+          assert "EODHD_SCREENER" in universe
+          assert "SCAN_INTERVAL_SECONDS = 20 * 3600" in universe
+          assert "https://eodhd.com/api/screener" in universe
+          assert "EODHD_SCREENER_API_UNITS_PER_REQUEST = 5" in universe
+          assert "LOCAL_DAILY_API_UNIT_CAP = 1000" in universe
+          assert 'BUILD_VERSION = "V634"' in server
+          assert "eodhd_credential_vault.load()" in server
           assert "/api/autonomous-paper-trader/start" in server
           assert "/api/autonomous-paper-trader/stop" in server
+          assert "live_trading_enabled" in live and "live_trading_enabled" in v634
           assert 'id="paper-trader-start"' in dashboard
           assert 'id="paper-trader-stop"' in dashboard
           assert 'id="paper-trader-ack"' in dashboard
           assert "لا تُحفظ على القرص" in dashboard
           assert "يختار الأسهم المرشحة" in dashboard
-          print("V626-V628 boundaries verified")
+          assert "استخدام بيانات EODHD" in dashboard
+          print("V634 EODHD primary feed, dynamic universe, and paper-only boundaries verified")
           PY
