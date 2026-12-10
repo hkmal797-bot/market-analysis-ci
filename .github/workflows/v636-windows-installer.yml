@@ -85,7 +85,7 @@ jobs:
             "test_autonomous_paper_trader_local_server_v632.py",
             "test_autonomous_paper_trader_startup_v635.py",
             "test_adaptive_selection_cost_stress_v625.py",
-            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py"
           )
           foreach ($pattern in $patterns) {
             python -m unittest discover -s tests -p $pattern -v
