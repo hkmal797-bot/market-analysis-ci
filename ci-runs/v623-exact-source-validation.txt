@@ -4,3 +4,4 @@ Immutable source SHA: d87df06ae7030bc6256b1c19d3b129ae69acf66f
 Required: Ubuntu full deterministic suite; Windows local API and safety contracts.
 Push-triggered V623 workflow enabled; run exact SHA d87df06.
 Corrected source SHA: 661ebdcc7984d37d7c46891be556cf888e07ff8f. Re-run exact source validation.
+Fail-fast contract runner installed. Validate corrected source 661ebdcc7984d37d7c46891be556cf888e07ff8f.
