@@ -7,3 +7,7 @@ Corrected source SHA: 661ebdcc7984d37d7c46891be556cf888e07ff8f. Re-run exact sou
 Fail-fast contract runner installed. Validate corrected source 661ebdcc7984d37d7c46891be556cf888e07ff8f.
 Corrected V617 assertion; validate source SHA 783b0393e5b0a2e78d4adfc33a9e7a63a26ecc59.
 Validate source 01ea24a5eb7ab13396f1bdffc447d22b53b68546.
+Public CI overlay: .ci/apply_v623_datetime_scope_fix.py
+Fix: remove 17 handler-local datetime imports from do_POST; retain the module-level import.
+Overlay is applied only in the public runner checkout after immutable private-source SHA verification.
+Next acceptance run must pass both Ubuntu and Windows V623 focused contracts.
