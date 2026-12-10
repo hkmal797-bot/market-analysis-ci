@@ -24,6 +24,7 @@ from ma_engine import (
     ThresholdStrategy,
     build_strategy_catalog,
 )
+from ma_engine.strategy_catalog import StrategyCatalogEntry as _StrategyCatalogEntry
 from tools.twelvedata_multi_symbol_portfolio_replay_v621 import (
     FIELDS,
     replay_multi_symbol_portfolio_v621,
@@ -33,6 +34,17 @@ SCHEMA = "ADAPTIVE_MULTI_SYMBOL_WALK_FORWARD_SELECTION_V624"
 RUN_TYPE = "TWELVE_DATA_MULTI_SYMBOL_BUNDLE_V622"
 MAX_CANDIDATES = 128
 _MIN_BARS_PER_PHASE = 4
+
+
+def strategy_fingerprint(strategy):
+    entry = _StrategyCatalogEntry(
+        strategy=strategy,
+        origin="fingerprint-check",
+        source_ref="fingerprint-check",
+        license_status=StrategyLicenseStatus.CONFIRMED_RESEARCH,
+        review_status=StrategyReviewStatus.ACCEPTED,
+    )
+    return entry.fingerprint
 
 
 def _decimal(value, name):
@@ -129,10 +141,14 @@ def materialize_reviewed_strategy_catalogue_v624(catalogue_status):
             )
         else:
             continue
+        if (row.get("definition_sha256") != strategy_fingerprint(strategy)
+                or not isinstance(row.get("origin"), str) or not row["origin"].strip()
+                or not isinstance(row.get("source_ref"), str) or not row["source_ref"].strip()):
+            return None
         materialized.append(StrategyCatalogEntry(
             strategy=strategy,
-            origin=row.get("origin") or "reviewed-catalogue",
-            source_ref=row.get("source_ref") or "reviewed-catalogue-entry",
+            origin=row["origin"],
+            source_ref=row["source_ref"],
             license_status=StrategyLicenseStatus(row["license_status"]),
             review_status=StrategyReviewStatus.ACCEPTED,
         ))
