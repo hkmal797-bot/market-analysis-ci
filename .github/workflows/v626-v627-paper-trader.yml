@@ -1,4 +1,4 @@
-name: V626-V632 exact-source autonomous paper trader service # installer source pin
+name: V626-V633 exact-source autonomous paper trader service # installer source pin
 
 on:
   pull_request:
@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 01b44edba7fa45bca4674a2757ae3e1d4ac94645
+          ref: 7f997657e0553f44fa644d6b4ba07c0e1d0e14e0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="01b44edba7fa45bca4674a2757ae3e1d4ac94645"
+          expected="7f997657e0553f44fa644d6b4ba07c0e1d0e14e0"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -54,7 +54,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
+          python -m py_compile tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v632.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/local_server.py tools/twelvedata_intraday_import_v608.py
       - name: Run V626 paper execution contracts
         working-directory: private-source
         env:
@@ -97,6 +97,18 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p "test_autonomous_paper_trader_v632.py" -v
+      - name: Run V633 universe selector contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_twelvedata_universe_selector_v633.py" -v
+      - name: Run V633 autonomous trader contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_autonomous_paper_trader_v633.py" -v
       - name: Run V632 local server control contracts
         working-directory: private-source
         env:
@@ -131,6 +143,9 @@ jobs:
           v630 = Path("tools/paper_portfolio_ledger_v630.py").read_text()
           v631 = Path("tools/autonomous_paper_decision_cycle_v631.py").read_text()
           v632 = Path("tools/autonomous_paper_trader_v632.py").read_text()
+          v633 = Path("tools/autonomous_paper_trader_v633.py").read_text()
+          universe = Path("tools/twelvedata_universe_selector_v633.py").read_text()
+          budget = Path("tools/twelvedata_intraday_import_v608.py").read_text()
           server = Path("tools/local_server.py").read_text()
           dashboard = Path("apps/research-command-center/index.html").read_text()
           assert "MAX_SYMBOLS=5" in v627
@@ -150,12 +165,16 @@ jobs:
           assert "get_paper_market_clock_v626" in v632
           assert "feed.purge()" in v632
           assert "def activate(self,acknowledgements)" in v632
-          assert 'BUILD_VERSION = "V632"' in server
+          assert "AutonomousPaperTraderV633" in v633
+          assert "TwelveDataUniverseSelectorV633" in universe
+          assert "credit_weight" in budget
+          assert 'BUILD_VERSION = "V633"' in server
           assert "/api/autonomous-paper-trader/start" in server
           assert "/api/autonomous-paper-trader/stop" in server
           assert 'id="paper-trader-start"' in dashboard
           assert 'id="paper-trader-stop"' in dashboard
           assert 'id="paper-trader-ack"' in dashboard
           assert "لا تُحفظ على القرص" in dashboard
+          assert "يختار الأسهم المرشحة" in dashboard
           print("V626-V628 boundaries verified")
           PY
