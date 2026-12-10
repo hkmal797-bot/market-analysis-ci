@@ -1,4 +1,4 @@
-name: V626-V629 exact-source paper trader foundation # data-scope attestation
+name: V626-V629 exact-source paper trader foundation # order reconciliation
 
 on:
   pull_request:
