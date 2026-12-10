@@ -1,4 +1,4 @@
-name: V635 exact-source EODHD-primary Windows paper trader installer
+name: V635 exact-source provider-aware Windows paper trader installer
 
 on:
   pull_request:
@@ -29,7 +29,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout exact private V634 source (read-only)
+      - name: Checkout exact private V635 source (read-only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
@@ -56,14 +56,14 @@ jobs:
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
-      - name: Compile integrated V626–V635 EODHD-primary app
+      - name: Compile integrated V626–V635 provider-aware app
         working-directory: private-source
         env:
           PYTHONPATH: src
         run: |
           python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py src/ma_engine/eodhd_websocket_session_v1.py tools/local_server.py tools/alpaca_paper_execution_v626.py tools/twelvedata_live_market_feed_v627.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/twelvedata_universe_selector_v633.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/autonomous_paper_trader_v635.py tools/market_timezones_v1.py
 
-      - name: Run V626–V634 and EODHD provider regression contracts
+      - name: Run V626–V635 and provider regression contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -96,7 +96,7 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-      - name: Verify EODHD-primary paper-only safety and installer metadata
+      - name: Verify provider-aware paper-only safety and installer metadata
         working-directory: private-source
         shell: pwsh
         run: |
@@ -125,7 +125,7 @@ jobs:
           if (!$live.Contains("MIN_READY_BARS = 120")) { throw "V634 live warm-up bar count missing" }
           if (!$live.Contains("CBOE_EDGX")) { throw "V634 venue identity missing" }
           if (!$live.Contains("NOT_CONSOLIDATED_SIP")) { throw "V634 volume scope disclosure missing" }
-          if (!$server.Contains("eodhd_credential_vault.load()")) { throw "V634 autonomous trader must use EODHD credentials" }
+          if (!$server.Contains("eodhd_credential_vault.load()") -or !$server.Contains("twelvedata_credential_vault.load()")) { throw "V635 provider credential routes missing" }
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
           foreach ($required in @('#define AppVersion "635.0.0"', "VersionInfoVersion=635.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V635_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
@@ -133,7 +133,7 @@ jobs:
           }
           foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
             if (!$html.Contains($required)) { throw "V635 dashboard control missing: $required" }
-          if (!$html.Contains("استخدام بيانات EODHD")) { throw "V634 dashboard must disclose EODHD as the primary provider" }
+          if (!$html.Contains("استخدام مزود بيانات السوق المختار") -or !$html.Contains("Twelve Data Basic محدود التغطية")) { throw "V635 dashboard provider scope disclosure missing" }
           }
           if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
 
@@ -146,7 +146,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path ../package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v634-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v635-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C ../package
           $required = @(
@@ -183,7 +183,7 @@ jobs:
             if (!(Test-Path $item)) { throw "Required V635 package file missing: $item" }
           }
 
-      - name: Compile V634 Windows installer
+      - name: Compile V635 Windows installer
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
@@ -192,16 +192,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V635_Setup.exe"
           if (!(Test-Path $installer)) { throw "V635 installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V634_Setup.exe" -Force
-          $hash = (Get-FileHash "MarketAnalysis_AI_V634_Setup.exe" -Algorithm SHA256).Hash
-          "$hash  MarketAnalysis_AI_V634_Setup.exe" | Set-Content "MarketAnalysis_AI_V634_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V635_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V635_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V635_Setup.exe" | Set-Content "MarketAnalysis_AI_V635_Setup.exe.sha256"
           "Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Install V635 silently into isolated directory
         shell: pwsh
         run: |
           $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V635_Smoke"
-          $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V634_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
+          $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V635_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "V635 silent install failed: $($proc.ExitCode)" }
           $required = @(
             "$installDir/tools/local_server.py",
@@ -229,7 +229,7 @@ jobs:
       - name: Verify V635 installer output and upload
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V634_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V635_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           "Installer bytes: $($file.Length)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       - name: Upload V635 Windows installer artifact
@@ -237,7 +237,7 @@ jobs:
         with:
           name: MarketAnalysis_AI_V635_Windows_Installer
           path: |
-            MarketAnalysis_AI_V634_Setup.exe
-            MarketAnalysis_AI_V634_Setup.exe.sha256
+            MarketAnalysis_AI_V635_Setup.exe
+            MarketAnalysis_AI_V635_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
