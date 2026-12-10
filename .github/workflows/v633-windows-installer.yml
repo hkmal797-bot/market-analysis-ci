@@ -113,6 +113,7 @@ jobs:
             if (!$cycle.Contains($required)) { throw "V631 safety contract missing: $required" }
           }
           if (!$universe.Contains("LOCAL_DAILY_API_UNIT_CAP = 1000")) { throw "V634 daily EODHD Screener budget guard missing" }
+          if (!$universe.Contains("EODHD_SCREENER_API_UNITS_PER_REQUEST = 5")) { throw "V634 Screener five-unit cost missing" }
           if (!$universe.Contains("https://eodhd.com/api/screener")) { throw "V634 EODHD Screener endpoint missing" }
           if (!$universe.Contains("SCAN_INTERVAL_SECONDS = 20 * 3600")) { throw "V634 Screener refresh interval missing" }
           if (!$live.Contains("MIN_READY_BARS = 120")) { throw "V634 live warm-up bar count missing" }
@@ -126,6 +127,7 @@ jobs:
           }
           foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
             if (!$html.Contains($required)) { throw "V634 dashboard control missing: $required" }
+          if (!$html.Contains("استخدام بيانات EODHD")) { throw "V634 dashboard must disclose EODHD as the primary provider" }
           }
           if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
 
