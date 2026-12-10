@@ -53,6 +53,7 @@ def catalogue_status():
             "strategy_id": "threshold-10",
             "implementation": "ThresholdStrategy",
             "parameters": {"threshold": "10"},
+            "definition_sha256": catalogue().entry_for("threshold-10").fingerprint,
             "origin": "local",
             "source_ref": "reviewed-test-receipt",
             "license_status": "CONFIRMED_RESEARCH",
