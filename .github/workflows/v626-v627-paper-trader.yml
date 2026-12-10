@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d17266fc42fb34d414c7c7712ddae88d16f3f297
+          ref: f02fa70978448867bbea855a6c713418bbc68af2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="d17266fc42fb34d414c7c7712ddae88d16f3f297"
+          expected="f02fa70978448867bbea855a6c713418bbc68af2"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -168,6 +168,7 @@ jobs:
           assert "AutonomousPaperTraderV633" in v633
           assert "TwelveDataUniverseSelectorV633" in universe
           assert "credit_weight" in budget
+          assert "LOCAL_PER_MINUTE_CREDIT_CAP = 8" in budget
           assert "_quote_timestamp" in universe
           assert "HELD_POSITION_COUNT_EXCEEDS_FEED_CAP" in v633
           assert 'BUILD_VERSION = "V633"' in server
