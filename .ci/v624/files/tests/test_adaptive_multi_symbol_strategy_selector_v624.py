@@ -23,9 +23,9 @@ FIELDS = (
 )
 
 
-def csv_for(symbol, values):
+def csv_for(symbol, values, start_offset_minutes=0):
     output = [",".join(FIELDS)]
-    start = datetime(2026, 12, 1, 14, 30, tzinfo=timezone.utc)
+    start = datetime(2026, 12, 1, 14, 30, tzinfo=timezone.utc) + timedelta(minutes=start_offset_minutes)
     for index, value in enumerate(values):
         stamp = (start + timedelta(minutes=5 * index)).isoformat().replace("+00:00", "Z")
         output.append(",".join([
@@ -125,7 +125,8 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
         self.assertEqual(result["provisional_research_leader"]["strategy_id"], "threshold-10")
         self.assertFalse(result["provisional_research_leader"]["eligible_for_promotion"])
         self.assertEqual(result["source_csv_sha256"], hashes)
-        self.assertNotIn("open", json.dumps(result).lower())
+        self.assertNotIn("instrument_id", json.dumps(result))
+        self.assertNotIn("timestamp_utc", json.dumps(result))
         self.assertFalse(result["dataset_admitted"])
         self.assertFalse(result["strategy_approved"])
         self.assertFalse(result["strategy_promotion_authorized"])
@@ -134,8 +135,8 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
 
     def test_insufficient_history_and_grid_mismatch_withhold_selection(self):
         short = {
-            "AAA": csv_for("AAA", [12, 8] * 5),
-            "BBB": csv_for("BBB", [12, 8] * 5),
+            "AAA": csv_for("AAA", [12, 8] * 6),
+            "BBB": csv_for("BBB", [12, 8] * 6),
         }
         result = evaluate_adaptive_multi_symbol_strategy_selection_v624(
             raw_csv_by_symbol=short, catalogue=catalogue(),
@@ -143,7 +144,7 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
         self.assertEqual(result["status"], "SELECTION_WITHHELD_INSUFFICIENT_TEMPORAL_DEPTH")
         mismatch = {
             "AAA": csv_for("AAA", [12, 8] * 45),
-            "BBB": csv_for("BBB", [12, 8] * 44 + [13, 8]),
+            "BBB": csv_for("BBB", [12, 8] * 45, start_offset_minutes=5),
         }
         result = evaluate_adaptive_multi_symbol_strategy_selection_v624(
             raw_csv_by_symbol=mismatch, catalogue=catalogue(),
