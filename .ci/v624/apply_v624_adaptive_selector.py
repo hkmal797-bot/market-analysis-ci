@@ -216,7 +216,7 @@ def main() -> None:
         if not path.is_file():
             raise SystemExit("V624_SOURCE_FILE_MISSING:" + path.name)
     print("V624_OVERLAY_APPLIED=1")
-    print("V624_SOURCE_FILES=5")
+    print("V624_SOURCE_FILES=6")
     print("V624_GET_ENDPOINT=/api/adaptive-multi-symbol-selection-v624")
     print("V624_DASHBOARD_CARD=1")
     print("V624_RAW_OHLCV_PERSISTED=0")
