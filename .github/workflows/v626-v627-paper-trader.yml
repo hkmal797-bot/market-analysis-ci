@@ -1,4 +1,4 @@
-name: V626-V628 exact-source paper trader foundation # autonomous scheduler validation
+name: V626-V628 exact-source paper trader foundation # paper-trial gates
 
 on:
   pull_request:
