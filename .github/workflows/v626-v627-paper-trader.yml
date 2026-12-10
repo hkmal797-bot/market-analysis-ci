@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 77c440d3a4f68034f24397de997110dc7a062a30
+          ref: 01b44edba7fa45bca4674a2757ae3e1d4ac94645
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          expected="77c440d3a4f68034f24397de997110dc7a062a30"
+          expected="01b44edba7fa45bca4674a2757ae3e1d4ac94645"
           test "$actual" = "$expected"
           echo "Verified source: $actual" >> "$GITHUB_STEP_SUMMARY"
       - name: Set up Python
@@ -156,5 +156,6 @@ jobs:
           assert 'id="paper-trader-start"' in dashboard
           assert 'id="paper-trader-stop"' in dashboard
           assert 'id="paper-trader-ack"' in dashboard
+          assert "لا تُحفظ على القرص" in dashboard
           print("V626-V628 boundaries verified")
           PY
