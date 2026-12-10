@@ -1,4 +1,4 @@
-name: V626-V631 exact-source autonomous paper trader # integrated cycle
+name: V626-V631 exact-source autonomous paper trader # terminal fill reconciliation
 
 on:
   pull_request:
