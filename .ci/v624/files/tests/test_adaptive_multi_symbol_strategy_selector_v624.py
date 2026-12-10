@@ -13,6 +13,10 @@ from urllib.request import urlopen
 from ma_engine import MarketAnalysisRuntime
 from tools.local_server import create_server
 from tools.research_archive import ResearchRunArchive
+from tools.twelvedata_multi_symbol_bundle_v622 import (
+    SCHEMA as V622_SCHEMA,
+    import_multi_symbol_bundle_v622,
+)
 
 from ma_engine import (
     StrategyCatalogEntry, StrategyLicenseStatus, StrategyReviewStatus,
@@ -22,6 +26,7 @@ from tools.adaptive_multi_symbol_strategy_selector_v624 import (
     SCHEMA,
     evaluate_adaptive_multi_symbol_strategy_selection_v624,
     materialize_reviewed_strategy_catalogue_v624,
+    build_adaptive_multi_symbol_selection_status_v624,
 )
 
 
@@ -70,6 +75,45 @@ def catalogue_status():
             "source_reviewed": True,
             "license_evidence_reviewed": True,
         }],
+    }
+
+
+class MemoryArchive:
+    def __init__(self):
+        self.items = {}
+
+    def store(self, *, run_id, run_type, archived_at, result):
+        envelope = {
+            "run_id": run_id, "run_type": run_type,
+            "archived_at": archived_at, "result": result,
+        }
+        digest = hashlib.sha256(json.dumps(
+            envelope, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode("utf-8")).hexdigest()
+        self.items[run_id] = {"sha256": digest, **envelope}
+        return {"sha256": digest}
+
+    def read(self, run_id):
+        return self.items[run_id]
+
+    def list_runs(self, limit=100):
+        return tuple({
+            "run_id": item["run_id"],
+            "run_type": item["run_type"],
+            "archived_at": item["archived_at"],
+        } for item in list(self.items.values())[-limit:])
+
+
+def v622_request():
+    return {
+        "schema": V622_SCHEMA,
+        "tickers": ["AAA", "BBB"],
+        "exchange": "NASDAQ",
+        "mic_code": "XNAS",
+        "start_date": "2026-12-01",
+        "end_date": "2026-12-01",
+        "confirm_internal_noncommercial": True,
+        "confirm_raw_data_purge": True,
     }
 
 
@@ -146,6 +190,59 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
         self.assertFalse(result["strategy_promotion_authorized"])
         self.assertFalse(result["paper_order_submission_enabled"])
         self.assertFalse(result["live_trading_enabled"])
+
+    def test_v622_import_runs_v624_before_purge_and_archives_only_compact_evidence(self):
+        archive = MemoryArchive()
+        csv_values = [12, 8] * 45
+
+        def fetch(request, **kwargs):
+            return csv_for(request["ticker"], csv_values), {
+                "provider": "TWELVE_DATA",
+                "exchange": "NASDAQ",
+                "venue_mic": "XNAS",
+                "session_evidence": {"session_completeness": "UNKNOWN"},
+            }
+
+        with tempfile.TemporaryDirectory() as directory:
+            result = import_multi_symbol_bundle_v622(
+                v622_request(),
+                token="unit-test-key",
+                budget_ledger_path=Path(directory) / "provider-budget.jsonl",
+                research_archive=archive,
+                now_utc=datetime(2026, 12, 10, tzinfo=timezone.utc),
+                fetcher=fetch,
+                strategy_replay_requested=True,
+                adaptive_strategy_catalogue=catalogue(),
+                adaptive_catalogue_status=catalogue_status(),
+            )
+
+        selection = result["adaptive_strategy_selection_v624"]
+        self.assertEqual(
+            selection["status"],
+            "RESEARCH_CANDIDATE_PASSED_THREE_STAGE_OUT_OF_SAMPLE",
+        )
+        self.assertEqual(selection["source_csv_sha256"], result["source_csv_sha256"])
+        self.assertEqual(selection["synchronized_timestamp_count"], 90)
+        self.assertFalse(result["raw_ohlcv_persisted"])
+        self.assertFalse(result["dataset_admitted"])
+        self.assertFalse(result["strategy_approved"])
+        self.assertFalse(result["paper_order_submission_enabled"])
+        self.assertFalse(result["live_trading_enabled"])
+
+        archived = archive.read(result["run_id"])["result"]
+        serialized = json.dumps(archived, sort_keys=True)
+        self.assertIn("adaptive_strategy_selection_v624", archived)
+        self.assertNotIn("raw_csv_by_symbol", archived)
+        self.assertNotIn("instrument_id,ticker", serialized)
+        self.assertNotIn('"open"', serialized)
+        self.assertNotIn('"close"', serialized)
+
+        latest = build_adaptive_multi_symbol_selection_status_v624(archive)
+        self.assertEqual(latest["status"], selection["status"])
+        self.assertEqual(latest["latest_run_id"], result["run_id"])
+        self.assertFalse(latest["dataset_admitted"])
+        self.assertFalse(latest["paper_order_submission_enabled"])
+        self.assertFalse(latest["live_trading_enabled"])
 
     def test_read_only_http_endpoint_exposes_latest_selection_status(self):
         with tempfile.TemporaryDirectory() as directory:
