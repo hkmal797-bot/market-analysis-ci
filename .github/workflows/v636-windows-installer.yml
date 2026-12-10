@@ -1,4 +1,5 @@
 name: V636 exact-source provider-aware Windows paper trader installer
+# V636 exact source is pinned to a reviewed private commit.
 
 on:
   pull_request:
