@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1c4dc90e395850b6562502d0111f0480557df065
+          ref: be90f05c3c4e90c1a502c2d723f69ca1d8df6ee0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "1c4dc90e395850b6562502d0111f0480557df065"
+          $expected = "be90f05c3c4e90c1a502c2d723f69ca1d8df6ee0"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
