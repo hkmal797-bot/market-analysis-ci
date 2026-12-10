@@ -177,6 +177,18 @@ class V624AdaptiveMultiSymbolSelectionTests(unittest.TestCase):
                 server.server_close()
                 thread.join(timeout=3)
 
+    def test_strategy_intelligence_surfaces_v624_read_only_summary(self):
+        page = (
+            Path(__file__).resolve().parents[1]
+            / "apps" / "research-command-center" / "strategy-intelligence.html"
+        )
+        html = page.read_text(encoding="utf-8")
+        self.assertIn('id="v624-adaptive-panel"', html)
+        self.assertIn('/api/adaptive-multi-symbol-selection-v624', html)
+        self.assertIn('refreshV624()', html)
+        self.assertIn("Final holdout return", html)
+        self.assertIn("Matched benchmark return", html)
+
     def test_insufficient_history_and_grid_mismatch_withhold_selection(self):
         short = {
             "AAA": csv_for("AAA", [12, 8] * 6),
