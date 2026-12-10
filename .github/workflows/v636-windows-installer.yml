@@ -34,7 +34,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6c33a72f59ca6b4007b66572d5a1957846c03e3b
+          ref: e5b798b56b75bc5032c7689498c4dec9fe2bbc9a
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -45,7 +45,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "6c33a72f59ca6b4007b66572d5a1957846c03e3b"
+          $expected = "e5b798b56b75bc5032c7689498c4dec9fe2bbc9a"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -62,7 +62,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py src/ma_engine/eodhd_websocket_session_v1.py tools/local_server.py tools/alpaca_paper_execution_v626.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/autonomous_paper_trader_v635.py tools/market_timezones_v1.py
+          python -m py_compile src/ma_engine/eodhd_websocket_stream_v1.py src/ma_engine/eodhd_websocket_transport_v1.py src/ma_engine/eodhd_websocket_session_v1.py tools/local_server.py tools/alpaca_paper_execution_v626.py tools/autonomous_paper_scheduler_v628.py tools/paper_trial_eligibility_v629.py tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_v633.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/autonomous_paper_trader_v634.py tools/autonomous_paper_trader_v635.py tools/multi_symbol_portfolio_replay_v621.py tools/market_timezones_v1.py
 
       - name: Run V626–V636 and provider regression contracts
         working-directory: private-source
@@ -155,6 +155,7 @@ jobs:
             "../package/tools/eodhd_universe_selector_v634.py",
             "../package/tools/autonomous_paper_trader_v634.py",
             "../package/tools/autonomous_paper_trader_v635.py",
+            "../package/tools/multi_symbol_portfolio_replay_v621.py",
             "../package/tests/test_eodhd_websocket_stream_v1.py",
             "../package/tests/test_eodhd_live_market_feed_v634.py",
             "../package/tests/test_autonomous_paper_trader_startup_v635.py",
@@ -204,6 +205,7 @@ jobs:
             "$installDir/tools/market_timezones_v1.py",
             "$installDir/tools/eodhd_universe_selector_v634.py",
             "$installDir/tools/autonomous_paper_trader_v635.py",
+            "$installDir/tools/multi_symbol_portfolio_replay_v621.py",
             "$installDir/tools/autonomous_paper_trader_v634.py",
             "$installDir/tools/eodhd_credential_vault_v1.py",
             "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py",
@@ -220,7 +222,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "V636 isolated runtime failed to import EODHD components" }
           $legacyModules = Get-ChildItem -Path $installDir -Recurse -File | Where-Object { $_.Name -match "(?i)twelve.?data" }
           if ($legacyModules) { throw "Twelve Data modules remain in V636 installer" }
-          python -m py_compile "$installDir/tools/local_server.py" "$installDir/tools/autonomous_paper_trader_v634.py" "$installDir/tools/eodhd_live_market_feed_v634.py" "$installDir/tools/eodhd_universe_selector_v634.py" "$installDir/tools/autonomous_paper_decision_cycle_v631.py" "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py" "$installDir/src/ma_engine/eodhd_websocket_transport_v1.py"
+          python -m py_compile "$installDir/tools/local_server.py" "$installDir/tools/multi_symbol_portfolio_replay_v621.py" "$installDir/tools/autonomous_paper_trader_v634.py" "$installDir/tools/eodhd_live_market_feed_v634.py" "$installDir/tools/eodhd_universe_selector_v634.py" "$installDir/tools/autonomous_paper_decision_cycle_v631.py" "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py" "$installDir/src/ma_engine/eodhd_websocket_transport_v1.py"
 
       - name: Verify V636 installer output and upload
         shell: pwsh
