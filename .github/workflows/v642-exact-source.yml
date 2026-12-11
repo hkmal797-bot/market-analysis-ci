@@ -138,7 +138,7 @@ jobs:
           tar -xf "$archive" -C package
           $required = @(
             "package/tools/local_server.py",
-            "package/tools/autonomous_paper_health_v642.py",
+            "package/tools/autonomous_paper_health_v641.py",
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/apps/research-command-center/index.html",
             "package/apps/research-command-center/system-center.html",
@@ -177,7 +177,7 @@ jobs:
           if ($install.ExitCode -ne 0) { throw "V642 silent install failed: $($install.ExitCode)" }
           $required = @(
             "tools/local_server.py",
-            "tools/autonomous_paper_health_v642.py",
+            "tools/autonomous_paper_health_v641.py",
             "apps/research-command-center/index.html",
             "apps/research-command-center/system-center.html",
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
