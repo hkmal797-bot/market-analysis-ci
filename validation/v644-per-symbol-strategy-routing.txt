@@ -1,0 +1,3 @@
+V644 exact-source CI trigger. The workflow checks the exact private V644 source SHA.
+Private source SHA: 249101bd6f2b5d312143d6620aa5fcabc6186c53
+Scope: per-symbol strategy routing, independent walk-forward windows, matched transaction-cost stress, Paper-only execution gates.
