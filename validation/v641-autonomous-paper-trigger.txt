@@ -1,0 +1,3 @@
+Exact-source validation request for private MarketAnalysis_AI V641.
+Private source SHA: c6adb943fd49ba6bd4c1c159b7c84decc8836405
+This file exists only to trigger the read-only public CI workflow.
