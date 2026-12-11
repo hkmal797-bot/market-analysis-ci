@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "validation/v643-autonomous-decision-policy.txt"
+      - "validation/v643-post-route-fix.txt"
   pull_request:
     branches: [main]
     paths:
