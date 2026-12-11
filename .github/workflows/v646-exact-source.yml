@@ -1,4 +1,4 @@
-name: V646 per-symbol strategy routing — exact private source
+name: V646 isolated exact-source validation — Ubuntu and Windows
 
 on:
   push:
