@@ -168,12 +168,12 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V643 source
+      - name: Stage exact tracked V644 source
         working-directory: private-source
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v643-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v644-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
           $required = @(
@@ -189,7 +189,7 @@ jobs:
             "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($item in $required) {
-            if (!(Test-Path $item)) { throw "Required V643 package file missing: $item" }
+            if (!(Test-Path $item)) { throw "Required V644 package file missing: $item" }
           }
       - name: Compile Windows installer
         working-directory: private-source
@@ -198,7 +198,7 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
-          if ($LASTEXITCODE -ne 0) { throw "V643 installer compilation failed" }
+          if ($LASTEXITCODE -ne 0) { throw "V644 installer compilation failed" }
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
@@ -210,8 +210,8 @@ jobs:
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V643_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V643_Smoke"
+          $installer = (Resolve-Path "MarketAnalysis_AI_V644_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V644_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
@@ -222,14 +222,16 @@ jobs:
             "tools/autonomous_paper_health_v641.py",
             "tools/autonomous_paper_supervisor_v642.py",
             "tools/autonomous_decision_policy_v643.py",
+            "tools/autonomous_strategy_router_v644.py",
+            "tools/autonomous_paper_decision_cycle_v644.py",
             "apps/research-command-center/index.html",
             "apps/research-command-center/system-center.html",
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($relative in $required) {
-            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V644 file missing: $relative" }
           }
-      - name: Upload V643 Windows release artifact
+      - name: Upload V644 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
           name: MarketAnalysis_AI_V644_Windows_Installer
