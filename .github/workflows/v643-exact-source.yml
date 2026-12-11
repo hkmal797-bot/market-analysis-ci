@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "validation/v643-autonomous-decision-policy.txt"
+      - "validation/v643-post-route-fix.txt"
   pull_request:
     branches: [main]
     paths:
@@ -25,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a8893a584503e4ffacc4456b30c6ece2d926c340
+          ref: e20797f46e650b0b7df93f2bf01216eb26b2a5d8
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "a8893a584503e4ffacc4456b30c6ece2d926c340"
+          test "$actual" = "e20797f46e650b0b7df93f2bf01216eb26b2a5d8"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -115,7 +116,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a8893a584503e4ffacc4456b30c6ece2d926c340
+          ref: e20797f46e650b0b7df93f2bf01216eb26b2a5d8
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -125,7 +126,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "a8893a584503e4ffacc4456b30c6ece2d926c340") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "e20797f46e650b0b7df93f2bf01216eb26b2a5d8") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:

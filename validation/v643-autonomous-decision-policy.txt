@@ -1,2 +1,5 @@
 V643 exact-source CI trigger. The workflow checks the exact private V643 source SHA.
 CI retrigger after workflow activation on main.
+Revalidate corrected V643 POST endpoint source e20797f46e650b0b7df93f2bf01216eb26b2a5d8.
+
+Run exact source after POST route correction e20797f46e650b0b7df93f2bf01216eb26b2a5d8.
