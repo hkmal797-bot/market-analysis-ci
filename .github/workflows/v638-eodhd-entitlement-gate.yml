@@ -158,7 +158,7 @@ jobs:
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
           foreach ($required in @('#define AppVersion "639.0.0"', "VersionInfoVersion=639.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V639_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
-            if (!$iss.Contains($required)) { throw "V638 installer contract missing: $required" }
+            if (!$iss.Contains($required)) { throw "V639 installer contract missing: $required" }
           }
           foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-refresh"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
             if (!$html.Contains($required)) { throw "V637 dashboard control missing: $required" }
@@ -231,16 +231,16 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V639_Setup.exe"
           if (!(Test-Path $installer)) { throw "V639 installer output was not created" }
-          Copy-Item $installer "MarketAnalysis_AI_V638_Setup.exe" -Force
-          $hash = (Get-FileHash "MarketAnalysis_AI_V638_Setup.exe" -Algorithm SHA256).Hash
-          "$hash  MarketAnalysis_AI_V638_Setup.exe" | Set-Content "MarketAnalysis_AI_V638_Setup.exe.sha256"
+          Copy-Item $installer "MarketAnalysis_AI_V639_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V639_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V639_Setup.exe" | Set-Content "MarketAnalysis_AI_V639_Setup.exe.sha256"
           "V638 Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Install V639 silently into isolated directory
         shell: pwsh
         run: |
           $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V639_Smoke"
-          $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V638_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
+          $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V639_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
           if ($proc.ExitCode -ne 0) { throw "V638 silent install failed: $($proc.ExitCode)" }
           $required = @(
             "$installDir/tools/local_server.py",
@@ -274,7 +274,7 @@ jobs:
       - name: Verify V639 installer output and upload
         shell: pwsh
         run: |
-          $file = Get-Item "MarketAnalysis_AI_V638_Setup.exe"
+          $file = Get-Item "MarketAnalysis_AI_V639_Setup.exe"
           if ($file.Length -lt 1000000) { throw "Installer unexpectedly small: $($file.Length) bytes" }
           "Installer bytes: $($file.Length)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       - name: Upload V639 Windows installer artifact
@@ -282,7 +282,7 @@ jobs:
         with:
           name: MarketAnalysis_AI_V639_Windows_Installer
           path: |
-            MarketAnalysis_AI_V638_Setup.exe
-            MarketAnalysis_AI_V638_Setup.exe.sha256
+            MarketAnalysis_AI_V639_Setup.exe
+            MarketAnalysis_AI_V639_Setup.exe.sha256
           if-no-files-found: error
           retention-days: 30
