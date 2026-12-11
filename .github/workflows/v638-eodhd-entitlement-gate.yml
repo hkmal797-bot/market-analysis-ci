@@ -31,11 +31,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Checkout exact private V638 source (read-only)
+      - name: Checkout exact private V639 source (read-only)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f512d5f2578b14ed72efbb8844fcedd7fcb70e9d
+          ref: d3a0cf7e46fe1c721f95b0127bba75fd6e060aa3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -46,7 +46,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          $expected = "f512d5f2578b14ed72efbb8844fcedd7fcb70e9d"
+          $expected = "d3a0cf7e46fe1c721f95b0127bba75fd6e060aa3"
           if ($actual -ne $expected) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "Verified private source: $actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
@@ -109,7 +109,7 @@ jobs:
           $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V203.iss" -Raw
           $html = Get-Content "apps/research-command-center/index.html" -Raw
           foreach ($required in @('BUILD_VERSION = "V639"', "/api/autonomous-paper-trader/start", "/api/autonomous-paper-trader/stop", 'from tools.autonomous_paper_trader_v638 import AutonomousPaperTraderV638', 'check_market_data_entitlement(force=True)', 'EODHD_WEBSOCKET_NOT_INCLUDED', 'EODHD_ENTITLEMENT_UNVERIFIED')) {
-            if (!$server.Contains($required)) { throw "V638 server entitlement contract missing: $required" }
+            if (!$server.Contains($required)) { throw "V639 server entitlement contract missing: $required" }
           }
           $systemCenterMetrics = Get-Content "tests/test_system_center_metrics_v639.py" -Raw
           foreach ($required in @('reports-note', 'events-note', 'if(valueNode)valueNode.textContent=v', 'if(note&&noteNode)noteNode.textContent=note')) {
@@ -230,7 +230,7 @@ jobs:
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\packaging\windows\MarketAnalysis_AI_V203.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed" }
           $installer = "package\packaging\windows\Output\MarketAnalysis_AI_V639_Setup.exe"
-          if (!(Test-Path $installer)) { throw "V638 installer output was not created" }
+          if (!(Test-Path $installer)) { throw "V639 installer output was not created" }
           Copy-Item $installer "MarketAnalysis_AI_V638_Setup.exe" -Force
           $hash = (Get-FileHash "MarketAnalysis_AI_V638_Setup.exe" -Algorithm SHA256).Hash
           "$hash  MarketAnalysis_AI_V638_Setup.exe" | Set-Content "MarketAnalysis_AI_V638_Setup.exe.sha256"
@@ -271,7 +271,7 @@ jobs:
           if ($legacyModules) { throw "Twelve Data modules remain in V637 installer" }
           python -m py_compile "$installDir/tools/eodhd_connection_check_v637.py" "$installDir/tools/local_server.py" "$installDir/tools/multi_symbol_portfolio_replay_v621.py" "$installDir/tools/autonomous_paper_trader_v634.py" "$installDir/tools/eodhd_live_market_feed_v634.py" "$installDir/tools/eodhd_universe_selector_v634.py" "$installDir/tools/autonomous_paper_decision_cycle_v631.py" "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py" "$installDir/src/ma_engine/eodhd_websocket_transport_v1.py"
 
-      - name: Verify V638 installer output and upload
+      - name: Verify V639 installer output and upload
         shell: pwsh
         run: |
           $file = Get-Item "MarketAnalysis_AI_V638_Setup.exe"
