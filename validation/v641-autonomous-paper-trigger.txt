@@ -3,3 +3,7 @@ Private source SHA: c6adb943fd49ba6bd4c1c159b7c84decc8836405
 This file exists only to trigger the read-only public CI workflow.
 
 Dedicated V641 workflow registered on public main; synchronize this PR to trigger its cross-platform checks.
+
+Dedicated V641 pull-request run trigger revision 2.
+
+V641 immutable-source pin refreshed for the final integrated operations revision.
