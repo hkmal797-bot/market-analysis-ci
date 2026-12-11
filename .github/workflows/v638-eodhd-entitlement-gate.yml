@@ -166,7 +166,7 @@ jobs:
           if (!$server.Contains("eodhd_credential_vault.load()") -or $server.Contains("else twelvedata_credential_vault.load()")) { throw "V637 EODHD-only credential routing failed" }
           if (!$adapter.Contains('PAPER_API_BASE = "https://paper-api.alpaca.markets"')) { throw "Paper endpoint not pinned" }
           if ($adapter.Contains("https://api.alpaca.markets")) { throw "Live Alpaca endpoint found" }
-          foreach ($required in @('#define AppVersion "639.0.0"', "VersionInfoVersion=639.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V640_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
+          foreach ($required in @('#define AppVersion "640.0.0"', "VersionInfoVersion=640.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V640_Setup", "PrivilegesRequired=lowest", "UsePreviousAppDir=yes", "CloseApplications=no")) {
             if (!$iss.Contains($required)) { throw "V640 installer contract missing: $required" }
           }
           foreach ($required in @('id="paper-trader-start"', 'id="paper-trader-refresh"', 'id="paper-trader-stop"', 'id="paper-trader-ack"')) {
