@@ -1,0 +1,241 @@
+name: V644 per-symbol strategy routing — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v644-per-symbol-strategy-routing.txt"
+      - "validation/v644-per-symbol-strategy-routing.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v644-per-symbol-strategy-routing.txt"
+      - ".github/workflows/v644-exact-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-full-regression:
+    name: V644 exact source — Ubuntu full regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 3567291dc4e808f82c5c2c1ea79db34b4137e268
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "3567291dc4e808f82c5c2c1ea79db34b4137e268"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python and Node
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile autonomous runtime and policy
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
+      - name: Run focused V644 autonomous trading regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+              "test_autonomous_decision_policy_v643.py",
+              "test_autonomous_decision_policy_http_v643.py",
+              "test_autonomous_strategy_router_v644.py",
+              "test_autonomous_paper_decision_cycle_v644.py",
+              "test_autonomous_paper_runtime_wiring_v644.py",
+              "test_autonomous_paper_supervisor_v642.py",
+              "test_autonomous_paper_health_v641.py",
+              "test_autonomous_paper_readiness_v640.py",
+              "test_autonomous_paper_trader_local_server_v632.py",
+              "test_autonomous_paper_decision_cycle_v631.py",
+              "test_paper_portfolio_ledger_v630.py",
+              "test_paper_trial_eligibility_v629.py",
+              "test_autonomous_paper_scheduler_v628.py",
+              "test_adaptive_multi_symbol_strategy_selector_v624.py",
+              "test_alpaca_paper_execution_v626.py",
+              "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_connection_check_v637.py",
+              "test_eodhd_realtime_entitlement_v638.py",
+              "test_alpaca_paper_credential_vault_v42.py",
+              "test_alpaca_paper_readonly_v41.py",
+              "test_local_runtime_status_v2.py",
+              "test_system_center_metrics_v640.py",
+          ]
+          for pattern in patterns:
+              print(f"\n=== {pattern} ===", flush=True)
+              result = subprocess.run(
+                  [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+                  check=False,
+              )
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("apps/research-command-center")
+          for name in ("index.html", "system-center.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              Path(f"dashboard-{name}.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check dashboard-index.html.js
+          node --check dashboard-system-center.html.js
+
+  windows-installer:
+    name: V644 exact source — Windows contracts and installer smoke
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 3567291dc4e808f82c5c2c1ea79db34b4137e268
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "3567291dc4e808f82c5c2c1ea79db34b4137e268") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - name: Set up Python and Node
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Run autonomous paper and V644 Windows contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+            "test_autonomous_strategy_router_v644.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_autonomous_paper_runtime_wiring_v644.py",
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_local_runtime_status_v2.py",
+            "test_alpaca_paper_dashboard_v41.py",
+            "test_system_center_metrics_v640.py",
+            "test_windows_installer_v204.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact tracked V644 source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v644-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/tools/local_server.py",
+            "package/tools/autonomous_paper_health_v641.py",
+            "package/tools/autonomous_paper_supervisor_v642.py",
+            "package/tools/autonomous_decision_policy_v643.py",
+            "package/tools/autonomous_strategy_router_v644.py",
+            "package/tools/autonomous_paper_decision_cycle_v644.py",
+            "package/tools/autonomous_paper_readiness_v640.py",
+            "package/apps/research-command-center/index.html",
+            "package/apps/research-command-center/system-center.html",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V644 package file missing: $item" }
+          }
+      - name: Compile Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V644 installer compilation failed" }
+          $outputDir = "packaging\\windows\\Output"
+          $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
+          if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
+          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V644_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V644_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V644_Setup.exe" | Set-Content "MarketAnalysis_AI_V644_Setup.exe.sha256"
+          }
+      - name: Silent install smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V644_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V644_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Silent install failed: $($install.ExitCode)" }
+          $required = @(
+            "tools/local_server.py",
+            "tools/autonomous_paper_health_v641.py",
+            "tools/autonomous_paper_supervisor_v642.py",
+            "tools/autonomous_decision_policy_v643.py",
+            "tools/autonomous_strategy_router_v644.py",
+            "tools/autonomous_paper_decision_cycle_v644.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V644 file missing: $relative" }
+          }
+      - name: Upload V644 Windows release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V644_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V644_Setup.exe
+            private-source/MarketAnalysis_AI_V644_Setup.exe.sha256
+          if-no-files-found: error
