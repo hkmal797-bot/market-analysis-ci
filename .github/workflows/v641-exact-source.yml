@@ -1,0 +1,190 @@
+name: V641 autonomous paper operations — exact source
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v641-autonomous-paper-trigger.txt"
+      - ".github/workflows/v641-exact-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-full-regression:
+    name: V641 exact private source — Ubuntu full regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact V641 private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: c6adb943fd49ba6bd4c1c159b7c84decc8836405
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "c6adb943fd49ba6bd4c1c159b7c84decc8836405"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python and Node
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V641 autonomous runtime
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
+      - name: Run full deterministic regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+      - name: Validate both dashboard JavaScript programs
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("apps/research-command-center")
+          for name in ("index.html", "system-center.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+              if len(scripts) != 1:
+                  raise SystemExit(f"{name}: expected one inline script, found {len(scripts)}")
+              Path(f"dashboard-{name}.js").write_text(scripts[0], encoding="utf-8")
+          PY
+          node --check dashboard-index.html.js
+          node --check dashboard-system-center.html.js
+
+  windows-installer:
+    name: V641 exact private source — Windows build, tests and install smoke
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact V641 private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: c6adb943fd49ba6bd4c1c159b7c84decc8836405
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "c6adb943fd49ba6bd4c1c159b7c84decc8836405") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - name: Set up Python and Node
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Run V641 Windows and API contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_local_runtime_status_v2.py",
+            "test_alpaca_paper_dashboard_v41.py",
+            "test_system_center_metrics_v640.py",
+            "test_system_center_v20.py",
+            "test_windows_installer_v204.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact tracked V641 source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v641-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $required = @(
+            "package/tools/local_server.py",
+            "package/tools/autonomous_paper_health_v641.py",
+            "package/tools/autonomous_paper_readiness_v640.py",
+            "package/apps/research-command-center/index.html",
+            "package/apps/research-command-center/system-center.html",
+            "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )
+          foreach ($item in $required) {
+            if (!(Test-Path $item)) { throw "Required V641 package file missing: $item" }
+          }
+      - name: Compile the V641 installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V641 installer compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V641_Setup.exe"
+          if (!(Test-Path $installer)) {
+            $installer = "MarketAnalysis_AI_V641_Setup.exe"
+            if (!(Test-Path $installer)) { throw "V641 installer output missing" }
+          }
+          Copy-Item $installer "MarketAnalysis_AI_V641_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V641_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V641_Setup.exe" | Set-Content "MarketAnalysis_AI_V641_Setup.exe.sha256"
+          }
+      - name: Silent install smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V641_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V641_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V641 silent install failed: $($install.ExitCode)" }
+          $required = @(
+            "tools/local_server.py",
+            "tools/autonomous_paper_health_v641.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
+          }
+      - name: Upload V641 Windows release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V641_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V641_Setup.exe
+            private-source/MarketAnalysis_AI_V641_Setup.exe.sha256
+          if-no-files-found: error
