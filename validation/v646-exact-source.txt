@@ -1,4 +1,4 @@
 V646 exact-source CI trigger.
-Private source SHA: c1afd1fb3c6b0ea67445bce252162a70a0dd40ea
+Private source SHA: 96b22ee21bc17fb46925eb360428aea208f48732
 Scope: V644 per-symbol strategy routing, V645 synthetic $50 risk-contract self-checks, V646 ledger restart/fill-idempotency recovery checks, V640 readiness integration, V646 Windows installer identity.
 Execution boundary: EODHD-only data; Alpaca Paper-only; no live trading; self-checks submit no orders and do not mutate the user's portfolio.
