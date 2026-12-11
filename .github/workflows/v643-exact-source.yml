@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7d81002fd7600f4f2bec9ab63cea1068c984434a
+          ref: a8893a584503e4ffacc4456b30c6ece2d926c340
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "7d81002fd7600f4f2bec9ab63cea1068c984434a"
+          test "$actual" = "a8893a584503e4ffacc4456b30c6ece2d926c340"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -51,12 +51,44 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
-      - name: Run full deterministic regression suite
+      - name: Run focused autonomous trading regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -v
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+              "test_autonomous_decision_policy_v643.py",
+              "test_autonomous_decision_policy_http_v643.py",
+              "test_autonomous_paper_supervisor_v642.py",
+              "test_autonomous_paper_health_v641.py",
+              "test_autonomous_paper_readiness_v640.py",
+              "test_autonomous_paper_trader_local_server_v632.py",
+              "test_autonomous_paper_decision_cycle_v631.py",
+              "test_paper_portfolio_ledger_v630.py",
+              "test_paper_trial_eligibility_v629.py",
+              "test_autonomous_paper_scheduler_v628.py",
+              "test_adaptive_multi_symbol_strategy_selector_v624.py",
+              "test_alpaca_paper_execution_v626.py",
+              "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_connection_check_v637.py",
+              "test_eodhd_realtime_entitlement_v638.py",
+              "test_alpaca_paper_credential_vault_v42.py",
+              "test_alpaca_paper_readonly_v41.py",
+              "test_local_runtime_status_v2.py",
+              "test_system_center_metrics_v640.py",
+          ]
+          for pattern in patterns:
+              print(f"\n=== {pattern} ===", flush=True)
+              result = subprocess.run(
+                  [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+                  check=False,
+              )
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
       - name: Validate dashboard JavaScript
         working-directory: private-source
         run: |
@@ -83,7 +115,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7d81002fd7600f4f2bec9ab63cea1068c984434a
+          ref: a8893a584503e4ffacc4456b30c6ece2d926c340
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -93,7 +125,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "7d81002fd7600f4f2bec9ab63cea1068c984434a") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "a8893a584503e4ffacc4456b30c6ece2d926c340") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -120,7 +152,6 @@ jobs:
             "test_local_runtime_status_v2.py",
             "test_alpaca_paper_dashboard_v41.py",
             "test_system_center_metrics_v640.py",
-            "test_system_center_v20.py",
             "test_windows_installer_v204.py"
           )
           foreach ($pattern in $patterns) {

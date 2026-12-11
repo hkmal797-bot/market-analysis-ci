@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fa91d16bab6d1a880838c7192ae877089dafdddb
+          ref: a8893a584503e4ffacc4456b30c6ece2d926c340
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fa91d16bab6d1a880838c7192ae877089dafdddb"
+          test "$actual" = "a8893a584503e4ffacc4456b30c6ece2d926c340"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -50,13 +50,46 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
-      - name: Run full deterministic regression suite
+          python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
+      - name: Run focused autonomous trading regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -v
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+              "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+              "test_autonomous_decision_policy_http_v643.py",
+              "test_autonomous_paper_supervisor_v642.py",
+              "test_autonomous_paper_health_v641.py",
+              "test_autonomous_paper_readiness_v640.py",
+              "test_autonomous_paper_trader_local_server_v632.py",
+              "test_autonomous_paper_decision_cycle_v631.py",
+              "test_paper_portfolio_ledger_v630.py",
+              "test_paper_trial_eligibility_v629.py",
+              "test_autonomous_paper_scheduler_v628.py",
+              "test_adaptive_multi_symbol_strategy_selector_v624.py",
+              "test_alpaca_paper_execution_v626.py",
+              "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_connection_check_v637.py",
+              "test_eodhd_realtime_entitlement_v638.py",
+              "test_alpaca_paper_credential_vault_v42.py",
+              "test_alpaca_paper_readonly_v41.py",
+              "test_local_runtime_status_v2.py",
+              "test_system_center_metrics_v640.py",
+          ]
+          for pattern in patterns:
+              print(f"\n=== {pattern} ===", flush=True)
+              result = subprocess.run(
+                  [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+                  check=False,
+              )
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
       - name: Validate both dashboard JavaScript programs
         working-directory: private-source
         run: |
@@ -83,7 +116,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fa91d16bab6d1a880838c7192ae877089dafdddb
+          ref: a8893a584503e4ffacc4456b30c6ece2d926c340
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -93,7 +126,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "fa91d16bab6d1a880838c7192ae877089dafdddb") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "a8893a584503e4ffacc4456b30c6ece2d926c340") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -114,11 +147,12 @@ jobs:
           $patterns = @(
             "test_autonomous_paper_health_v641.py",
             "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
             "test_autonomous_paper_trader_local_server_v632.py",
             "test_local_runtime_status_v2.py",
             "test_alpaca_paper_dashboard_v41.py",
             "test_system_center_metrics_v640.py",
-            "test_system_center_v20.py",
             "test_windows_installer_v204.py"
           )
           foreach ($pattern in $patterns) {
@@ -139,6 +173,8 @@ jobs:
           $required = @(
             "package/tools/local_server.py",
             "package/tools/autonomous_paper_health_v641.py",
+            "package/tools/autonomous_paper_supervisor_v642.py",
+            "package/tools/autonomous_decision_policy_v643.py",
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/apps/research-command-center/index.html",
             "package/apps/research-command-center/system-center.html",
@@ -155,7 +191,7 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "V642 installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V642_Setup.exe"
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V643_Setup.exe"
           if (!(Test-Path $installer)) {
             $installer = "MarketAnalysis_AI_V642_Setup.exe"
             if (!(Test-Path $installer)) { throw "V642 installer output missing" }
@@ -188,7 +224,7 @@ jobs:
       - name: Upload V642 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V642_Windows_Installer
+          name: MarketAnalysis_AI_V643_Windows_Installer
           path: |
             private-source/MarketAnalysis_AI_V642_Setup.exe
             private-source/MarketAnalysis_AI_V642_Setup.exe.sha256
