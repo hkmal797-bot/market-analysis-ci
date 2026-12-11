@@ -191,12 +191,10 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "V643 installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V642_Setup.exe"
-          if (!(Test-Path $installer)) {
-            $installer = "MarketAnalysis_AI_V642_Setup.exe"
-            if (!(Test-Path $installer)) { throw "Installer output missing" }
-          }
-          Copy-Item $installer "MarketAnalysis_AI_V643_Setup.exe" -Force
+          $outputDir = "packaging\\windows\\Output"
+          $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
+          if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
+          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V643_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V643_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V643_Setup.exe" | Set-Content "MarketAnalysis_AI_V643_Setup.exe.sha256"
           }
