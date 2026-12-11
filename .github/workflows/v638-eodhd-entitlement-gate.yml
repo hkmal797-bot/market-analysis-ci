@@ -109,6 +109,7 @@ jobs:
           $adapter = Get-Content "tools/alpaca_paper_execution_v626.py" -Raw
           $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V203.iss" -Raw
           $html = Get-Content "apps/research-command-center/index.html" -Raw
+          $systemCenter = Get-Content "apps/research-command-center/system-center.html" -Raw
           foreach ($required in @('BUILD_VERSION = "V640"', "/api/autonomous-paper/readiness-v640", "/api/autonomous-paper-trader/start", "/api/autonomous-paper-trader/stop", 'from tools.autonomous_paper_trader_v638 import AutonomousPaperTraderV638', 'check_market_data_entitlement(force=True)', 'EODHD_WEBSOCKET_NOT_INCLUDED', 'EODHD_ENTITLEMENT_UNVERIFIED')) {
             if (!$server.Contains($required)) { throw "V640 server entitlement contract missing: $required" }
           }
@@ -208,9 +209,9 @@ jobs:
             "../package/tools/eodhd_realtime_entitlement_v638.py",
             "../package/tools/autonomous_paper_trader_v638.py",
             "../package/tools/autonomous_paper_readiness_v640.py",
+            "../package/tests/test_autonomous_paper_readiness_v640.py",
             "../package/tests/test_eodhd_realtime_entitlement_v638.py",
             "../package/tests/test_eodhd_entitlement_dashboard_v638.py",
-            "../package/tests/test_system_center_metrics_v640.py",
             "../package/tests/test_system_center_metrics_v640.py",
             "../package/apps/research-command-center/system-center.html",
             "../package/tests/test_eodhd_connection_check_v637.py",
@@ -243,14 +244,14 @@ jobs:
           Copy-Item $installer "MarketAnalysis_AI_V640_Setup.exe" -Force
           $hash = (Get-FileHash "MarketAnalysis_AI_V640_Setup.exe" -Algorithm SHA256).Hash
           "$hash  MarketAnalysis_AI_V640_Setup.exe" | Set-Content "MarketAnalysis_AI_V640_Setup.exe.sha256"
-          "V638 Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "V640 Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
 
       - name: Install V640 silently into isolated directory
         shell: pwsh
         run: |
           $installDir = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V640_Smoke"
           $proc = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V640_Setup.exe") -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/DIR=$installDir") -Wait -PassThru
-          if ($proc.ExitCode -ne 0) { throw "V638 silent install failed: $($proc.ExitCode)" }
+          if ($proc.ExitCode -ne 0) { throw "V640 silent install failed: $($proc.ExitCode)" }
           $required = @(
             "$installDir/tools/local_server.py",
             "$installDir/tools/eodhd_connection_check_v637.py",
@@ -276,7 +277,7 @@ jobs:
           python -m venv --without-pip $isolated
           $env:PYTHONPATH = "$installDir;$installDir/src"
           & "$isolated/Scripts/python.exe" -c "from tools.eodhd_live_market_feed_v634 import EODHDLiveMarketFeedV634; from tools.autonomous_paper_trader_v638 import AutonomousPaperTraderV638; from tools.autonomous_paper_readiness_v640 import build_autonomous_paper_readiness_v640; from tools.eodhd_realtime_entitlement_v638 import evaluate_eodhd_websocket_entitlement_v638; print('V640_PAPER_READINESS_RUNTIME_IMPORT_OK')"
-          if ($LASTEXITCODE -ne 0) { throw "V638 isolated runtime failed to import EODHD entitlement components" }
+          if ($LASTEXITCODE -ne 0) { throw "V640 isolated runtime failed to import paper-readiness components" }
           $legacyModules = Get-ChildItem -Path $installDir -Recurse -File | Where-Object { $_.Name -match "(?i)twelve.?data" }
           if ($legacyModules) { throw "Twelve Data modules remain in V637 installer" }
           python -m py_compile "$installDir/tools/eodhd_connection_check_v637.py" "$installDir/tools/autonomous_paper_readiness_v640.py" "$installDir/tools/local_server.py" "$installDir/tools/multi_symbol_portfolio_replay_v621.py" "$installDir/tools/autonomous_paper_trader_v634.py" "$installDir/tools/eodhd_live_market_feed_v634.py" "$installDir/tools/eodhd_universe_selector_v634.py" "$installDir/tools/autonomous_paper_decision_cycle_v631.py" "$installDir/src/ma_engine/eodhd_websocket_stream_v1.py" "$installDir/src/ma_engine/eodhd_websocket_transport_v1.py"
