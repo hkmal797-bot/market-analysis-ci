@@ -1,16 +1,6 @@
 name: V646 per-symbol strategy routing — exact private source
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "validation/v644-per-symbol-strategy-routing.txt"
-      - ".github/workflows/v644-exact-source.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "validation/v644-per-symbol-strategy-routing.txt"
-      - ".github/workflows/v644-exact-source.yml"
   workflow_dispatch:
 
 permissions:
