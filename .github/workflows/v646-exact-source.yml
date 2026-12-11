@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "validation/v646-per-symbol-strategy-routing.txt"
-      - "validation/v646-per-symbol-strategy-routing.txt"
+      - "validation/v646-exact-source.txt"
+      - ".github/workflows/v646-exact-source.yml"
   pull_request:
     branches: [main]
     paths:
-      - "validation/v646-per-symbol-strategy-routing.txt"
+      - "validation/v646-exact-source.txt"
       - ".github/workflows/v646-exact-source.yml"
   workflow_dispatch:
 
