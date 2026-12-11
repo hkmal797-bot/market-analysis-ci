@@ -5,12 +5,12 @@ on:
     branches: [main]
     paths:
       - "validation/v644-per-symbol-strategy-routing.txt"
-      - "validation/v643-post-route-fix.txt"
+      - "validation/v644-per-symbol-strategy-routing.txt"
   pull_request:
     branches: [main]
     paths:
       - "validation/v644-per-symbol-strategy-routing.txt"
-      - ".github/workflows/v643-exact-source.yml"
+      - ".github/workflows/v644-exact-source.yml"
   workflow_dispatch:
 
 permissions:
@@ -52,7 +52,7 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
-      - name: Run focused autonomous trading regression suite
+      - name: Run focused V644 autonomous trading regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -139,7 +139,7 @@ jobs:
           node-version: "22"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Run autonomous paper and V643 Windows contracts
+      - name: Run autonomous paper and V644 Windows contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
