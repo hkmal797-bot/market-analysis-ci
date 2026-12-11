@@ -75,7 +75,8 @@ jobs:
           $ErrorActionPreference = "Stop"
           $patterns = @(
             "test_eodhd_realtime_entitlement_v638.py",
-            "test_eodhd_entitlement_dashboard_v638.py",`n            "test_system_center_metrics_v639.py",
+            "test_eodhd_entitlement_dashboard_v638.py",
+            "test_system_center_metrics_v639.py",
             "test_eodhd_connection_check_v637.py",
             "test_eodhd_credentials_dashboard_v637.py",
             "test_alpaca_paper_execution_v626.py",
@@ -110,7 +111,11 @@ jobs:
           foreach ($required in @('BUILD_VERSION = "V639"', "/api/autonomous-paper-trader/start", "/api/autonomous-paper-trader/stop", 'from tools.autonomous_paper_trader_v638 import AutonomousPaperTraderV638', 'check_market_data_entitlement(force=True)', 'EODHD_WEBSOCKET_NOT_INCLUDED', 'EODHD_ENTITLEMENT_UNVERIFIED')) {
             if (!$server.Contains($required)) { throw "V638 server entitlement contract missing: $required" }
           }
-          $systemCenterMetrics = Get-Content "tests/test_system_center_metrics_v639.py" -Raw`n          foreach ($required in @('reports-note', 'events-note', 'if(valueNode)valueNode.textContent=v', 'if(note&&noteNode)noteNode.textContent=note')) {`n            if (!$systemCenterMetrics.Contains($required)) { throw "V639 System Center metric regression guard missing: $required" }`n          }`n          $entitlement = Get-Content "tools/eodhd_realtime_entitlement_v638.py" -Raw
+          $systemCenterMetrics = Get-Content "tests/test_system_center_metrics_v639.py" -Raw
+          foreach ($required in @('reports-note', 'events-note', 'if(valueNode)valueNode.textContent=v', 'if(note&&noteNode)noteNode.textContent=note')) {
+            if (!$systemCenterMetrics.Contains($required)) { throw "V639 System Center metric regression guard missing: $required" }
+          }
+          $entitlement = Get-Content "tools/eodhd_realtime_entitlement_v638.py" -Raw
           $trader = Get-Content "tools/autonomous_paper_trader_v638.py" -Raw
           foreach ($required in @('CURRENT_PLAN_DOES_NOT_INCLUDE_REALTIME_WEBSOCKET', 'SUBSCRIPTION_PLAN_NOT_RECOGNIZED', 'websocket_included', 'paper_order_submission_enabled', 'live_trading_enabled')) {
             if (!$entitlement.Contains($required)) { throw "V638 entitlement safety contract missing: $required" }
@@ -195,7 +200,9 @@ jobs:
             "../package/tools/eodhd_realtime_entitlement_v638.py",
             "../package/tools/autonomous_paper_trader_v638.py",
             "../package/tests/test_eodhd_realtime_entitlement_v638.py",
-            "../package/tests/test_eodhd_entitlement_dashboard_v638.py",`n            "../package/tests/test_system_center_metrics_v639.py",
+            "../package/tests/test_eodhd_entitlement_dashboard_v638.py",
+            "../package/tests/test_system_center_metrics_v639.py",
+            "../package/tests/test_system_center_metrics_v639.py",
             "../package/apps/research-command-center/system-center.html",
             "../package/tests/test_eodhd_connection_check_v637.py",
             "../package/tests/test_eodhd_credentials_dashboard_v637.py",
