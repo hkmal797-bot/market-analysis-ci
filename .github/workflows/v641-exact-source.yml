@@ -1,6 +1,10 @@
 name: V641 autonomous paper operations — exact source
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v641-autonomous-paper-trigger.txt"
   pull_request:
     branches: [main]
     paths:
