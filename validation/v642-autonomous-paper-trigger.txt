@@ -1,0 +1,5 @@
+Trigger public-only exact-source validation for MarketAnalysis_AI V642.
+Private source SHA: 87a6d3ecbcec56e01d1e14de407659fc3b32ac0b
+Ubuntu full regression, Windows focused contracts, installer build and silent-install smoke test.
+
+Updated exact private source SHA: fa91d16bab6d1a880838c7192ae877089dafdddb
