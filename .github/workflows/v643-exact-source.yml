@@ -99,10 +99,10 @@ jobs:
           root = Path("apps/research-command-center")
           for name in ("index.html", "system-center.html"):
               html = (root / name).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
-              if len(scripts) != 1:
-                  raise SystemExit(f"{name}: expected one inline script, found {len(scripts)}")
-              Path(f"dashboard-{name}.js").write_text(scripts[0], encoding="utf-8")
+              scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              Path(f"dashboard-{name}.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check dashboard-index.html.js
           node --check dashboard-system-center.html.js
@@ -191,12 +191,10 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "V643 installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V642_Setup.exe"
-          if (!(Test-Path $installer)) {
-            $installer = "MarketAnalysis_AI_V642_Setup.exe"
-            if (!(Test-Path $installer)) { throw "Installer output missing" }
-          }
-          Copy-Item $installer "MarketAnalysis_AI_V643_Setup.exe" -Force
+          $outputDir = "packaging\\windows\\Output"
+          $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
+          if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
+          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V643_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V643_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V643_Setup.exe" | Set-Content "MarketAnalysis_AI_V643_Setup.exe.sha256"
           }
