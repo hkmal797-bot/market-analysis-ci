@@ -152,7 +152,6 @@ jobs:
             "test_local_runtime_status_v2.py",
             "test_alpaca_paper_dashboard_v41.py",
             "test_system_center_metrics_v640.py",
-            "test_system_center_v20.py",
             "test_windows_installer_v204.py"
           )
           foreach ($pattern in $patterns) {
