@@ -1,0 +1,5 @@
+V648 exact-source CI trigger.
+Private source SHA: 9b0a2251cb4490560b4122bf4aae0555152dec95
+Scope: EODHD-only runtime; V647 per-symbol feed-quality validation; V648 unified broker, scheduler, $50 virtual portfolio and live-feed health; autonomous V643/V644 strategy routing; V645 risk contracts; V646 ledger restart and fill-idempotency recovery; V648 Windows installer identity.
+Execution boundary: EODHD-only market data; Alpaca Paper-only after explicit operator start; health and feed diagnostics are read-only; no Live trading; no automatic Paper-order submission from health evaluation; no dataset admission or strategy approval.
+Dedicated V648 exact-source validation on Ubuntu and Windows. Twelve Data remains retired from runtime.
