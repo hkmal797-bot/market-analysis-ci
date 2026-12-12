@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 52cf2358738b8213994558871c398e946f84590d
+          ref: 0a229bdd3c803660c92b82e79cb3863001eb44ea
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "52cf2358738b8213994558871c398e946f84590d"
+          test "$actual" = "0a229bdd3c803660c92b82e79cb3863001eb44ea"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -67,7 +67,8 @@ jobs:
               "test_autonomous_decision_policy_v643.py",
               "test_autonomous_decision_policy_http_v643.py",
               "test_autonomous_strategy_router_v644.py",
-              "test_eodhd_decision_feed_contract_v649.py",\n              "test_eodhd_decision_feed_contract_v649.py",\n            "test_autonomous_paper_decision_cycle_v644.py",
+              "test_eodhd_decision_feed_contract_v649.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
               "test_autonomous_paper_runtime_wiring_v644.py",
               "test_autonomous_paper_supervisor_v642.py",
               "test_autonomous_paper_health_v641.py",
@@ -125,7 +126,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 52cf2358738b8213994558871c398e946f84590d
+          ref: 0a229bdd3c803660c92b82e79cb3863001eb44ea
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -135,7 +136,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "52cf2358738b8213994558871c398e946f84590d") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "0a229bdd3c803660c92b82e79cb3863001eb44ea") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -196,8 +197,10 @@ jobs:
             "package/tools/autonomous_paper_health_v641.py",
             "package/tools/autonomous_paper_supervisor_v642.py",
             "package/tools/autonomous_decision_policy_v643.py",
-            "package/tools/autonomous_strategy_router_v644.py",\n            "package/tools/eodhd_decision_feed_contract_v649.py",
-            "package/tools/autonomous_paper_decision_cycle_v644.py",\n            "package/tests/test_eodhd_decision_feed_contract_v649.py",
+            "package/tools/autonomous_strategy_router_v644.py",
+            "package/tools/eodhd_decision_feed_contract_v649.py",
+            "package/tools/autonomous_paper_decision_cycle_v644.py",
+            "package/tests/test_eodhd_decision_feed_contract_v649.py",
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/tools/paper_risk_contract_v645.py",
             "package/tools/autonomous_runtime_resilience_v646.py",
@@ -241,7 +244,8 @@ jobs:
             "tools/autonomous_paper_health_v641.py",
             "tools/autonomous_paper_supervisor_v642.py",
             "tools/autonomous_decision_policy_v643.py",
-            "tools/autonomous_strategy_router_v644.py",\n            "tools/eodhd_decision_feed_contract_v649.py",
+            "tools/autonomous_strategy_router_v644.py",
+            "tools/eodhd_decision_feed_contract_v649.py",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_risk_contract_v645.py",
             "tools/autonomous_runtime_resilience_v646.py",
