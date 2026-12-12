@@ -1,4 +1,4 @@
-name: V653 portfolio containment, V652 protective exits and V651 regime routing — exact-source regression
+name: V654 containment observability, V653 portfolio containment, V652 protective exits and V651 regime routing — exact-source regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V653 exact source — Ubuntu full regression
+    name: V654 exact source — Ubuntu full regression
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 469172f5fc04db41b101d020f019959a49753842
+          ref: bcfda96620224fd6535bca5d42151a4a972d2b4b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "469172f5fc04db41b101d020f019959a49753842"
+          test "$actual" = "bcfda96620224fd6535bca5d42151a4a972d2b4b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -52,7 +52,7 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py tools/paper_portfolio_containment_v653.py
-      - name: Run focused V653 portfolio containment and autonomous regression suite
+      - name: Run focused V654 containment observability and V653 portfolio regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -122,7 +122,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V653 exact source — Windows contracts and installer smoke
+    name: V654 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -130,7 +130,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 469172f5fc04db41b101d020f019959a49753842
+          ref: bcfda96620224fd6535bca5d42151a4a972d2b4b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -140,7 +140,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "469172f5fc04db41b101d020f019959a49753842") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "bcfda96620224fd6535bca5d42151a4a972d2b4b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -150,7 +150,7 @@ jobs:
           node-version: "22"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Run V653 portfolio containment and autonomous paper Windows contracts
+      - name: Run V654 containment observability and autonomous paper Windows contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
