@@ -269,12 +269,12 @@ jobs:
           Copy-Item -LiteralPath $builtInstallers[0].FullName -Destination $targetInstaller -Force
           if (!(Test-Path -LiteralPath $targetInstaller)) { throw "V656 installer copy missing" }
           $hash = (Get-FileHash -LiteralPath $targetInstaller -Algorithm SHA256).Hash
-          "$hash  MarketAnalysis_AI_V657_Setup.exe" | Set-Content "MarketAnalysis_AI_V657_Setup.exe.sha256"
+          "$hash  MarketAnalysis_AI_V658_Setup.exe" | Set-Content "MarketAnalysis_AI_V658_Setup.exe.sha256"
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V657_Setup.exe").Path
+          $installer = (Resolve-Path "MarketAnalysis_AI_V658_Setup.exe").Path
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V658_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
