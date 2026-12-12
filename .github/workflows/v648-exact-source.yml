@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f6eebcbbb1bedf501b949420a6680c853906609e
+          ref: f67e5db721087838394067aa0c9f9c1773a10f73
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "f6eebcbbb1bedf501b949420a6680c853906609e"
+          test "$actual" = "f67e5db721087838394067aa0c9f9c1773a10f73"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -125,7 +125,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f6eebcbbb1bedf501b949420a6680c853906609e
+          ref: f67e5db721087838394067aa0c9f9c1773a10f73
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -135,7 +135,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "f6eebcbbb1bedf501b949420a6680c853906609e") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "f67e5db721087838394067aa0c9f9c1773a10f73") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
