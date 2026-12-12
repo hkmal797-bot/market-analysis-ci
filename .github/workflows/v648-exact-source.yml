@@ -259,7 +259,7 @@ jobs:
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V653_Setup.exe").Path
+          $installer = (Resolve-Path "MarketAnalysis_AI_V655_Setup.exe").Path
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V655_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
