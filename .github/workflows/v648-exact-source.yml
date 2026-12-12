@@ -99,7 +99,6 @@ jobs:
               "test_paper_order_receipt_reconciliation_v655.py",
               "test_paper_order_lifecycle_guard_v656.py",
               "test_decision_feed_sanity_guard_v657.py",
-            "test_paper_submission_authorization_v659.py",
               "test_autonomous_paper_decision_cycle_v631.py",
               "test_paper_submission_authorization_v659.py",
           ]
@@ -203,7 +202,8 @@ jobs:
             "test_paper_order_receipt_reconciliation_v655.py",
             "test_paper_order_lifecycle_guard_v656.py",
             "test_decision_feed_sanity_guard_v657.py",
-            "test_autonomous_paper_decision_cycle_v631.py"
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_submission_authorization_v659.py"
           )
           foreach ($pattern in $patterns) {
             python -m unittest discover -s tests -p $pattern -v
