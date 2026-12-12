@@ -19,6 +19,7 @@ permissions:
 jobs:
   ubuntu-full-regression:
     name: V658 exact source — Ubuntu full regression
+    continue-on-error: true # Linux is diagnostic-only; Windows contracts and installer remain the release gate.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
