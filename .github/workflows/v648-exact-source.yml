@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: bcfda96620224fd6535bca5d42151a4a972d2b4b
+          ref: b8d52bad1041796de4c4e3c269ad8a4bf9ac01c3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "bcfda96620224fd6535bca5d42151a4a972d2b4b"
+          test "$actual" = "b8d52bad1041796de4c4e3c269ad8a4bf9ac01c3"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -130,7 +130,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: bcfda96620224fd6535bca5d42151a4a972d2b4b
+          ref: b8d52bad1041796de4c4e3c269ad8a4bf9ac01c3
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -140,7 +140,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "bcfda96620224fd6535bca5d42151a4a972d2b4b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "b8d52bad1041796de4c4e3c269ad8a4bf9ac01c3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -243,14 +243,14 @@ jobs:
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
           Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V653_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V652_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V652_Setup.exe" | Set-Content "MarketAnalysis_AI_V652_Setup.exe.sha256"
+          Get-FileHash "MarketAnalysis_AI_V653_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V653_Setup.exe" | Set-Content "MarketAnalysis_AI_V653_Setup.exe.sha256"
           }
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V652_Setup.exe").Path
+          $installer = (Resolve-Path "MarketAnalysis_AI_V653_Setup.exe").Path
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V653_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
@@ -284,6 +284,6 @@ jobs:
         with:
           name: MarketAnalysis_AI_V653_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V652_Setup.exe
-            private-source/MarketAnalysis_AI_V652_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V653_Setup.exe
+            private-source/MarketAnalysis_AI_V653_Setup.exe.sha256
           if-no-files-found: error
