@@ -1,4 +1,4 @@
-name: V651 regime-constrained EODHD autonomous cycle — exact-source regression
+name: V652 protective exits and V651 regime routing — exact-source regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V651 exact source — Ubuntu full regression
+    name: V652 exact source — Ubuntu full regression
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 591286d4c16eeda0b18ca8771d567194e28bb015
+          ref: 2ea91aafa63182308c6210aeac80902bd165a42c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "591286d4c16eeda0b18ca8771d567194e28bb015"
+          test "$actual" = "2ea91aafa63182308c6210aeac80902bd165a42c"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -51,7 +51,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/regime_constrained_strategy_gate_v651.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
+          python -m py_compile tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
       - name: Run focused V649 aligned-bar and autonomous trading regression suite
         working-directory: private-source
         env:
@@ -68,6 +68,7 @@ jobs:
               "test_autonomous_decision_policy_http_v643.py",
               "test_autonomous_strategy_router_v644.py",
             "test_regime_constrained_strategy_gate_v651.py",
+              "test_regime_protective_exit_v652.py",
               "test_regime_constrained_strategy_gate_v651.py",
                 "test_eodhd_decision_feed_contract_v649.py",
             "test_autonomous_paper_decision_cycle_v644.py",
@@ -121,7 +122,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V651 exact source — Windows contracts and installer smoke
+    name: V652 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -129,7 +130,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 591286d4c16eeda0b18ca8771d567194e28bb015
+          ref: 2ea91aafa63182308c6210aeac80902bd165a42c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -139,7 +140,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "591286d4c16eeda0b18ca8771d567194e28bb015") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "2ea91aafa63182308c6210aeac80902bd165a42c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -212,6 +213,7 @@ jobs:
             "package/tools/autonomous_decision_policy_v643.py",
             "package/tools/autonomous_strategy_router_v644.py",
             "package/tools/regime_constrained_strategy_gate_v651.py",
+            "package/tools/regime_protective_exit_v652.py",
             "package/tools/eodhd_decision_feed_contract_v649.py",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
             "package/tests/test_eodhd_decision_feed_contract_v649.py",
@@ -260,6 +262,7 @@ jobs:
             "tools/autonomous_decision_policy_v643.py",
             "tools/autonomous_strategy_router_v644.py",
             "tools/regime_constrained_strategy_gate_v651.py",
+            "tools/regime_protective_exit_v652.py",
             "tools/eodhd_decision_feed_contract_v649.py",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_risk_contract_v645.py",
