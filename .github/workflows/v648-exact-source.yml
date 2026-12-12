@@ -1,4 +1,4 @@
-name: V653 portfolio containment, V652 protective exits and V651 regime routing — exact-source regression
+name: V653 portfolio containment, V653 portfolio containment, V652 protective exits and V651 regime routing — exact-source regression
 
 on:
   push:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 383ee5fcab0cda2fdd72a1c34f9ebfdaeda21a11
+          ref: e4d6a54f4107efd2e890aa6bcbd2ab9abb4e6436
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "383ee5fcab0cda2fdd72a1c34f9ebfdaeda21a11"
+          test "$actual" = "e4d6a54f4107efd2e890aa6bcbd2ab9abb4e6436"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -52,7 +52,7 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py tools/paper_portfolio_containment_v653.py
-      - name: Run focused V652 protective exit and V651 regime regression suite
+      - name: Run focused V653 portfolio containment and autonomous regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -81,7 +81,6 @@ jobs:
               "test_autonomous_paper_trader_local_server_v632.py",
               "test_autonomous_paper_decision_cycle_v631.py",
               "test_paper_portfolio_ledger_v630.py",
-            "test_paper_portfolio_containment_v653.py",
               "test_paper_portfolio_containment_v653.py",
               "test_paper_trial_eligibility_v629.py",
               "test_autonomous_paper_scheduler_v628.py",
@@ -131,7 +130,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 383ee5fcab0cda2fdd72a1c34f9ebfdaeda21a11
+          ref: e4d6a54f4107efd2e890aa6bcbd2ab9abb4e6436
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -141,7 +140,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "383ee5fcab0cda2fdd72a1c34f9ebfdaeda21a11") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "e4d6a54f4107efd2e890aa6bcbd2ab9abb4e6436") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -184,6 +183,7 @@ jobs:
             "test_autonomous_paper_scheduler_v628.py",
             "test_paper_trial_eligibility_v629.py",
             "test_paper_portfolio_ledger_v630.py",
+            "test_paper_portfolio_containment_v653.py",
             "test_eodhd_live_market_feed_v634.py",
             "test_eodhd_connection_check_v637.py",
             "test_eodhd_realtime_entitlement_v638.py",
@@ -219,6 +219,7 @@ jobs:
             "package/tools/regime_protective_exit_v652.py",
             "package/tools/eodhd_decision_feed_contract_v649.py",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
+            "package/tools/paper_portfolio_containment_v653.py",
             "package/tests/test_eodhd_decision_feed_contract_v649.py",
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/tools/paper_risk_contract_v645.py",
@@ -268,6 +269,7 @@ jobs:
             "tools/regime_protective_exit_v652.py",
             "tools/eodhd_decision_feed_contract_v649.py",
             "tools/autonomous_paper_decision_cycle_v644.py",
+            "tools/paper_portfolio_containment_v653.py",
             "tools/paper_risk_contract_v645.py",
             "tools/autonomous_runtime_resilience_v646.py",
             "apps/research-command-center/index.html",
