@@ -52,7 +52,7 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/eodhd_decision_feed_contract_v649.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
-      - name: Run focused V648 unified EODHD and autonomous trading regression suite
+      - name: Run focused V649 aligned-bar and autonomous trading regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -146,7 +146,7 @@ jobs:
           node-version: "22"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Run autonomous paper and V648 Windows contracts
+      - name: Run autonomous paper and V649 Windows contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -183,7 +183,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V648 source
+      - name: Stage exact tracked V649 source
         working-directory: private-source
         shell: pwsh
         run: |
@@ -210,7 +210,7 @@ jobs:
             "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($item in $required) {
-            if (!(Test-Path $item)) { throw "Required V648 package file missing: $item" }
+            if (!(Test-Path $item)) { throw "Required V649 package file missing: $item" }
           }
       - name: Compile Windows installer
         working-directory: private-source
@@ -219,7 +219,7 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
-          if ($LASTEXITCODE -ne 0) { throw "V648 installer compilation failed" }
+          if ($LASTEXITCODE -ne 0) { throw "V649 installer compilation failed" }
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
@@ -255,9 +255,9 @@ jobs:
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($relative in $required) {
-            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V648 file missing: $relative" }
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V649 file missing: $relative" }
           }
-      - name: Upload V648 Windows release artifact
+      - name: Upload V649 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
           name: MarketAnalysis_AI_V649_Windows_Installer
