@@ -15,3 +15,4 @@ V655_BROKER_RECEIPT_RECONCILIATION=tools/paper_order_receipt_reconciliation_v655
 
 Installer output: MarketAnalysis_AI_V656_Setup.exe; copy, SHA-256, silent-install and artifact paths use this exact V656 filename. Installer stages the V655 reconciliation module plus V656 lifecycle guard.
 \nV656_LIFECYCLE_GUARD=tools/paper_order_lifecycle_guard_v656.py\n
+V656_WINDOWS_INSTALLER_NAME=MarketAnalysis_AI_V656_Setup.exe
