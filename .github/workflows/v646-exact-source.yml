@@ -1,10 +1,10 @@
-name: V646 isolated exact-source validation — Ubuntu and Windows
+name: V647 EODHD-only exact-source validation — Ubuntu and Windows
 
 on:
   push:
     branches: [main]
     paths:
-      - "validation/v646-exact-source.txt"
+      - "validation/v647-exact-source.txt"
       - ".github/workflows/v646-exact-source.yml"
   pull_request:
     branches: [main]
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V646 exact source — Ubuntu full regression
+    name: V647 exact source — Ubuntu full regression
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7d19e77511c6a239f3934dd786de6853a00f2446
+          ref: 681525f521ab57600e78c9a4903e4201f7310937
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "7d19e77511c6a239f3934dd786de6853a00f2446"
+          test "$actual" = "681525f521ab57600e78c9a4903e4201f7310937"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -51,7 +51,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
+          python -m py_compile tools/local_server.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
       - name: Run focused V646 autonomous trading regression suite
         working-directory: private-source
         env:
@@ -61,6 +61,7 @@ jobs:
           python - <<'PY'
           import subprocess, sys
           patterns = [
+              "test_eodhd_feed_quality_v647.py",
               "test_autonomous_decision_policy_v643.py",
               "test_autonomous_decision_policy_http_v643.py",
               "test_autonomous_strategy_router_v644.py",
@@ -73,6 +74,7 @@ jobs:
               "test_autonomous_runtime_resilience_v646.py",
               "test_v645_v646_readiness_wiring.py",
               "test_autonomous_paper_trader_local_server_v632.py",
+              "test_eodhd_feed_quality_v647.py",
               "test_autonomous_paper_decision_cycle_v631.py",
               "test_paper_portfolio_ledger_v630.py",
               "test_paper_trial_eligibility_v629.py",
@@ -114,7 +116,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V646 exact source — Windows contracts and installer smoke
+    name: V647 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -132,7 +134,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "7d19e77511c6a239f3934dd786de6853a00f2446") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "681525f521ab57600e78c9a4903e4201f7310937") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -166,6 +168,7 @@ jobs:
             "test_local_runtime_status_v2.py",
             "test_alpaca_paper_dashboard_v41.py",
             "test_system_center_metrics_v640.py",
+            "test_eodhd_feed_quality_v647.py",
             "test_windows_installer_v204.py"
           )
           foreach ($pattern in $patterns) {
@@ -175,16 +178,17 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V646 source
+      - name: Stage exact tracked V647 source
         working-directory: private-source
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v646-source.tar"
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v647-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
           $required = @(
             "package/tools/local_server.py",
+            "package/tools/eodhd_feed_quality_v647.py",
             "package/tools/autonomous_paper_health_v641.py",
             "package/tools/autonomous_paper_supervisor_v642.py",
             "package/tools/autonomous_decision_policy_v643.py",
@@ -207,11 +211,11 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
-          if ($LASTEXITCODE -ne 0) { throw "V646 installer compilation failed" }
+          if ($LASTEXITCODE -ne 0) { throw "V647 installer compilation failed" }
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
-          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V646_Setup.exe" -Force
+          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V647_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V646_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V646_Setup.exe" | Set-Content "MarketAnalysis_AI_V646_Setup.exe.sha256"
           }
@@ -220,7 +224,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = (Resolve-Path "MarketAnalysis_AI_V646_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V646_Smoke"
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V647_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
@@ -240,12 +244,12 @@ jobs:
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($relative in $required) {
-            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V646 file missing: $relative" }
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V647 file missing: $relative" }
           }
-      - name: Upload V646 Windows release artifact
+      - name: Upload V647 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V646_Windows_Installer
+          name: MarketAnalysis_AI_V647_Windows_Installer
           path: |
             private-source/MarketAnalysis_AI_V646_Setup.exe
             private-source/MarketAnalysis_AI_V646_Setup.exe.sha256
