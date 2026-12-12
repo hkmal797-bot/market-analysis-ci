@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V648 exact source — Ubuntu full regression
+    name: V649 exact source — Ubuntu full regression
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 76ac4f00f60c835c87d6a0b553831809c4f68fde
+          ref: 0ee45e2af92dfd59315ca8e834c086cf9cf4a245
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "76ac4f00f60c835c87d6a0b553831809c4f68fde"
+          test "$actual" = "0ee45e2af92dfd59315ca8e834c086cf9cf4a245"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -68,7 +68,8 @@ jobs:
               "test_autonomous_decision_policy_http_v643.py",
               "test_autonomous_strategy_router_v644.py",
                 "test_eodhd_decision_feed_contract_v649.py",
-              "test_autonomous_paper_decision_cycle_v644.py",
+              "test_eodhd_decision_feed_contract_v649.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
               "test_autonomous_paper_runtime_wiring_v644.py",
               "test_autonomous_paper_supervisor_v642.py",
               "test_autonomous_paper_health_v641.py",
@@ -118,7 +119,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V648 exact source — Windows contracts and installer smoke
+    name: V649 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -126,7 +127,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 76ac4f00f60c835c87d6a0b553831809c4f68fde
+          ref: 0ee45e2af92dfd59315ca8e834c086cf9cf4a245
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -136,7 +137,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "76ac4f00f60c835c87d6a0b553831809c4f68fde") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "0ee45e2af92dfd59315ca8e834c086cf9cf4a245") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -222,16 +223,16 @@ jobs:
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
-          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V648_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V648_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V648_Setup.exe" | Set-Content "MarketAnalysis_AI_V648_Setup.exe.sha256"
+          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V649_Setup.exe" -Force
+          Get-FileHash "MarketAnalysis_AI_V649_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V649_Setup.exe" | Set-Content "MarketAnalysis_AI_V649_Setup.exe.sha256"
           }
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V648_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V648_Smoke"
+          $installer = (Resolve-Path "MarketAnalysis_AI_V649_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V649_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
@@ -259,8 +260,8 @@ jobs:
       - name: Upload V648 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V648_Windows_Installer
+          name: MarketAnalysis_AI_V649_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V648_Setup.exe
-            private-source/MarketAnalysis_AI_V648_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V649_Setup.exe
+            private-source/MarketAnalysis_AI_V649_Setup.exe.sha256
           if-no-files-found: error
