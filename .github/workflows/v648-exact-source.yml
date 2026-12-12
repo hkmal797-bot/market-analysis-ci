@@ -52,7 +52,7 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
-      - name: Run focused V649 aligned-bar and autonomous trading regression suite
+      - name: Run focused V652 protective exit and V651 regime regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -67,11 +67,10 @@ jobs:
               "test_autonomous_decision_policy_v643.py",
               "test_autonomous_decision_policy_http_v643.py",
               "test_autonomous_strategy_router_v644.py",
-            "test_regime_constrained_strategy_gate_v651.py",
-              "test_regime_protective_exit_v652.py",
               "test_regime_constrained_strategy_gate_v651.py",
-                "test_eodhd_decision_feed_contract_v649.py",
-            "test_autonomous_paper_decision_cycle_v644.py",
+              "test_regime_protective_exit_v652.py",
+              "test_eodhd_decision_feed_contract_v649.py",
+              "test_autonomous_paper_decision_cycle_v644.py",
               "test_autonomous_paper_runtime_wiring_v644.py",
               "test_autonomous_paper_supervisor_v642.py",
               "test_autonomous_paper_health_v641.py",
@@ -150,7 +149,7 @@ jobs:
           node-version: "22"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Run autonomous paper and V649 Windows contracts
+      - name: Run V652 protective exit and autonomous paper Windows contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -162,6 +161,8 @@ jobs:
             "test_autonomous_decision_policy_v643.py",
             "test_autonomous_decision_policy_http_v643.py",
             "test_autonomous_strategy_router_v644.py",
+            "test_regime_constrained_strategy_gate_v651.py",
+            "test_regime_protective_exit_v652.py",
             "test_eodhd_decision_feed_contract_v649.py",
             "test_autonomous_paper_decision_cycle_v644.py",
             "test_autonomous_paper_runtime_wiring_v644.py",
@@ -238,7 +239,7 @@ jobs:
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
-          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V651_Setup.exe" -Force
+          Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V652_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V651_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V651_Setup.exe" | Set-Content "MarketAnalysis_AI_V651_Setup.exe.sha256"
           }
@@ -247,7 +248,7 @@ jobs:
         shell: pwsh
         run: |
           $installer = (Resolve-Path "MarketAnalysis_AI_V651_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V651_Smoke"
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V652_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
@@ -274,10 +275,10 @@ jobs:
           foreach ($relative in $required) {
             if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V651 file missing: $relative" }
           }
-      - name: Upload V651 Windows release artifact
+      - name: Upload V652 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V651_Windows_Installer
+          name: MarketAnalysis_AI_V652_Windows_Installer
           path: |
             private-source/MarketAnalysis_AI_V651_Setup.exe
             private-source/MarketAnalysis_AI_V651_Setup.exe.sha256
