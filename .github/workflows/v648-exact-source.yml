@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6481e16ec12472f88c17116d4da6db3e73beab15
+          ref: 4a41b9c6e87c41fe2465f250779fc6d34c382da0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "6481e16ec12472f88c17116d4da6db3e73beab15"
+          test "$actual" = "4a41b9c6e87c41fe2465f250779fc6d34c382da0"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -101,6 +101,8 @@ jobs:
               "test_decision_feed_sanity_guard_v657.py",
               "test_autonomous_paper_decision_cycle_v631.py",
               "test_paper_submission_authorization_v659.py",
+            "test_paper_submission_authorization_wiring_v660.py",
+              "test_paper_submission_authorization_wiring_v660.py",
           ]
           for pattern in patterns:
               print(f"\n=== {pattern} ===", flush=True)
@@ -137,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6481e16ec12472f88c17116d4da6db3e73beab15
+          ref: 4a41b9c6e87c41fe2465f250779fc6d34c382da0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -147,7 +149,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "6481e16ec12472f88c17116d4da6db3e73beab15") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "4a41b9c6e87c41fe2465f250779fc6d34c382da0") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
