@@ -1,5 +1,5 @@
 V649 EODHD decision-feed exact-source CI validation.
-Private source SHA: 0ee45e2af92dfd59315ca8e834c086cf9cf4a245
+Private source SHA: d31dc24ee64d58f4f8b92ecce167916011013e05
 Scope: EODHD-only runtime; V647 per-symbol feed-quality validation; V648 unified broker, scheduler, $50 virtual portfolio and live-feed health; autonomous V643/V644 strategy routing; V645 risk contracts; V646 ledger restart and fill-idempotency recovery; V648 Windows installer identity.
 Execution boundary: EODHD-only market data; Alpaca Paper-only after explicit operator start; health and feed diagnostics are read-only; no Live trading; no automatic Paper-order submission from health evaluation; no dataset admission or strategy approval.
 Dedicated V649 exact-source validation on Ubuntu and Windows, including EODHD feed contract, explicit paper execution authorization, autonomous-cycle regressions, and installer smoke. Twelve Data remains retired from runtime.
