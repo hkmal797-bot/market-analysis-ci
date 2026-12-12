@@ -1,12 +1,13 @@
-V651 regime-constrained EODHD autonomous decision-cycle exact-source CI validation.
-Private source SHA: 591286d4c16eeda0b18ca8771d567194e28bb015
-Scope: EODHD-only runtime; V647 per-symbol feed-quality validation; V648 unified broker, scheduler, $50 virtual portfolio and live-feed health; V644 three-stage per-symbol strategy routing; V651 V487 multi-horizon regime stability and strategy-family compatibility gate; V645 risk contracts; V646 ledger restart and fill-idempotency recovery; Windows installer smoke.
-Decision policy: Each symbol must have unanimous V487 classification across the 20/32/48-bar horizons. Horizon agreement is a stability diagnostic, not a probability. UP_TREND permits Momentum and Moving Average Cross; RANGE_BOUND permits Mean Reversion; DOWN_TREND, HIGH_VOLATILITY, mixed horizons, insufficient history, and incompatible catalogue families abstain. A failed per-symbol gate withholds the entire mapping before signal generation.
-Execution boundary: EODHD-only market data; Alpaca paper-order submission requires operator start AND separate explicit paper-order authorization plus all existing feed, walk-forward, cost-stress, catalogue, eligibility, and risk gates; Live trading remains disabled; no dataset admission or strategy approval.
-Dedicated exact-source validation on Ubuntu and Windows includes V651 regime-gate tests, V644 strategy-routing and autonomous-cycle regressions, V649 EODHD feed contract, V624 three-stage selection, V625 cost-stress regression, dashboard JavaScript checks, Inno Setup compilation, and silent-install smoke. Twelve Data remains retired from runtime.
+V652 protective exits and V651 regime-constrained EODHD autonomous decision-cycle exact-source CI validation.
+Private source SHA: 2ea91aafa63182308c6210aeac80902bd165a42c
+Scope: EODHD-only runtime; V647 per-symbol feed-quality validation; V648 unified broker, scheduler, $50 virtual portfolio and live-feed health; V644 three-stage per-symbol strategy routing; V651 V487 multi-horizon regime stability and strategy-family compatibility; V652 hash-verified protective exit-only supervision; V645 risk contracts; V646 ledger restart and fill-idempotency recovery; Windows installer smoke.
+Decision policy: Each symbol must have unanimous V487 classification across 20/32/48-bar horizons. Agreement is a stability diagnostic, not a probability. UP_TREND permits Momentum and Moving Average Cross; RANGE_BOUND permits Mean Reversion. DOWN_TREND, HIGH_VOLATILITY, mixed/insufficient horizons and family mismatch withhold new strategy routing. V652 permits only risk-reducing EXIT_LONG actions for held symbols with hash-valid, stable DOWN_TREND or HIGH_VOLATILITY assessments; it blocks every new entry in protective mode. Mixed or insufficient horizons cannot trigger a protective exit.
+Execution boundary: EODHD-only market data; Alpaca paper-order submission still requires operator start AND separate explicit paper-order authorization plus feed, walk-forward, cost-stress, catalogue, eligibility and risk gates. Protective exits do not bypass sizing, pending-order reconciliation, usage scope or explicit paper authorization. Live trading remains disabled; no dataset admission or strategy approval.
+Dedicated exact-source validation on Ubuntu and Windows includes V651 regime-gate tests, V652 protective-exit unit tests, V644 autonomous-cycle regressions, V649 EODHD feed contract, V624 selection, V625 cost stress, dashboard JavaScript checks, Inno Setup compilation and silent-install smoke. Twelve Data remains retired from runtime.
 
 V649_EODHD_DECISION_FEED_CONTRACT=tools/eodhd_decision_feed_contract_v649.py
 V650_STRATEGY_INPUT_CONTRACT=tools/adaptive_multi_symbol_strategy_selector_v624.py::_parse_bundle
 V651_REGIME_CONSTRAINED_ROUTING=tools/regime_constrained_strategy_gate_v651.py
+V652_PROTECTIVE_EXIT=tools/regime_protective_exit_v652.py
 
-Installer output: MarketAnalysis_AI_V651_Setup.exe; archive and smoke-test paths use the same V651 filename and SHA-256 sidecar.
+Installer output: MarketAnalysis_AI_V652_Setup.exe; copy, SHA-256, smoke-test and artifact paths use this exact filename.
