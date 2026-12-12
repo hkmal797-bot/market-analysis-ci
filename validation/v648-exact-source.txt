@@ -1,9 +1,10 @@
-V649 EODHD decision-feed exact-source CI validation.
-Private source SHA: a3b583bf4fc896590ca97fbe7ae14cee9f14f949
-Scope: EODHD-only runtime; V647 per-symbol feed-quality validation; V648 unified broker, scheduler, $50 virtual portfolio and live-feed health; autonomous V643/V644 strategy routing; V645 risk contracts; V646 ledger restart and fill-idempotency recovery; V648 Windows installer identity.
-Execution boundary: EODHD-only market data; Alpaca Paper-order submission requires operator start AND separate explicit paper-order authorization plus all existing eligibility and risk gates; health and feed diagnostics are read-only; Live trading is disabled; no dataset admission or strategy approval.
-Dedicated V649 exact-source validation on Ubuntu and Windows, including EODHD feed contract, explicit paper execution authorization, strict normalized OHLCV/symbol identity validation, V624 three-stage selection, V625 cost-stress regressions, autonomous-cycle regressions, and installer smoke. Twelve Data remains retired from runtime.
+V651 regime-constrained EODHD autonomous decision-cycle exact-source CI validation.
+Private source SHA: 591286d4c16eeda0b18ca8771d567194e28bb015
+Scope: EODHD-only runtime; V647 per-symbol feed-quality validation; V648 unified broker, scheduler, $50 virtual portfolio and live-feed health; V644 three-stage per-symbol strategy routing; V651 V487 multi-horizon regime stability and strategy-family compatibility gate; V645 risk contracts; V646 ledger restart and fill-idempotency recovery; Windows installer smoke.
+Decision policy: Each symbol must have unanimous V487 classification across the 20/32/48-bar horizons. Horizon agreement is a stability diagnostic, not a probability. UP_TREND permits Momentum and Moving Average Cross; RANGE_BOUND permits Mean Reversion; DOWN_TREND, HIGH_VOLATILITY, mixed horizons, insufficient history, and incompatible catalogue families abstain. A failed per-symbol gate withholds the entire mapping before signal generation.
+Execution boundary: EODHD-only market data; Alpaca paper-order submission requires operator start AND separate explicit paper-order authorization plus all existing feed, walk-forward, cost-stress, catalogue, eligibility, and risk gates; Live trading remains disabled; no dataset admission or strategy approval.
+Dedicated exact-source validation on Ubuntu and Windows includes V651 regime-gate tests, V644 strategy-routing and autonomous-cycle regressions, V649 EODHD feed contract, V624 three-stage selection, V625 cost-stress regression, dashboard JavaScript checks, Inno Setup compilation, and silent-install smoke. Twelve Data remains retired from runtime.
 
 V649_EODHD_DECISION_FEED_CONTRACT=tools/eodhd_decision_feed_contract_v649.py
-
 V650_STRATEGY_INPUT_CONTRACT=tools/adaptive_multi_symbol_strategy_selector_v624.py::_parse_bundle
+V651_REGIME_CONSTRAINED_ROUTING=tools/regime_constrained_strategy_gate_v651.py
