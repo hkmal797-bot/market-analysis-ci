@@ -35,7 +35,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "e38cd903139ddbf35959639936d6a5efcfa212ab"
+          test "$actual" = "b6cd2fe62554164cdd0a0fab265eac622d9debd1"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -126,7 +126,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V654 exact source — Windows contracts and installer smoke
+    name: V655 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -134,7 +134,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e38cd903139ddbf35959639936d6a5efcfa212ab
+          ref: b6cd2fe62554164cdd0a0fab265eac622d9debd1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -144,7 +144,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "e38cd903139ddbf35959639936d6a5efcfa212ab") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "b6cd2fe62554164cdd0a0fab265eac622d9debd1") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
