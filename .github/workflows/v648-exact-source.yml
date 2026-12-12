@@ -237,14 +237,14 @@ jobs:
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
           Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V651_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V649_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V649_Setup.exe" | Set-Content "MarketAnalysis_AI_V649_Setup.exe.sha256"
+          Get-FileHash "MarketAnalysis_AI_V651_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V651_Setup.exe" | Set-Content "MarketAnalysis_AI_V651_Setup.exe.sha256"
           }
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V649_Setup.exe").Path
+          $installer = (Resolve-Path "MarketAnalysis_AI_V651_Setup.exe").Path
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V651_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
@@ -276,6 +276,6 @@ jobs:
         with:
           name: MarketAnalysis_AI_V651_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V649_Setup.exe
-            private-source/MarketAnalysis_AI_V649_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V651_Setup.exe
+            private-source/MarketAnalysis_AI_V651_Setup.exe.sha256
           if-no-files-found: error
