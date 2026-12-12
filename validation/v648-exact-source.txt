@@ -10,4 +10,4 @@ V650_STRATEGY_INPUT_CONTRACT=tools/adaptive_multi_symbol_strategy_selector_v624.
 V651_REGIME_CONSTRAINED_ROUTING=tools/regime_constrained_strategy_gate_v651.py
 V652_PROTECTIVE_EXIT=tools/regime_protective_exit_v652.py
 
-Installer output: MarketAnalysis_AI_V652_Setup.exe; copy, SHA-256, smoke-test and artifact paths use this exact filename.
+Installer output: MarketAnalysis_AI_V652_Setup.exe; copy, SHA-256, silent-install and artifact paths use this exact V652 filename.
