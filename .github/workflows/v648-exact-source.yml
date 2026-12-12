@@ -197,7 +197,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V651 source
+      - name: Stage exact tracked V652 source
         working-directory: private-source
         shell: pwsh
         run: |
@@ -226,7 +226,7 @@ jobs:
             "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($item in $required) {
-            if (!(Test-Path $item)) { throw "Required V651 package file missing: $item" }
+            if (!(Test-Path $item)) { throw "Required V652 package file missing: $item" }
           }
       - name: Compile Windows installer
         working-directory: private-source
@@ -235,19 +235,19 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
-          if ($LASTEXITCODE -ne 0) { throw "V651 installer compilation failed" }
+          if ($LASTEXITCODE -ne 0) { throw "V652 installer compilation failed" }
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
           Copy-Item $builtInstallers[0].FullName "MarketAnalysis_AI_V652_Setup.exe" -Force
-          Get-FileHash "MarketAnalysis_AI_V651_Setup.exe" -Algorithm SHA256 | ForEach-Object {
-            "$($_.Hash)  MarketAnalysis_AI_V651_Setup.exe" | Set-Content "MarketAnalysis_AI_V651_Setup.exe.sha256"
+          Get-FileHash "MarketAnalysis_AI_V652_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V652_Setup.exe" | Set-Content "MarketAnalysis_AI_V652_Setup.exe.sha256"
           }
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V651_Setup.exe").Path
+          $installer = (Resolve-Path "MarketAnalysis_AI_V652_Setup.exe").Path
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V652_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
@@ -273,13 +273,13 @@ jobs:
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($relative in $required) {
-            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V651 file missing: $relative" }
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V652 file missing: $relative" }
           }
       - name: Upload V652 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
           name: MarketAnalysis_AI_V652_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V651_Setup.exe
-            private-source/MarketAnalysis_AI_V651_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V652_Setup.exe
+            private-source/MarketAnalysis_AI_V652_Setup.exe.sha256
           if-no-files-found: error
