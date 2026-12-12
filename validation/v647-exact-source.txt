@@ -1,0 +1,6 @@
+V647 exact-source CI trigger.
+Private source SHA: 681525f521ab57600e78c9a4903e4201f7310937
+Scope: EODHD-only runtime, V647 per-symbol live-feed quality contract, V640–V646 autonomous Paper readiness/routing/risk/recovery checks, Windows V647 installer identity and install smoke.
+Execution boundary: EODHD-only market data; Alpaca Paper-only after explicit operator start; no Live trading; quality diagnostics never contact a broker, store raw OHLCV, authorize Paper orders, or admit datasets.
+
+Dedicated V647 exact-source validation. Twelve Data remains retired from runtime.
