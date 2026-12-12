@@ -194,10 +194,9 @@ jobs:
             "test_eodhd_feed_quality_v647.py",
             "test_autonomous_paper_health_v648.py",
             "test_autonomous_paper_runtime_wiring_v648.py",
-            "test_windows_installer_v204.py"
-
+            "test_windows_installer_v204.py",
             "test_paper_order_receipt_reconciliation_v655.py",
-            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_autonomous_paper_decision_cycle_v631.py"
           )
           foreach ($pattern in $patterns) {
             python -m unittest discover -s tests -p $pattern -v
