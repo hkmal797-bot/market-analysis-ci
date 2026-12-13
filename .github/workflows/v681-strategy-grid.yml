@@ -1,4 +1,4 @@
-name: V681 strategy grid exact-source validation
+name: V685 explicit strategy review manifest exact-source validation
 
 on:
   pull_request:
