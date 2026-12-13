@@ -133,5 +133,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_catalog_v683.py" -v
+          python -m unittest discover -s tests -p "test_six_family_regime_routing_v684.py" -v
+          python -m unittest discover -s tests -p "test_explicit_strategy_review_manifest_v685.py" -v
           python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
           python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
