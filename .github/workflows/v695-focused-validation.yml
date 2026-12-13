@@ -3,6 +3,8 @@ name: V693-V695 exact-source focused validation
 on:
   push:
     branches: [v695-validation-push]
+  pull_request:
+    branches: [v695-validation-push]
 
 permissions:
   contents: read
