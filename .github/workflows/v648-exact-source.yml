@@ -1,4 +1,4 @@
-name: V666 independent EODHD session completeness and cross-platform exact-source regression
+name: V667 Nasdaq calendar adapter and V666 session completeness cross-platform regression
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6a69e174c8686aa073e22826a713870023c5e402
+          ref: 18da6db1e810e62e0e21e53cf47d4eca8fbed5b2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "6a69e174c8686aa073e22826a713870023c5e402"
+          test "$actual" = "18da6db1e810e62e0e21e53cf47d4eca8fbed5b2"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -52,7 +52,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/alpaca_paper_execution_v626.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/paper_order_receipt_reconciliation_v655.py tools/paper_order_lifecycle_guard_v656.py tools/decision_feed_sanity_guard_v657.py tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_trader_v632.py tools/paper_submission_authorization_v659.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py tools/paper_portfolio_containment_v653.py tools/paper_order_receipt_reconciliation_v655.py
+          python -m py_compile tools/alpaca_paper_execution_v626.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/paper_order_receipt_reconciliation_v655.py tools/paper_order_lifecycle_guard_v656.py tools/decision_feed_sanity_guard_v657.py tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/eodhd_session_completeness_v666.py tools/nasdaq_calendar_adapter_v667.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_trader_v632.py tools/paper_submission_authorization_v659.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py tools/paper_portfolio_containment_v653.py tools/paper_order_receipt_reconciliation_v655.py
       - name: Run focused V655 broker receipt, V654 health, and V653 portfolio regression suite
         working-directory: private-source
         env:
@@ -72,6 +72,7 @@ jobs:
               "test_regime_constrained_strategy_gate_v651.py",
               "test_regime_protective_exit_v652.py",
               "test_eodhd_decision_feed_contract_v649.py",
+              "test_nasdaq_calendar_adapter_v667.py",
               "test_autonomous_paper_decision_cycle_v644.py",
               "test_autonomous_paper_runtime_wiring_v644.py",
               "test_autonomous_paper_supervisor_v642.py",
@@ -138,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6a69e174c8686aa073e22826a713870023c5e402
+          ref: 18da6db1e810e62e0e21e53cf47d4eca8fbed5b2
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -148,7 +149,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "6a69e174c8686aa073e22826a713870023c5e402") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "18da6db1e810e62e0e21e53cf47d4eca8fbed5b2") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -240,6 +241,8 @@ jobs:
             "package/tools/regime_protective_exit_v652.py",
             "package/tools/eodhd_decision_feed_contract_v649.py",
             "package/tools/eodhd_session_completeness_v666.py",
+            "package/tools/nasdaq_calendar_adapter_v667.py",
+            "package/docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md",
             "package/docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
             "package/tools/paper_portfolio_containment_v653.py",
@@ -311,6 +314,8 @@ jobs:
             "tools/regime_protective_exit_v652.py",
             "tools/eodhd_decision_feed_contract_v649.py",
             "tools/eodhd_session_completeness_v666.py",
+            "tools/nasdaq_calendar_adapter_v667.py",
+            "docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md",
             "docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_portfolio_containment_v653.py",
