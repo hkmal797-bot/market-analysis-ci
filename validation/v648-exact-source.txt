@@ -57,5 +57,7 @@ V666_SESSION_COMPLETENESS=V649 now requires an independently attested NASDAQ reg
 V666_RUNTIME=tools/eodhd_session_completeness_v666.py; integrated into tools/eodhd_decision_feed_contract_v649.py.
 V666_TESTS=tests/test_eodhd_decision_feed_contract_v649.py includes missing calendar evidence, unverified source attestation and missing regular-session bar regressions.
 V666_DOCUMENTATION=docs/V666_EODHD_SESSION_COMPLETENESS.md
-V666_PRIVATE_SOURCE_SHA=9d9039b4cb66f171f5159b3c1653892e42f1c3f3
+V666_PRIVATE_SOURCE_SHA=6a69e174c8686aa073e22826a713870023c5e402
 V666_LIMITATION=The gate validates the evidence envelope but does not fetch or cryptographically authenticate the calendar source. EODHD live feed remains fail-closed until a separately verified calendar adapter supplies the envelope. No data rights, subscription, source authenticity, dataset admission or trading authorization is inferred.
+
+V666_FIXTURE_UPDATE=tests/test_autonomous_paper_decision_cycle_v644.py now supplies explicit synthetic independent-calendar evidence for its deterministic cycle fixtures; runtime still requires the separately verified adapter.
