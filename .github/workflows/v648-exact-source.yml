@@ -1,4 +1,4 @@
-name: V670 partial-session warm-up, V668 full missing-session detection, V667 Nasdaq calendar adapter and V666 session completeness cross-platform regression
+name: V671 calendar payload integrity, V670 evidence hardening, V669 warm-up, V668 missing-session detection and V667 Nasdaq adapter cross-platform regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V670 exact source — Ubuntu full regression
+    name: V671 exact source — Ubuntu full regression
     continue-on-error: true # Linux is diagnostic-only; Windows contracts and installer remain the release gate.
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ce5cc42052bd1c85d8b792b92a16a6463fb84694
+          ref: 64a4de6b3c83704070bb53fd7d8faadc048f559b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "ce5cc42052bd1c85d8b792b92a16a6463fb84694"
+          test "$actual" = "64a4de6b3c83704070bb53fd7d8faadc048f559b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -131,7 +131,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V670 exact source — Windows contracts and installer smoke
+    name: V671 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -139,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ce5cc42052bd1c85d8b792b92a16a6463fb84694
+          ref: 64a4de6b3c83704070bb53fd7d8faadc048f559b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -149,7 +149,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "ce5cc42052bd1c85d8b792b92a16a6463fb84694") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "64a4de6b3c83704070bb53fd7d8faadc048f559b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
