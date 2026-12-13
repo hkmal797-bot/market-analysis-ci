@@ -166,3 +166,12 @@ V678_TESTS=tests/test_portfolio_spread_aware_v678.py plus existing portfolio bac
 V678_DOCUMENTATION=docs/V678_PORTFOLIO_SPREAD_COST_PARITY.md
 V678_PRIVATE_SOURCE_SHA=d5228dcbd981220bbeef22b37954de52066f8c4b
 V678_SAFETY=Spread is a scenario assumption, not an observed quote. EODHD only; no entitlement inferred; Paper-order authorization and live trading remain disabled.
+
+
+V679_NEXT_FRAME_EXECUTION=Adds same_frame/next_frame modes to the multi-asset portfolio backtest. Direct calls retain same_frame compatibility; walk-forward and final holdout default to next_frame.
+V679_FINAL_SIGNAL=Signals from the final observed frame are explicitly rejected as NO_NEXT_FRAME_TO_EXECUTE rather than filled at their signal price.
+V679_SPREAD_PARITY=Existing V678 adverse half_spread_rate assumptions are charged at the actual next-frame fill price.
+V679_TESTS=tests/test_next_frame_portfolio_execution_v679.py validates next-frame buy/sell prices, spread at fill, final-frame signal discard, same-frame compatibility and research defaults.
+V679_DOCUMENTATION=docs/V679_NEXT_FRAME_PORTFOLIO_EXECUTION.md
+V679_PRIVATE_SOURCE_SHA=e8a5b28d28bda9c17f5780c247286e67c7a90d6a
+V679_SAFETY=Close-based research simulation only. EODHD sole provider; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading remain disabled.
