@@ -287,7 +287,6 @@ jobs:
             "package/tests/test_research_boundary_and_liquidation_v675.py",
             "package/tests/test_next_observation_execution_v676.py",
             "package/tests/test_spread_aware_causal_validation_v677.py",
-              "test_spread_aware_causal_validation_v677.py",
             "package/src/ma_engine/__init__.py",
             "package/src/ma_engine/strategies.py",
             "package/src/ma_engine/backtest.py",
