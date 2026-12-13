@@ -37,7 +37,11 @@ V662_TEST=tests/test_autonomous_paper_trader_local_server_v632.py::test_unverifi
 V662_PRIVATE_SOURCE_SHA=047a90df2cd376256a8798565198bb78d945fb27
 
 
-V663_AUTHORIZATION_AUDIT=The persistent Paper-order authorization SHA-256 audit chain now rejects malformed, timezone-naive, non-UTC-offset, non-canonical, or backwards event timestamps. Invalid audit history fails closed and authorization remains false. No trading gate is relaxed.
-V663_TESTS=tests/test_paper_submission_authorization_v659.py includes malformed/naive timestamp, non-UTC offset even after rehash, and backwards chronology regressions.
-V663_DOCUMENTATION=docs/V663_AUTHORIZATION_AUDIT_TIMESTAMP_INTEGRITY.md
-V663_PRIVATE_SOURCE_SHA=2a3be5d7a989c8d24d8f2eec0e380ae4fadf6790
+V664_AUTHORIZATION_AUDIT=The persistent Paper-order authorization SHA-256 audit chain now rejects malformed, timezone-naive, non-UTC-offset, non-canonical, or backwards event timestamps. Invalid audit history fails closed and authorization remains false. No trading gate is relaxed.
+V664_TESTS=tests/test_paper_submission_authorization_v659.py includes malformed/naive timestamp, non-UTC offset even after rehash, and backwards chronology regressions.
+V664_DOCUMENTATION=docs/V664_AUTHORIZATION_AUDIT_TIMESTAMP_INTEGRITY.md
+V664_PRIVATE_SOURCE_SHA=ab965f24b4094bfbed0c6e5a8ed8ae5f443f538b
+
+V664_CLOCK_INPUT=Authorization audit event creation rejects timezone-naive clock values before writing any audit/state files. Aware non-UTC offsets are normalized to canonical UTC.
+V664_TESTS=tests/test_paper_submission_authorization_v659.py covers naive clock rejection before write and aware +03:00 clock normalization to UTC.
+V664_PRIVATE_SOURCE_SHA=ab965f24b4094bfbed0c6e5a8ed8ae5f443f538b
