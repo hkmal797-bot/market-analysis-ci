@@ -157,3 +157,12 @@ V677_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source o
 V677_SAFETY=EODHD only; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading disabled.
 
 V677_PREFLIGHT_FIX=Validate the global slippage and half-spread assumptions before per-candidate exception isolation, preventing invalid configuration from being swallowed as candidate-level rejection.
+
+
+V678_PORTFOLIO_SPREAD_COSTS=Extends the adverse half_spread_rate scenario to multi-asset portfolio BUY/SELL ledger fills and share affordability.
+V678_WALK_FORWARD_AND_HOLDOUT=Propagates the same spread assumption through portfolio walk-forward training/validation and independent final holdout; validates global cost settings before candidate-level error isolation.
+V678_AUDIT=Audited runtime entry points store the half_spread_rate assumption in audit receipts.
+V678_TESTS=tests/test_portfolio_spread_aware_v678.py plus existing portfolio backtest, walk-forward and final-holdout regressions.
+V678_DOCUMENTATION=docs/V678_PORTFOLIO_SPREAD_COST_PARITY.md
+V678_PRIVATE_SOURCE_SHA=d5228dcbd981220bbeef22b37954de52066f8c4b
+V678_SAFETY=Spread is a scenario assumption, not an observed quote. EODHD only; no entitlement inferred; Paper-order authorization and live trading remain disabled.
