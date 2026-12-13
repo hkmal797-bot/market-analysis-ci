@@ -216,7 +216,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V670 source
+      - name: Stage exact tracked V671 source
         working-directory: private-source
         shell: pwsh
         run: |
@@ -247,6 +247,8 @@ jobs:
             "package/docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md",
             "package/docs/V668_FULL_MISSING_SESSION_DETECTION.md",
             "package/docs/V669_PARTIAL_SESSION_WARMUP.md",
+            "package/docs/V670_NASDAQ_CALENDAR_EVIDENCE_INTEGRITY.md",
+            "package/docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md",
             "package/docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
             "package/tools/paper_portfolio_containment_v653.py",
@@ -323,6 +325,8 @@ jobs:
             "docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md",
             "docs/V668_FULL_MISSING_SESSION_DETECTION.md",
             "docs/V669_PARTIAL_SESSION_WARMUP.md",
+            "docs/V670_NASDAQ_CALENDAR_EVIDENCE_INTEGRITY.md",
+            "docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md",
             "docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_portfolio_containment_v653.py",
