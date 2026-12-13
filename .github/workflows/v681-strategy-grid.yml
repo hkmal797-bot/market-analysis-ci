@@ -133,7 +133,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/portfolio_risk_evidence_v688.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/runtime.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/portfolio_risk_evidence_v688.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/runtime.py src/ma_engine/__init__.py
       - name: Run Windows shadow bridge and health contracts
         working-directory: private-source
         env:
@@ -154,3 +154,4 @@ jobs:
           python -m unittest discover -s tests -p "test_strategy_health_observed_outcomes_v691.py" -v
           python -m unittest discover -s tests -p "test_shadow_health_bridge_v692.py" -v
           python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_session_gate_v694.py" -v
