@@ -80,3 +80,10 @@ V669_PARTIAL_SESSION_WARMUP=When the first observed session is partial, exclude 
 V669_TESTS=tests/test_eodhd_live_market_feed_v634.py covers partial first-session warmup acceptance and the fully missing first regular session remaining withheld; the V668 missing-middle-session regression remains active.
 V669_DOCUMENTATION=docs/V669_PARTIAL_SESSION_WARMUP.md
 V669_PRIVATE_SOURCE_SHA=04a602b855c6b2163dc3be3aeb295d8420d1b611
+
+
+V670_CALENDAR_EVIDENCE_INTEGRITY=V666 now requires a timezone-aware UTC retrieval timestamp no more than six hours old and no more than 60 seconds in the future; evidence_id must bind to the first 20 characters of the declared SHA-256 digest; session dates must be sorted and unique. Invalid evidence withholds the feed before autonomous decisions.
+V670_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers stale, future, missing retrieval metadata and evidence-id/digest mismatch. Existing V667 calendar parsing, V668 missing-session and V669 first-session warm-up regressions remain in the cross-platform suite.
+V670_DOCUMENTATION=docs/V670_NASDAQ_CALENDAR_EVIDENCE_INTEGRITY.md
+V670_PRIVATE_SOURCE_SHA=feb7ccf71959f60475831573362f25024b0eedfa
+V670_LIMITATION=The upstream HTML SHA-256 cannot be recomputed downstream because raw HTML is intentionally not retained. The identifier/digest binding detects inconsistent fields but is not a digital signature or proof of source authenticity.
