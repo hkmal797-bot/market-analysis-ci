@@ -1,4 +1,4 @@
-name: V662 unverified EODHD entitlement authorization gate and cross-platform exact-source regression
+name: V663 unverified EODHD entitlement authorization gate and cross-platform exact-source regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V662 exact source — Ubuntu full regression
+    name: V663 exact source — Ubuntu full regression
     continue-on-error: true # Linux is diagnostic-only; Windows contracts and installer remain the release gate.
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 047a90df2cd376256a8798565198bb78d945fb27
+          ref: 2a3be5d7a989c8d24d8f2eec0e380ae4fadf6790
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "047a90df2cd376256a8798565198bb78d945fb27"
+          test "$actual" = "2a3be5d7a989c8d24d8f2eec0e380ae4fadf6790"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -130,7 +130,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V662 exact source — Windows contracts and installer smoke
+    name: V663 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -138,7 +138,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 047a90df2cd376256a8798565198bb78d945fb27
+          ref: 2a3be5d7a989c8d24d8f2eec0e380ae4fadf6790
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -148,7 +148,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "047a90df2cd376256a8798565198bb78d945fb27") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "2a3be5d7a989c8d24d8f2eec0e380ae4fadf6790") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -228,6 +228,7 @@ jobs:
             "package/tools/paper_submission_authorization_v659.py",
             "package/docs/V659_SEPARATE_PAPER_ORDER_AUTHORIZATION.md",
             "package/docs/V661_EODHD_WEBSOCKET_ENTITLEMENT_EVIDENCE.md",
+            "package/docs/V663_AUTHORIZATION_AUDIT_TIMESTAMP_INTEGRITY.md",
             "package/tools/eodhd_feed_quality_v647.py",
             "package/tools/autonomous_paper_health_v648.py",
             "package/tools/autonomous_paper_health_v641.py",
@@ -296,6 +297,7 @@ jobs:
             "tools/paper_submission_authorization_v659.py",
             "docs/V659_SEPARATE_PAPER_ORDER_AUTHORIZATION.md",
             "docs/V661_EODHD_WEBSOCKET_ENTITLEMENT_EVIDENCE.md",
+            "docs/V663_AUTHORIZATION_AUDIT_TIMESTAMP_INTEGRITY.md",
             "tools/eodhd_feed_quality_v647.py",
             "tools/autonomous_paper_health_v648.py",
             "tools/autonomous_paper_health_v641.py",
