@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 642cf56243320a156fc9ea6a5e82d7a1a02299c7
+          ref: a655fd545a649c0a4a4258dca1eccfb72e9a8528
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "642cf56243320a156fc9ea6a5e82d7a1a02299c7"
+          test "$actual" = "a655fd545a649c0a4a4258dca1eccfb72e9a8528"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +40,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
       - name: Diagnose legacy strategy backtest candidate rejection
         working-directory: private-source
         env:
@@ -84,6 +84,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
           python -m unittest discover -s tests -p "test_strategy_candidate_catalog_v683.py" -v
+          python -m unittest discover -s tests -p "test_six_family_regime_routing_v684.py" -v
           python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
           python -m unittest discover -s tests -p "test_strategy_research_v1.py" -v
           python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
@@ -100,7 +101,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 642cf56243320a156fc9ea6a5e82d7a1a02299c7
+          ref: a655fd545a649c0a4a4258dca1eccfb72e9a8528
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -110,7 +111,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "642cf56243320a156fc9ea6a5e82d7a1a02299c7") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "a655fd545a649c0a4a4258dca1eccfb72e9a8528") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -122,7 +123,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
       - name: Run Windows strategy and warm-up contracts
         working-directory: private-source
         env:
