@@ -175,6 +175,7 @@ jobs:
             "test_regime_constrained_strategy_gate_v651.py",
             "test_regime_protective_exit_v652.py",
             "test_eodhd_decision_feed_contract_v649.py",
+            "test_nasdaq_calendar_adapter_v667.py",
             "test_autonomous_paper_decision_cycle_v644.py",
             "test_autonomous_paper_runtime_wiring_v644.py",
             "test_autonomous_paper_health_v641.py",
