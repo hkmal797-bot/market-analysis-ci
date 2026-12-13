@@ -1,4 +1,4 @@
-name: V685 explicit strategy review manifest exact-source validation
+name: V686 multi-symbol temporal stability exact-source validation
 
 on:
   pull_request:
@@ -11,7 +11,7 @@ permissions:
 jobs:
   ubuntu-exact-source:
     name: V681 exact private source — Ubuntu research regression
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V685_STRATEGY_GRID'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V686_STRATEGY_GRID'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fd34006eb349823916d1f2ec6761c493dff63674
+          ref: a149462eaf7b443ce84678be3da5653abbfc17ec
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fd34006eb349823916d1f2ec6761c493dff63674"
+          test "$actual" = "a149462eaf7b443ce84678be3da5653abbfc17ec"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +40,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategy_catalog.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategy_catalog.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/__init__.py
       - name: Diagnose legacy strategy backtest candidate rejection
         working-directory: private-source
         env:
@@ -88,13 +88,15 @@ jobs:
           python -m unittest discover -s tests -p "test_explicit_strategy_review_manifest_v685.py" -v
           python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
           python -m unittest discover -s tests -p "test_strategy_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_walk_forward_v686.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_walk_forward_v686.py" -v
           python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
           python -m unittest discover -s tests -p "test_portfolio_walk_forward_v1.py" -v
           python -m unittest discover -s tests -p "test_portfolio_final_holdout_v1.py" -v
 
   windows-exact-source:
     name: V681 exact private source — Windows strategy contracts
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V685_STRATEGY_GRID'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V686_STRATEGY_GRID'))
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -102,7 +104,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fd34006eb349823916d1f2ec6761c493dff63674
+          ref: a149462eaf7b443ce84678be3da5653abbfc17ec
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -112,7 +114,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "fd34006eb349823916d1f2ec6761c493dff63674") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "a149462eaf7b443ce84678be3da5653abbfc17ec") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
