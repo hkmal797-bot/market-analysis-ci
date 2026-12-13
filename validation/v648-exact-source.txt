@@ -146,3 +146,12 @@ V676_DOCUMENTATION=docs/V676_NEXT_OBSERVATION_EXECUTION.md
 V676_PRIVATE_SOURCE_SHA=97712715f9d2148a1d91c0af8d6f36d00aac24e8
 V676_EXECUTION_LIMITS=Next-close simulation is not a broker emulator and does not model spreads, liquidity, partial fills, queues, market impact, or venue latency. Paper and live trading permissions remain unchanged.
 V676_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute immutable V676 source on Ubuntu and Windows, including V675 and V676 regression tests and Windows installer/silent-install validation.
+
+
+V677_SPREAD_AWARE_COSTS=Added explicit half_spread_rate assumptions applied adversely to buys and sells, combined with slippage before fees. This is a configurable cost scenario, not a measured bid/ask spread.
+V677_HOLDOUT_CAUSALITY=Fixed a V676 integration gap: strategy-research holdout now explicitly uses next_close, matching training.
+V677_TESTS=tests/test_spread_aware_causal_validation_v677.py verifies adverse two-sided spread, fees, zero-spread compatibility, research propagation, next-close holdout parity, and invalid-rate rejection.
+V677_DOCUMENTATION=docs/V677_SPREAD_AWARE_CAUSAL_VALIDATION.md
+V677_PRIVATE_SOURCE_SHA=081d610886ab574c3ed95cd6c66a38844d3b73f7
+V677_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V675/V676/V677 regression tests, Windows installer staging, compilation and silent-install smoke.
+V677_SAFETY=EODHD only; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading disabled.
