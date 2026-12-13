@@ -49,7 +49,6 @@ jobs:
           python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_pipeline_v705.py" -v
-          python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
           python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_v703_runtime_evidence_archive_wiring.py" -v
@@ -85,7 +84,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/unified_operational_evidence_sources_v700.py
+        run: python -m py_compile tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
       - name: Run evidence admission and regression tests
         working-directory: private-source
         env:
@@ -93,7 +92,9 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py" -v
+          python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
+          python -m unittest discover -s tests -p "test_operational_evidence_pipeline_v705.py" -v
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
           python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_v703_runtime_evidence_archive_wiring.py" -v
