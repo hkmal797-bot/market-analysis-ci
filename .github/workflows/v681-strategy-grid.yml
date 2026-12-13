@@ -41,6 +41,23 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+      - name: Diagnose legacy strategy backtest candidate rejection
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from decimal import Decimal
+          from ma_engine import MovingAverageCrossStrategy, PriceObservation
+          from ma_engine.backtest import run_backtest
+          prices = [10, 9, 8, 9, 11, 20, 22, 19, 17]
+          observations = tuple(PriceObservation(f"diag-{i}", "ABC", Decimal(str(p))) for i, p in enumerate(prices))
+          try:
+              result = run_backtest(MovingAverageCrossStrategy("diag-ma", 2, 3), observations, initial_cash=1000, liquidate_at_end=True, execution_timing="next_close")
+              print("DIRECT_BACKTEST_OK", result.net_return, result.execution.fills)
+          except Exception as exc:
+              print("DIRECT_BACKTEST_ERROR", type(exc).__name__, repr(exc))
+          PY
       - name: Run V681 and adjacent strategy research regressions
         working-directory: private-source
         env:
