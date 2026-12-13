@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6d5af668d99324b0a8075745740bbaf851752561
+          ref: d4fe49e49a9fa12c1603fe9d3fffd4f74c132036
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "6d5af668d99324b0a8075745740bbaf851752561"
+          test "$actual" = "d4fe49e49a9fa12c1603fe9d3fffd4f74c132036"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -50,7 +50,7 @@ jobs:
           from decimal import Decimal
           from ma_engine import MovingAverageCrossStrategy, PriceObservation
           from ma_engine.backtest import run_backtest
-          prices = [10, 9, 8, 9, 11, 20, 22, 19, 17]
+          prices = [10, 9, 8, 9, 11, 20, 22, 19, 17, 22]
           observations = tuple(PriceObservation(f"diag-{i}", "ABC", Decimal(str(p))) for i, p in enumerate(prices))
           try:
               result = run_backtest(MovingAverageCrossStrategy("diag-ma", 2, 3), observations, initial_cash=1000, liquidate_at_end=True, execution_timing="next_close")
@@ -81,7 +81,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6d5af668d99324b0a8075745740bbaf851752561
+          ref: d4fe49e49a9fa12c1603fe9d3fffd4f74c132036
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -91,7 +91,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "6d5af668d99324b0a8075745740bbaf851752561") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "d4fe49e49a9fa12c1603fe9d3fffd4f74c132036") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
