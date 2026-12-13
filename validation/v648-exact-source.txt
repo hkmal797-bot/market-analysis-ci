@@ -177,3 +177,12 @@ V679_PRIVATE_SOURCE_SHA=e833f479f8a5a3175edd78896460858a0bf136b0
 V679_SAFETY=Close-based research simulation only. EODHD sole provider; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading remain disabled.
 
 V679_V678_COMPATIBILITY_FIX=V678 spread-only regression explicitly selects same_frame when validating the legacy cost scenario; V679 next_frame behavior remains covered separately by the new causal portfolio tests.
+
+
+V680_PORTFOLIO_HISTORY=Adds optional warmup_frames to portfolio backtests. Warm-up frames seed only each strategy's lookback state and never produce signals, fills, equity points or performance.
+V680_BOUNDARY_CONTINUITY=Walk-forward training and validation and the independent final holdout receive the appropriate prior bars; reports and audit receipts expose actual warm-up frame counts.
+V680_FAMILY_COVERAGE=Portfolio history gating now supports Threshold, Moving Average Cross, Momentum, Mean Reversion, Bollinger Bands, Donchian Breakout and RSI Reversion.
+V680_TESTS=tests/test_portfolio_warmup_and_strategy_families_v680.py validates indicator-only warm-up, strict IDs/time/universe, family coverage, walk-forward/final-holdout continuity and runtime audit.
+V680_DOCUMENTATION=docs/V680_PORTFOLIO_WARMUP_AND_STRATEGY_FAMILIES.md
+V680_PRIVATE_SOURCE_SHA=80bd5aaa0c1e34a83138d82cf52b0bca296ba5cb
+V680_SAFETY=EODHD sole provider; no subscription or WebSocket entitlement assumed; Paper-order authorization and live trading disabled.
