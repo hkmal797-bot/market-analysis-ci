@@ -1,4 +1,4 @@
-name: V669 partial-session warm-up, V668 full missing-session detection, V667 Nasdaq calendar adapter and V666 session completeness cross-platform regression
+name: V670 partial-session warm-up, V668 full missing-session detection, V667 Nasdaq calendar adapter and V666 session completeness cross-platform regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V669 exact source — Ubuntu full regression
+    name: V670 exact source — Ubuntu full regression
     continue-on-error: true # Linux is diagnostic-only; Windows contracts and installer remain the release gate.
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 04a602b855c6b2163dc3be3aeb295d8420d1b611
+          ref: feb7ccf71959f60475831573362f25024b0eedfa
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "04a602b855c6b2163dc3be3aeb295d8420d1b611"
+          test "$actual" = "feb7ccf71959f60475831573362f25024b0eedfa"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -131,7 +131,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V669 exact source — Windows contracts and installer smoke
+    name: V670 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -139,7 +139,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 04a602b855c6b2163dc3be3aeb295d8420d1b611
+          ref: feb7ccf71959f60475831573362f25024b0eedfa
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -149,7 +149,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "04a602b855c6b2163dc3be3aeb295d8420d1b611") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "feb7ccf71959f60475831573362f25024b0eedfa") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -216,7 +216,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V669 source
+      - name: Stage exact tracked V670 source
         working-directory: private-source
         shell: pwsh
         run: |
@@ -246,7 +246,7 @@ jobs:
             "package/tools/nasdaq_calendar_adapter_v667.py",
             "package/docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md",
             "package/docs/V668_FULL_MISSING_SESSION_DETECTION.md",
-            "package/docs/V669_PARTIAL_SESSION_WARMUP.md",
+            "package/docs/V670_PARTIAL_SESSION_WARMUP.md",
             "package/docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
             "package/tools/paper_portfolio_containment_v653.py",
@@ -322,7 +322,7 @@ jobs:
             "tools/nasdaq_calendar_adapter_v667.py",
             "docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md",
             "docs/V668_FULL_MISSING_SESSION_DETECTION.md",
-            "docs/V669_PARTIAL_SESSION_WARMUP.md",
+            "docs/V670_PARTIAL_SESSION_WARMUP.md",
             "docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_portfolio_containment_v653.py",
