@@ -1,0 +1,97 @@
+name: V693 XNYS session-qualified shadow health evidence
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-exact-source:
+    name: V693 exact private source — Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 94202e42cbbd9dca4874fcd10e8deca16a9c85dd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "94202e42cbbd9dca4874fcd10e8deca16a9c85dd"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V693 source
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/runtime.py src/ma_engine/__init__.py
+      - name: Run V693 session qualification and adjacent health regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
+          python -m unittest discover -s tests -p "test_shadow_health_bridge_v692.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_observed_outcomes_v691.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_integration_v690.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_v689.py" -v
+
+  windows-exact-source:
+    name: V693 exact private source — Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 94202e42cbbd9dca4874fcd10e8deca16a9c85dd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "94202e42cbbd9dca4874fcd10e8deca16a9c85dd") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V693 source
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/runtime.py src/ma_engine/__init__.py
+      - name: Run V693 session qualification and adjacent health regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
+          python -m unittest discover -s tests -p "test_shadow_health_bridge_v692.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_observed_outcomes_v691.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_integration_v690.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_v689.py" -v
