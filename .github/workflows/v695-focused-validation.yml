@@ -89,7 +89,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py
       - name: Run V704-V712 focused persistence, recovery and cross-version regression
         working-directory: private-source
         env:
