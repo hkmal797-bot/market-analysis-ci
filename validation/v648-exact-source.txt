@@ -152,6 +152,8 @@ V677_SPREAD_AWARE_COSTS=Added explicit half_spread_rate assumptions applied adve
 V677_HOLDOUT_CAUSALITY=Fixed a V676 integration gap: strategy-research holdout now explicitly uses next_close, matching training.
 V677_TESTS=tests/test_spread_aware_causal_validation_v677.py verifies adverse two-sided spread, fees, zero-spread compatibility, research propagation, next-close holdout parity, and invalid-rate rejection.
 V677_DOCUMENTATION=docs/V677_SPREAD_AWARE_CAUSAL_VALIDATION.md
-V677_PRIVATE_SOURCE_SHA=081d610886ab574c3ed95cd6c66a38844d3b73f7
+V677_PRIVATE_SOURCE_SHA=6ae4d752a760ee30d40e323a5f41676c14f628c0
 V677_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V675/V676/V677 regression tests, Windows installer staging, compilation and silent-install smoke.
 V677_SAFETY=EODHD only; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading disabled.
+
+V677_PREFLIGHT_FIX=Validate the global slippage and half-spread assumptions before per-candidate exception isolation, preventing invalid configuration from being swallowed as candidate-level rejection.
