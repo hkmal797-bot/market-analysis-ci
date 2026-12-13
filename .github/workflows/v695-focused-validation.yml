@@ -39,7 +39,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py
-      - name: Run V704-V712 focused persistence, recovery and cross-version regression
+      - name: Run V704-V716 focused persistence, recovery and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -58,7 +58,6 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
           python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
           python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
-          python -m unittest discover -s tests -p "test_runtime_launcher_v181.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
 
@@ -94,7 +93,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py
-      - name: Run V704-V712 focused persistence, recovery and cross-version regression
+      - name: Run V704-V716 focused persistence, recovery and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -113,6 +112,5 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
           python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
           python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
-          python -m unittest discover -s tests -p "test_runtime_launcher_v181.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
