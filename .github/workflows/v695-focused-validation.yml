@@ -1,15 +1,15 @@
-name: V706-V708 archive resilience and recovery validation
+name: V709-V712 persistent audit, recovery and failure validation
 
 on:
   push:
-    branches: [v706-v708-archive-resilience-validation]
+    branches: [v709-v712-persistent-audit-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V706-V708 — Ubuntu exact-source validation
+    name: V709-V712 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a5b18592bd5f5c80c147b48fa2bc3a47011498f5
+          ref: 54cace94bcb1c1d11e84e3fd306fd0f453ec310c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,20 +26,20 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "a5b18592bd5f5c80c147b48fa2bc3a47011498f5"
+          test "$actual" = "54cace94bcb1c1d11e84e3fd306fd0f453ec310c"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile archive resilience modules and server
+      - name: Compile archive, persistent audit resilience modules, tests and server
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
-      - name: Run V704-V708 focused and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py
+      - name: Run V704-V712 focused persistence, recovery and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -53,9 +53,13 @@ jobs:
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
           python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_v703_runtime_evidence_archive_wiring.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_resilience_v709_v712.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
+          python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
 
   windows:
-    name: V706-V708 — Windows exact-source validation
+    name: V709-V712 — Windows exact-source validation
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -63,7 +67,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a5b18592bd5f5c80c147b48fa2bc3a47011498f5
+          ref: 54cace94bcb1c1d11e84e3fd306fd0f453ec310c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -73,7 +77,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "a5b18592bd5f5c80c147b48fa2bc3a47011498f5") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "54cace94bcb1c1d11e84e3fd306fd0f453ec310c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -100,3 +104,7 @@ jobs:
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
           python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_v703_runtime_evidence_archive_wiring.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_resilience_v709_v712.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
+          python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
