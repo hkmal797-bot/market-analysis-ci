@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1706ec474f25665c58721041bfe373031f4a91ef
+          ref: 720789a90ef8faa545ae712df3413bff17026182
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "1706ec474f25665c58721041bfe373031f4a91ef"
+          test "$actual" = "720789a90ef8faa545ae712df3413bff17026182"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -47,6 +47,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_session_gate_v694.py" -v
           python -m unittest discover -s tests -p "test_shadow_health_bridge_v692.py" -v
           python -m unittest discover -s tests -p "test_strategy_health_observed_outcomes_v691.py" -v
           python -m unittest discover -s tests -p "test_strategy_health_integration_v690.py" -v
@@ -61,7 +62,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1706ec474f25665c58721041bfe373031f4a91ef
+          ref: 720789a90ef8faa545ae712df3413bff17026182
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -71,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "1706ec474f25665c58721041bfe373031f4a91ef") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "720789a90ef8faa545ae712df3413bff17026182") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
