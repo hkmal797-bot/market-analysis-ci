@@ -90,3 +90,10 @@ V670_LIMITATION=The upstream HTML SHA-256 cannot be recomputed downstream becaus
 
 V670_FIXTURE_CLOCK=The partial-first-session synthetic adapter now stamps retrieved_at_utc from the same deterministic now_utc passed to the adapter, preventing a fixture retrieval time later than the simulated feed-validation clock.
 V670_PRIVATE_SOURCE_SHA=ce5cc42052bd1c85d8b792b92a16a6463fb84694
+
+
+V671_CALENDAR_PAYLOAD_BINDING=The Nasdaq evidence adapter now emits evidence_payload_sha256 over canonical UTF-8 JSON (sorted keys, compact separators, non-finite numbers rejected), excluding only the digest field. The decision-boundary validator recomputes this value and withholds evidence when the field is missing, malformed, unencodable or mismatching.
+V671_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers tampered session slots and missing payload hash; tests/test_nasdaq_calendar_adapter_v667.py verifies adapter digest reproducibility. Autonomous cycle and deterministic live-feed fixtures now include payload digests.
+V671_DOCUMENTATION=docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md
+V671_PRIVATE_SOURCE_SHA=64a4de6b3c83704070bb53fd7d8faadc048f559b
+V671_TRUST_BOUNDARY=The payload digest detects changes unless both payload and digest are replaced together; it is not a digital signature or publisher authentication. Upstream Nasdaq provenance remains dependent on the V667 HTTPS/TLS, final-host, content-type and parser checks.
