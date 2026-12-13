@@ -2,7 +2,7 @@ name: V693-V697 exact-source focused validation
 
 on:
   push:
-    branches: [v695-validation-push]
+    branches: [v697-unified-evidence-validation]
 
 permissions:
   contents: read
