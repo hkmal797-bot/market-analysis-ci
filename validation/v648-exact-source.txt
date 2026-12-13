@@ -101,3 +101,10 @@ V671_TRUST_BOUNDARY=The payload digest detects changes unless both payload and d
 V671_FEED_BOUNDARY_DIGEST_REFRESH=V634 recomputes evidence_payload_sha256 after adding the FIRST_PARTIAL_SESSION_EXCLUDED_UNTIL_FULL_SESSION_OBSERVED coverage policy. It only refreshes an already-present digest; a missing adapter digest is preserved as missing and remains blocked by V649.
 V671_ADDITIONAL_TESTS=tests/test_eodhd_live_market_feed_v634.py verifies both first-partial-session digest refresh and that a missing adapter digest is not synthesized at the feed boundary.
 V671_PRIVATE_SOURCE_SHA=80b7b3afb41e4f64544addf3bdb4ee94fa8969c5
+
+
+V672_NASDAQ_SESSION_WINDOW_INTEGRITY=The V666 completeness validator now converts each session open and close through the IANA America/New_York time zone, requires a weekday session date matching both local timestamps, enforces a 09:30 ET regular-session open, and permits 16:00 ET regular close or 13:00 ET early close. Existing five-minute completed-slot, freshness, payload-digest and per-symbol exact-grid checks remain active.
+V672_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers an accepted 13:00 ET early close, rejected 10:00 ET open, rejected unsupported 12:00 ET close, and rejected Eastern-local session-date mismatch. Existing V667 adapter, V668 missing-session, V669 warm-up, V670 envelope and V671 payload digest regressions remain in the cross-platform suite.
+V672_DOCUMENTATION=docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md
+V672_PRIVATE_SOURCE_SHA=0d906dc1101b2d6fd01c1400e45391e293c67945
+V672_SCOPE=Calendar metadata validation only. EODHD subscription, WebSocket entitlement, data rights, dataset admission, Paper authorization, and live trading are not enabled or inferred.
