@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fb85f3663e1aa232875120763e065fe5c454b5d6
+          ref: 38f2afcbe653b97e36c4b6da067ad68a8f8298ae
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fb85f3663e1aa232875120763e065fe5c454b5d6"
+          test "$actual" = "38f2afcbe653b97e36c4b6da067ad68a8f8298ae"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -60,6 +60,7 @@ jobs:
           python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
+          python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
 
   windows:
     name: V693-V701 — Windows
@@ -70,7 +71,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fb85f3663e1aa232875120763e065fe5c454b5d6
+          ref: 38f2afcbe653b97e36c4b6da067ad68a8f8298ae
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -80,7 +81,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "fb85f3663e1aa232875120763e065fe5c454b5d6") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "38f2afcbe653b97e36c4b6da067ad68a8f8298ae") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
