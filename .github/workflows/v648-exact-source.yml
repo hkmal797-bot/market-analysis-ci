@@ -1,4 +1,4 @@
-name: V672 Nasdaq session-window integrity, V671 payload digest, V670 evidence hardening and cross-platform regression
+name: V673 New York DST session regressions, V672 session-window integrity and cross-platform regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V672 exact source — Ubuntu full regression
+    name: V673 exact source — Ubuntu full regression
     continue-on-error: true # Linux is diagnostic-only; Windows contracts and installer remain the release gate.
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0d906dc1101b2d6fd01c1400e45391e293c67945
+          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "0d906dc1101b2d6fd01c1400e45391e293c67945"
+          test "$actual" = "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -72,6 +72,7 @@ jobs:
               "test_regime_constrained_strategy_gate_v651.py",
               "test_regime_protective_exit_v652.py",
               "test_eodhd_decision_feed_contract_v649.py",
+              "test_eodhd_session_timezone_v673.py",
               "test_nasdaq_calendar_adapter_v667.py",
               "test_autonomous_paper_decision_cycle_v644.py",
               "test_autonomous_paper_runtime_wiring_v644.py",
@@ -131,7 +132,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V672 exact source — Windows contracts and installer smoke
+    name: V673 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -139,7 +140,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0d906dc1101b2d6fd01c1400e45391e293c67945
+          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -149,7 +150,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "0d906dc1101b2d6fd01c1400e45391e293c67945") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -175,6 +176,7 @@ jobs:
             "test_regime_constrained_strategy_gate_v651.py",
             "test_regime_protective_exit_v652.py",
             "test_eodhd_decision_feed_contract_v649.py",
+              "test_eodhd_session_timezone_v673.py",
             "test_nasdaq_calendar_adapter_v667.py",
             "test_autonomous_paper_decision_cycle_v644.py",
             "test_autonomous_paper_runtime_wiring_v644.py",
@@ -216,7 +218,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V672 source
+      - name: Stage exact tracked V673 source
         working-directory: private-source
         shell: pwsh
         run: |
@@ -250,6 +252,7 @@ jobs:
             "package/docs/V670_NASDAQ_CALENDAR_EVIDENCE_INTEGRITY.md",
             "package/docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md",
             "package/docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md",
+            "package/docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md",
             "package/docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
             "package/tools/paper_portfolio_containment_v653.py",
@@ -267,6 +270,7 @@ jobs:
             "package/tests/test_decision_feed_sanity_guard_v657.py",
             "package/tests/test_paper_order_receipt_reconciliation_v655.py",
             "package/tests/test_eodhd_decision_feed_contract_v649.py",
+              "test_eodhd_session_timezone_v673.py",
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/tools/paper_risk_contract_v645.py",
             "package/tools/autonomous_runtime_resilience_v646.py",
@@ -288,16 +292,16 @@ jobs:
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
-          $targetInstaller = Join-Path (Get-Location) "MarketAnalysis_AI_V672_Setup.exe"
+          $targetInstaller = Join-Path (Get-Location) "MarketAnalysis_AI_V673_Setup.exe"
           Copy-Item -LiteralPath $builtInstallers[0].FullName -Destination $targetInstaller -Force
           if (!(Test-Path -LiteralPath $targetInstaller)) { throw "V656 installer copy missing" }
           $hash = (Get-FileHash -LiteralPath $targetInstaller -Algorithm SHA256).Hash
-          "$hash  MarketAnalysis_AI_V672_Setup.exe" | Set-Content "MarketAnalysis_AI_V672_Setup.exe.sha256"
+          "$hash  MarketAnalysis_AI_V673_Setup.exe" | Set-Content "MarketAnalysis_AI_V673_Setup.exe.sha256"
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V672_Setup.exe").Path
+          $installer = (Resolve-Path "MarketAnalysis_AI_V673_Setup.exe").Path
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V671_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
@@ -329,6 +333,7 @@ jobs:
             "docs/V670_NASDAQ_CALENDAR_EVIDENCE_INTEGRITY.md",
             "docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md",
             "docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md",
+            "docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md",
             "docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_portfolio_containment_v653.py",
@@ -348,11 +353,11 @@ jobs:
           foreach ($relative in $required) {
             if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V657 file missing: $relative" }
           }
-      - name: Upload V672 Windows release artifact
+      - name: Upload V673 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V672_Windows_Installer
+          name: MarketAnalysis_AI_V673_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V672_Setup.exe
-            private-source/MarketAnalysis_AI_V672_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V673_Setup.exe
+            private-source/MarketAnalysis_AI_V673_Setup.exe.sha256
           if-no-files-found: error
