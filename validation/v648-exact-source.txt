@@ -51,3 +51,11 @@ V665_EODHD_UTC_TIMESTAMP_CONTRACT=Every timestamp_utc in the V649 decision feed 
 V665_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers non-UTC offset rejection, naive timestamp rejection and future completed-bar rejection.
 V665_DOCUMENTATION=docs/V665_EODHD_UTC_BAR_TIMESTAMP_INTEGRITY.md
 V665_PRIVATE_SOURCE_SHA=8aa24dcae9fc67b3c415e11975b0e206558fb86b
+
+
+V666_SESSION_COMPLETENESS=V649 now requires an independently attested NASDAQ regular-session calendar envelope and exact completed five-minute bar-grid match for every requested symbol. Missing/unverified calendar evidence or any missing/unexpected regular-session bar withholds the feed before autonomous decisions.
+V666_RUNTIME=tools/eodhd_session_completeness_v666.py; integrated into tools/eodhd_decision_feed_contract_v649.py.
+V666_TESTS=tests/test_eodhd_decision_feed_contract_v649.py includes missing calendar evidence, unverified source attestation and missing regular-session bar regressions.
+V666_DOCUMENTATION=docs/V666_EODHD_SESSION_COMPLETENESS.md
+V666_PRIVATE_SOURCE_SHA=9d9039b4cb66f171f5159b3c1653892e42f1c3f3
+V666_LIMITATION=The gate validates the evidence envelope but does not fetch or cryptographically authenticate the calendar source. EODHD live feed remains fail-closed until a separately verified calendar adapter supplies the envelope. No data rights, subscription, source authenticity, dataset admission or trading authorization is inferred.
