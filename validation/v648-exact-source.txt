@@ -108,3 +108,5 @@ V672_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers an accepted 13
 V672_DOCUMENTATION=docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md
 V672_PRIVATE_SOURCE_SHA=0d906dc1101b2d6fd01c1400e45391e293c67945
 V672_SCOPE=Calendar metadata validation only. EODHD subscription, WebSocket entitlement, data rights, dataset admission, Paper authorization, and live trading are not enabled or inferred.
+
+V672_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Run the pinned V672 private source against the Windows contracts/installer smoke and Ubuntu full regression on this review event.
