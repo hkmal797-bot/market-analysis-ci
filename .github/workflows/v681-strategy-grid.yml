@@ -11,7 +11,7 @@ permissions:
 jobs:
   ubuntu-exact-source:
     name: V681 exact private source — Ubuntu research regression
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V686_STRATEGY_GRID'))
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -96,7 +96,7 @@ jobs:
 
   windows-exact-source:
     name: V681 exact private source — Windows strategy contracts
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V686_STRATEGY_GRID'))
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
