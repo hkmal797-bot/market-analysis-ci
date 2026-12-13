@@ -35,3 +35,9 @@ Installer output: MarketAnalysis_AI_V658_Setup.exe; includes V626, V631, V644 ex
 V662_EODHD_ENTITLEMENT_AUTHORIZATION_GATE=The local-server integration suite now verifies that when the EODHD account endpoint reports no independently verified WebSocket entitlement, GET reports paper_order_submission_authorized=false, eodhd_websocket_entitled=false and can_authorize=false; POST ENABLE returns HTTP 422 EODHD_ENTITLEMENT_UNVERIFIED; and a subsequent GET confirms authorization remains false. This is tested without any subscription or provider network access.
 V662_TEST=tests/test_autonomous_paper_trader_local_server_v632.py::test_unverified_eodhd_websocket_blocks_paper_authorization_endpoint
 V662_PRIVATE_SOURCE_SHA=047a90df2cd376256a8798565198bb78d945fb27
+
+
+V663_AUTHORIZATION_AUDIT=The persistent Paper-order authorization SHA-256 audit chain now rejects malformed, timezone-naive, non-UTC-offset, non-canonical, or backwards event timestamps. Invalid audit history fails closed and authorization remains false. No trading gate is relaxed.
+V663_TESTS=tests/test_paper_submission_authorization_v659.py includes malformed/naive timestamp, non-UTC offset even after rehash, and backwards chronology regressions.
+V663_DOCUMENTATION=docs/V663_AUTHORIZATION_AUDIT_TIMESTAMP_INTEGRITY.md
+V663_PRIVATE_SOURCE_SHA=2a3be5d7a989c8d24d8f2eec0e380ae4fadf6790
