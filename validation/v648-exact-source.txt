@@ -173,5 +173,7 @@ V679_FINAL_SIGNAL=Signals from the final observed frame are explicitly rejected 
 V679_SPREAD_PARITY=Existing V678 adverse half_spread_rate assumptions are charged at the actual next-frame fill price.
 V679_TESTS=tests/test_next_frame_portfolio_execution_v679.py validates next-frame buy/sell prices, spread at fill, final-frame signal discard, same-frame compatibility and research defaults.
 V679_DOCUMENTATION=docs/V679_NEXT_FRAME_PORTFOLIO_EXECUTION.md
-V679_PRIVATE_SOURCE_SHA=e8a5b28d28bda9c17f5780c247286e67c7a90d6a
+V679_PRIVATE_SOURCE_SHA=e833f479f8a5a3175edd78896460858a0bf136b0
 V679_SAFETY=Close-based research simulation only. EODHD sole provider; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading remain disabled.
+
+V679_V678_COMPATIBILITY_FIX=V678 spread-only regression explicitly selects same_frame when validating the legacy cost scenario; V679 next_frame behavior remains covered separately by the new causal portfolio tests.
