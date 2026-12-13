@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a5e27107480b3f5ccd84911b7e8dec395f486381
+          ref: af628e4220bd9a4b5d340b4d8d53d8c30839deea
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "a5e27107480b3f5ccd84911b7e8dec395f486381"
+          test "$actual" = "af628e4220bd9a4b5d340b4d8d53d8c30839deea"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,7 +38,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py tools/paper_launch_readiness_matrix_v695.py
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
       - name: Run V689-V695 focused regression
         working-directory: private-source
         env:
@@ -52,6 +52,7 @@ jobs:
           python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
           python -m unittest discover -s tests -p "test_eodhd_snapshot_session_gate_v694.py" -v
           python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_report_v697.py" -v
 
   windows:
     name: V693-V695 — Windows
@@ -62,7 +63,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a5e27107480b3f5ccd84911b7e8dec395f486381
+          ref: af628e4220bd9a4b5d340b4d8d53d8c30839deea
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -72,7 +73,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "a5e27107480b3f5ccd84911b7e8dec395f486381") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "af628e4220bd9a4b5d340b4d8d53d8c30839deea") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -84,7 +85,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py tools/paper_launch_readiness_matrix_v695.py
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
       - name: Run V689-V695 focused regression
         working-directory: private-source
         env:
@@ -98,3 +99,4 @@ jobs:
           python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
           python -m unittest discover -s tests -p "test_eodhd_snapshot_session_gate_v694.py" -v
           python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_report_v697.py" -v
