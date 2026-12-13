@@ -1,23 +1,23 @@
-name: V705 archive-to-System-Center end-to-end validation
+name: V706-V708 archive resilience and recovery validation
 
 on:
   push:
-    branches: [v705-e2e-validation]
+    branches: [v706-v708-archive-resilience-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V705 — Ubuntu exact-source validation
+    name: V706-V708 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout exact private source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: dea2fa5eed6a633074075d37788ad113a6f252f9
+          ref: 34c9852f5fbd6573d2fc81b8730cbc4da98d1661
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,20 +26,20 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "dea2fa5eed6a633074075d37788ad113a6f252f9"
+          test "$actual" = "34c9852f5fbd6573d2fc81b8730cbc4da98d1661"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V705
+      - name: Compile archive resilience modules and server
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
-      - name: Run evidence admission and regression tests
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
+      - name: Run V704-V708 focused and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -49,20 +49,21 @@ jobs:
           python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_pipeline_v705.py" -v
+          python -m unittest discover -s tests -p "test_archive_resilience_v706_v708.py" -v
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
           python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_v703_runtime_evidence_archive_wiring.py" -v
 
   windows:
-    name: V705 — Windows exact-source validation
+    name: V706-V708 — Windows exact-source validation
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout exact private source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: dea2fa5eed6a633074075d37788ad113a6f252f9
+          ref: 34c9852f5fbd6573d2fc81b8730cbc4da98d1661
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -72,20 +73,20 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "dea2fa5eed6a633074075d37788ad113a6f252f9") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "34c9852f5fbd6573d2fc81b8730cbc4da98d1661") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V705
+      - name: Compile archive resilience modules and server
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
-      - name: Run evidence admission and regression tests
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py
+      - name: Run V704-V708 focused and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -95,6 +96,7 @@ jobs:
           python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_pipeline_v705.py" -v
+          python -m unittest discover -s tests -p "test_archive_resilience_v706_v708.py" -v
           python -m unittest discover -s tests -p "test_v701_typed_evidence_archive.py" -v
           python -m unittest discover -s tests -p "test_v702_real_archive_roundtrip.py" -v
           python -m unittest discover -s tests -p "test_v703_runtime_evidence_archive_wiring.py" -v
