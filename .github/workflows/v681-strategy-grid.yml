@@ -126,7 +126,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/__init__.py
       - name: Run Windows strategy and warm-up contracts
         working-directory: private-source
         env:
@@ -139,3 +139,4 @@ jobs:
           python -m unittest discover -s tests -p "test_explicit_strategy_review_manifest_v685.py" -v
           python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
           python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_walk_forward_v686.py" -v
