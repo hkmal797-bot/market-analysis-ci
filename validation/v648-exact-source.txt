@@ -57,7 +57,14 @@ V666_SESSION_COMPLETENESS=V649 now requires an independently attested NASDAQ reg
 V666_RUNTIME=tools/eodhd_session_completeness_v666.py; integrated into tools/eodhd_decision_feed_contract_v649.py.
 V666_TESTS=tests/test_eodhd_decision_feed_contract_v649.py includes missing calendar evidence, unverified source attestation and missing regular-session bar regressions.
 V666_DOCUMENTATION=docs/V666_EODHD_SESSION_COMPLETENESS.md
-V666_PRIVATE_SOURCE_SHA=6a69e174c8686aa073e22826a713870023c5e402
+V666_PRIVATE_SOURCE_SHA=18da6db1e810e62e0e21e53cf47d4eca8fbed5b2
 V666_LIMITATION=The gate validates the evidence envelope but does not fetch or cryptographically authenticate the calendar source. EODHD live feed remains fail-closed until a separately verified calendar adapter supplies the envelope. No data rights, subscription, source authenticity, dataset admission or trading authorization is inferred.
 
 V666_FIXTURE_UPDATE=tests/test_autonomous_paper_decision_cycle_v644.py now supplies explicit synthetic independent-calendar evidence for its deterministic cycle fixtures; runtime still requires the separately verified adapter.
+
+
+V667_NASDAQ_CALENDAR_ADAPTER=tools/nasdaq_calendar_adapter_v667.py fetches the official Nasdaq U.S. stock-market holiday schedule over HTTPS, validates the final host and HTML structure, parses full closures and early closes, and emits the V666 regular-session five-minute expected grid. Parsed calendar is cached in memory for up to six hours; raw HTML is not retained.
+V667_FEED_INTEGRATION=tools/eodhd_live_market_feed_v634.py attaches independent calendar evidence to the in-memory EODHD feed; network access occurs outside the feed lock. Calendar failure withholds the feed.
+V667_TESTS=tests/test_nasdaq_calendar_adapter_v667.py covers normal sessions, early close, holidays, untrusted redirects, invalid content, malformed schedule and unavailable calendar years; tests/test_eodhd_live_market_feed_v634.py uses an injected deterministic adapter.
+V667_DOCUMENTATION=docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md
+V667_PRIVATE_SOURCE_SHA=18da6db1e810e62e0e21e53cf47d4eca8fbed5b2
