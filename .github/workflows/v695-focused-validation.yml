@@ -2,7 +2,7 @@ name: V717-V720 runtime availability, latency and degradation validation
 
 on:
   push:
-    branches: [v713-v716-runtime-lifecycle-validation]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation]
 
 permissions:
   contents: read
