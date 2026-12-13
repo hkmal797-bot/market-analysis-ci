@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e8a5b28d28bda9c17f5780c247286e67c7a90d6a
+          ref: e833f479f8a5a3175edd78896460858a0bf136b0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "e8a5b28d28bda9c17f5780c247286e67c7a90d6a"
+          test "$actual" = "e833f479f8a5a3175edd78896460858a0bf136b0"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -47,7 +47,7 @@ jobs:
           node-version: "22"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V679 next-frame portfolio, V679 portfolio spread and V677 spread-aware causal research engine, autonomous runtime and policy
+      - name: Compile V679 next-frame portfolio, V678 spread-aware portfolio costs and V677 single-symbol research costs, autonomous runtime and policy
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -149,7 +149,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: e8a5b28d28bda9c17f5780c247286e67c7a90d6a
+          ref: e833f479f8a5a3175edd78896460858a0bf136b0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -159,7 +159,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "e8a5b28d28bda9c17f5780c247286e67c7a90d6a") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "e833f479f8a5a3175edd78896460858a0bf136b0") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
