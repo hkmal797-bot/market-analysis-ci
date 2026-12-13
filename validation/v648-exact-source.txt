@@ -123,6 +123,8 @@ V674_CATALOGUE=First-party internal catalogue grows from 9 to 27 unique reviewed
 V674_TESTS=tests/test_expanded_strategy_families_v674.py plus expanded tests/test_paper_trial_eligibility_v629.py; covers signal rules, backtest integration, history guards, catalogue fingerprint round-trip, regime compatibility, invalid parameters, 27-entry catalogue and provider-boundary rejection.
 V674_PROVIDER_BOUNDARY=Paper-trial eligibility accepts only EODHD V634 live-feed schema with provider identity EODHD. The legacy V627 provider schema is rejected; Twelve Data is not restored to the runtime path.
 V674_DOCUMENTATION=docs/V674_EXPANDED_STRATEGY_FAMILIES.md
-V674_PRIVATE_SOURCE_SHA=972d549a362d941667bf02860c7472348444fb43
+V674_PRIVATE_SOURCE_SHA=d676983b990e62b3a88d2a2cc928093db30f94de
 V674_EXECUTION_BOUNDARY=Research only. No dataset admission, strategy approval, Paper-order authorization, broker submission, or live trading is enabled or inferred.
 V674_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V674 family regressions, legacy-provider rejection, installer staging, compile and silent-install smoke.
+
+V674_FIXTURE_ALIGNMENT=Updated the autonomous Paper-cycle synthetic feed fixture from the retired V627 schema to EODHD V634 with explicit provider identity EODHD; the V627 rejection test remains in place.
