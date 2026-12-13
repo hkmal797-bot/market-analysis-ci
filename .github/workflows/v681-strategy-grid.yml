@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6f94474d3e5a78afdde98e82a41baa85b820b273
+          ref: 8bc4a9b5d1bbcf0382031aa4f9ecb0fa0e3b45a7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "6f94474d3e5a78afdde98e82a41baa85b820b273"
+          test "$actual" = "8bc4a9b5d1bbcf0382031aa4f9ecb0fa0e3b45a7"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +40,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategy_catalog.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/portfolio_risk_evidence_v688.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/runtime.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategy_catalog.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/portfolio_risk_evidence_v688.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/runtime.py tools/paper_launch_readiness_matrix_v695.py src/ma_engine/__init__.py
       - name: Diagnose legacy strategy backtest candidate rejection
         working-directory: private-source
         env:
@@ -97,6 +97,7 @@ jobs:
           python -m unittest discover -s tests -p "test_shadow_health_bridge_v692.py" -v
           python -m unittest discover -s tests -p "test_shadow_xnys_session_gate_v693.py" -v
           python -m unittest discover -s tests -p "test_eodhd_snapshot_session_gate_v694.py" -v
+          python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
           python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
           python -m unittest discover -s tests -p "test_portfolio_walk_forward_v1.py" -v
           python -m unittest discover -s tests -p "test_portfolio_final_holdout_v1.py" -v
@@ -111,7 +112,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 6f94474d3e5a78afdde98e82a41baa85b820b273
+          ref: 8bc4a9b5d1bbcf0382031aa4f9ecb0fa0e3b45a7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -121,7 +122,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "6f94474d3e5a78afdde98e82a41baa85b820b273") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "8bc4a9b5d1bbcf0382031aa4f9ecb0fa0e3b45a7") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
