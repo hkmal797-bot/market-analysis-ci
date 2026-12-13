@@ -1,15 +1,15 @@
-name: V693-V699 exact-source focused validation
+name: V693-V700 exact-source focused validation
 
 on:
   push:
-    branches: [v699-system-center-evidence-validation]
+    branches: [v700-local-evidence-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V693-V699 — Ubuntu
+    name: V693-V700 — Ubuntu
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f9806caca41d9ed21dee2ad47cca50b6868a6c09
+          ref: 285e791cf095c6a62e86b0c6e1a0935c3bd6763c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,20 +26,20 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "f9806caca41d9ed21dee2ad47cca50b6868a6c09"
+          test "$actual" = "285e791cf095c6a62e86b0c6e1a0935c3bd6763c"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V693-V699
+      - name: Compile V693-V700
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_http_v699.py tools/local_server.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
-      - name: Run V689-V699 focused regression
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_http_v699.py tools/unified_operational_evidence_sources_v700.py tools/local_server.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
+      - name: Run V689-V700 focused regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -57,9 +57,11 @@ jobs:
           python -m unittest discover -s tests -p "test_unified_operational_evidence_http_v699.py" -v
           python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py" -v
+          python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
 
   windows:
-    name: V693-V699 — Windows
+    name: V693-V700 — Windows
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -67,7 +69,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f9806caca41d9ed21dee2ad47cca50b6868a6c09
+          ref: 285e791cf095c6a62e86b0c6e1a0935c3bd6763c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -77,20 +79,20 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "f9806caca41d9ed21dee2ad47cca50b6868a6c09") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "285e791cf095c6a62e86b0c6e1a0935c3bd6763c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V693-V699
+      - name: Compile V693-V700
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_http_v699.py tools/local_server.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
-      - name: Run V689-V699 focused regression
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_http_v699.py tools/unified_operational_evidence_sources_v700.py tools/local_server.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
+      - name: Run V689-V700 focused regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -108,3 +110,5 @@ jobs:
           python -m unittest discover -s tests -p "test_unified_operational_evidence_http_v699.py" -v
           python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py" -v
+          python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
