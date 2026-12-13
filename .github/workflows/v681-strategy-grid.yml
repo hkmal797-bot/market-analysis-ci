@@ -11,7 +11,7 @@ permissions:
 jobs:
   ubuntu-exact-source:
     name: V681 exact private source — Ubuntu research regression
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V683_STRATEGY_GRID'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V684_STRATEGY_GRID'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a655fd545a649c0a4a4258dca1eccfb72e9a8528
+          ref: 145c766cc629fc3d2c737ea14fb0f1bfd9a48549
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "a655fd545a649c0a4a4258dca1eccfb72e9a8528"
+          test "$actual" = "145c766cc629fc3d2c737ea14fb0f1bfd9a48549"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -93,7 +93,7 @@ jobs:
 
   windows-exact-source:
     name: V681 exact private source — Windows strategy contracts
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V683_STRATEGY_GRID'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V684_STRATEGY_GRID'))
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
@@ -101,7 +101,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a655fd545a649c0a4a4258dca1eccfb72e9a8528
+          ref: 145c766cc629fc3d2c737ea14fb0f1bfd9a48549
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -111,7 +111,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "a655fd545a649c0a4a4258dca1eccfb72e9a8528") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "145c766cc629fc3d2c737ea14fb0f1bfd9a48549") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
