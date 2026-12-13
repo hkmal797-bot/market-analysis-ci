@@ -97,3 +97,7 @@ V671_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers tampered sessi
 V671_DOCUMENTATION=docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md
 V671_PRIVATE_SOURCE_SHA=64a4de6b3c83704070bb53fd7d8faadc048f559b
 V671_TRUST_BOUNDARY=The payload digest detects changes unless both payload and digest are replaced together; it is not a digital signature or publisher authentication. Upstream Nasdaq provenance remains dependent on the V667 HTTPS/TLS, final-host, content-type and parser checks.
+
+V671_FEED_BOUNDARY_DIGEST_REFRESH=V634 recomputes evidence_payload_sha256 after adding the FIRST_PARTIAL_SESSION_EXCLUDED_UNTIL_FULL_SESSION_OBSERVED coverage policy. It only refreshes an already-present digest; a missing adapter digest is preserved as missing and remains blocked by V649.
+V671_ADDITIONAL_TESTS=tests/test_eodhd_live_market_feed_v634.py verifies both first-partial-session digest refresh and that a missing adapter digest is not synthesized at the feed boundary.
+V671_PRIVATE_SOURCE_SHA=80b7b3afb41e4f64544addf3bdb4ee94fa8969c5
