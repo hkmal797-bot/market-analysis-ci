@@ -45,3 +45,9 @@ V664_PRIVATE_SOURCE_SHA=ab965f24b4094bfbed0c6e5a8ed8ae5f443f538b
 V664_CLOCK_INPUT=Authorization audit event creation rejects timezone-naive clock values before writing any audit/state files. Aware non-UTC offsets are normalized to canonical UTC.
 V664_TESTS=tests/test_paper_submission_authorization_v659.py covers naive clock rejection before write and aware +03:00 clock normalization to UTC.
 V664_PRIVATE_SOURCE_SHA=ab965f24b4094bfbed0c6e5a8ed8ae5f443f538b
+
+
+V665_EODHD_UTC_TIMESTAMP_CONTRACT=Every timestamp_utc in the V649 decision feed must be timezone-aware and carry an explicit zero UTC offset. Non-zero offsets and naive timestamps are withheld before strategy selection; existing 5-minute boundary, ordering, alignment, freshness and future-skew checks remain active.
+V665_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers non-UTC offset rejection, naive timestamp rejection and future completed-bar rejection.
+V665_DOCUMENTATION=docs/V665_EODHD_UTC_BAR_TIMESTAMP_INTEGRITY.md
+V665_PRIVATE_SOURCE_SHA=8aa24dcae9fc67b3c415e11975b0e206558fb86b
