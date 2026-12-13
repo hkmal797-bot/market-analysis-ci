@@ -1,4 +1,4 @@
-name: V666 unverified EODHD entitlement authorization gate and cross-platform exact-source regression
+name: V666 independent EODHD session completeness and cross-platform exact-source regression
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9d9039b4cb66f171f5159b3c1653892e42f1c3f3
+          ref: 6a69e174c8686aa073e22826a713870023c5e402
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "9d9039b4cb66f171f5159b3c1653892e42f1c3f3"
+          test "$actual" = "6a69e174c8686aa073e22826a713870023c5e402"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -138,7 +138,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9d9039b4cb66f171f5159b3c1653892e42f1c3f3
+          ref: 6a69e174c8686aa073e22826a713870023c5e402
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -148,7 +148,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "9d9039b4cb66f171f5159b3c1653892e42f1c3f3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "6a69e174c8686aa073e22826a713870023c5e402") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
