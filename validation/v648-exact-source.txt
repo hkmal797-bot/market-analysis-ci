@@ -68,3 +68,9 @@ V667_FEED_INTEGRATION=tools/eodhd_live_market_feed_v634.py attaches independent 
 V667_TESTS=tests/test_nasdaq_calendar_adapter_v667.py covers normal sessions, early close, holidays, untrusted redirects, invalid content, malformed schedule and unavailable calendar years; tests/test_eodhd_live_market_feed_v634.py uses an injected deterministic adapter.
 V667_DOCUMENTATION=docs/V667_NASDAQ_OFFICIAL_CALENDAR_ADAPTER.md
 V667_PRIVATE_SOURCE_SHA=18da6db1e810e62e0e21e53cf47d4eca8fbed5b2
+
+
+V668_FULL_SESSION_GAP_DETECTION=The V634 feed now supplies every calendar date in the inclusive Eastern-time date range between the oldest and newest observed bars, rather than only dates with observed candles. Nasdaq calendar evidence therefore includes entirely absent weekdays between observed sessions; V649 compares each symbol against those expected grids and withholds a feed missing a complete session.
+V668_TEST=tests/test_eodhd_live_market_feed_v634.py::test_entire_missing_trading_session_is_included_and_withheld_by_v649 verifies a fully missing weekday is included in evidence and rejected for every requested symbol.
+V668_DOCUMENTATION=docs/V668_FULL_MISSING_SESSION_DETECTION.md
+V668_PRIVATE_SOURCE_SHA=6df1096fea1e36922ea3d1c034af587c2af348eb
