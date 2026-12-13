@@ -1,15 +1,15 @@
-name: V709-V712 persistent audit, recovery and failure validation
+name: V713-V716 persistent audit, recovery and failure validation
 
 on:
   push:
-    branches: [v709-v712-persistent-audit-validation]
+    branches: [v713-v716-runtime-lifecycle-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V709-V712 — Ubuntu exact-source validation
+    name: V713-V716 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 54cace94bcb1c1d11e84e3fd306fd0f453ec310c
+          ref: 861427d2710f89d0283c10fba72dfe066cf2c645
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "54cace94bcb1c1d11e84e3fd306fd0f453ec310c"
+          test "$actual" = "861427d2710f89d0283c10fba72dfe066cf2c645"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,8 +38,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py
-      - name: Run V704-V712 focused persistence, recovery and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py
+      - name: Run V704-V716 focused persistence, recovery and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -57,9 +57,12 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
           python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
           python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
+          python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
+          python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
 
   windows:
-    name: V709-V712 — Windows exact-source validation
+    name: V713-V716 — Windows exact-source validation
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -67,7 +70,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 54cace94bcb1c1d11e84e3fd306fd0f453ec310c
+          ref: 861427d2710f89d0283c10fba72dfe066cf2c645
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -77,7 +80,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "54cace94bcb1c1d11e84e3fd306fd0f453ec310c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "861427d2710f89d0283c10fba72dfe066cf2c645") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -89,8 +92,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_status_v705.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py
-      - name: Run V704-V712 focused persistence, recovery and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py
+      - name: Run V704-V716 focused persistence, recovery and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -108,3 +111,6 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_v1.py" -v
           python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
           python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
+          python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
+          python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
