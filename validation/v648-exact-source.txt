@@ -137,3 +137,12 @@ V675_DOCUMENTATION=docs/V675_RESEARCH_BOUNDARY_AND_LIQUIDATION.md
 V675_PRIVATE_SOURCE_SHA=c52ed997b60d94e49e5ae5af24c284fa7ff834d5
 V675_EXECUTION_BOUNDARY=Research-only accounting improvement. No live data entitlement, dataset admission, Paper authorization, broker submission, or live trading is enabled.
 V675_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V675 research boundary regressions and Windows installer/silent-install validation.
+
+
+V676_EXECUTION_TIMING=Adds explicit same_close and next_close execution timing modes. A next_close order generated from one completed observation can only fill at the following observation close; a final-observation signal is discarded when no subsequent observation exists.
+V676_RESEARCH_DEFAULT=Strategy research uses next_close for both training and holdout, while retaining V675 causal warm-up and forced end-of-partition liquidation. Direct run_backtest remains backward-compatible with same_close by default.
+V676_TESTS=tests/test_next_observation_execution_v676.py verifies next-observation fills, terminal signal discard, research timing, holdout warm-up continuity, and invalid execution timing rejection.
+V676_DOCUMENTATION=docs/V676_NEXT_OBSERVATION_EXECUTION.md
+V676_PRIVATE_SOURCE_SHA=9342acb6556ca40ec3b8d74efc9061517c568239
+V676_EXECUTION_LIMITS=Next-close simulation is not a broker emulator and does not model spreads, liquidity, partial fills, queues, market impact, or venue latency. Paper and live trading permissions remain unchanged.
+V676_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute immutable V676 source on Ubuntu and Windows, including V675 and V676 regression tests and Windows installer/silent-install validation.
