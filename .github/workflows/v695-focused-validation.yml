@@ -1,4 +1,4 @@
-name: V713-V716 persistent audit, recovery and failure validation
+name: V717-V720 runtime availability, latency and degradation validation
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   ubuntu:
-    name: V713-V716 — Ubuntu exact-source validation
+    name: V717-V720 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 861427d2710f89d0283c10fba72dfe066cf2c645
+          ref: 843dde3a2d1173f4f2eac044ee99e0e7713f446f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,20 +26,20 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "861427d2710f89d0283c10fba72dfe066cf2c645"
+          test "$actual" = "843dde3a2d1173f4f2eac044ee99e0e7713f446f"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile archive, persistent audit resilience modules, tests and server
+      - name: Compile archive, audit, lifecycle, request-health modules, tests and server
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py
-      - name: Run V704-V716 focused persistence, recovery and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py
+      - name: Run V704-V720 focused persistence, recovery, HTTP health and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -58,11 +58,12 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
           python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
           python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
+          python -m unittest discover -s tests -p "test_runtime_request_health_v717_v720.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
 
   windows:
-    name: V713-V716 — Windows exact-source validation
+    name: V717-V720 — Windows exact-source validation
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -70,7 +71,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 861427d2710f89d0283c10fba72dfe066cf2c645
+          ref: 843dde3a2d1173f4f2eac044ee99e0e7713f446f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -80,20 +81,20 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "861427d2710f89d0283c10fba72dfe066cf2c645") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "843dde3a2d1173f4f2eac044ee99e0e7713f446f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile archive, persistent audit resilience modules, tests and server
+      - name: Compile archive, audit, lifecycle, request-health modules, tests and server
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py
-      - name: Run V704-V716 focused persistence, recovery and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py
+      - name: Run V704-V720 focused persistence, recovery, HTTP health and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -112,5 +113,6 @@ jobs:
           python -m unittest discover -s tests -p "test_persistent_audit_filesystem_v478.py" -v
           python -m unittest discover -s tests -p "test_persistent_application_v479.py" -v
           python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
+          python -m unittest discover -s tests -p "test_runtime_request_health_v717_v720.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
