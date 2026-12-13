@@ -1,4 +1,4 @@
-name: V687 cross-symbol evidence gates exact-source validation
+name: V688 portfolio risk evidence gate exact-source validation
 
 on:
   pull_request:
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 098e84355d9d18afa57bf204a7db60faa99993e9
+          ref: 9c92a2c7e4c37386a5c24ca6ab9a50cd37b99b4b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "098e84355d9d18afa57bf204a7db60faa99993e9"
+          test "$actual" = "9c92a2c7e4c37386a5c24ca6ab9a50cd37b99b4b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +40,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategy_catalog.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/__init__.py src/ma_engine/__init__.py
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategy_catalog_defaults_v683.py src/ma_engine/strategy_catalog.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/multi_symbol_research_v686.py src/ma_engine/portfolio_risk_evidence_v688.py src/ma_engine/__init__.py
       - name: Diagnose legacy strategy backtest candidate rejection
         working-directory: private-source
         env:
@@ -105,7 +105,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 098e84355d9d18afa57bf204a7db60faa99993e9
+          ref: 9c92a2c7e4c37386a5c24ca6ab9a50cd37b99b4b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -115,7 +115,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "098e84355d9d18afa57bf204a7db60faa99993e9") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "9c92a2c7e4c37386a5c24ca6ab9a50cd37b99b4b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
