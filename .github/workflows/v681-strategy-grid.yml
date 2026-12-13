@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   ubuntu-exact-source:
-    name: V681 exact private source — Ubuntu research regression
+    name: V690 exact private source — Ubuntu research regression
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -35,7 +35,7 @@ jobs:
           python-version: "3.13"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V681 strategy research module
+      - name: Compile V690 health integration modules
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -98,7 +98,7 @@ jobs:
           python -m unittest discover -s tests -p "test_portfolio_final_holdout_v1.py" -v
 
   windows-exact-source:
-    name: V681 exact private source — Windows strategy contracts
+    name: V690 exact private source — Windows strategy contracts
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 25
@@ -124,7 +124,7 @@ jobs:
           python-version: "3.13"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile V681 strategy research module
+      - name: Compile V690 health integration modules
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -146,3 +146,4 @@ jobs:
           python -m unittest discover -s tests -p "test_cross_symbol_evidence_gates_v687.py" -v
           python -m unittest discover -s tests -p "test_portfolio_risk_evidence_v688.py" -v
           python -m unittest discover -s tests -p "test_strategy_health_v689.py" -v
+          python -m unittest discover -s tests -p "test_strategy_health_integration_v690.py" -v
