@@ -39,7 +39,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_http_v699.py tools/local_server.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
-      - name: Run V689-V698 focused regression
+      - name: Run V689-V699 focused regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -89,8 +89,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
-      - name: Run V689-V698 focused regression
+        run: python -m py_compile src/ma_engine/shadow_xnys_session_gate_v693.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/runtime.py src/ma_engine/__init__.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_http_v699.py tools/local_server.py tools/paper_launch_readiness_matrix_v695.py tools/unified_operational_evidence_report_v697.py
+      - name: Run V689-V699 focused regression
         working-directory: private-source
         env:
           PYTHONPATH: src
