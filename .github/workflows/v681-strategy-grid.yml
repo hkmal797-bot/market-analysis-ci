@@ -58,6 +58,24 @@ jobs:
           except Exception as exc:
               print("DIRECT_BACKTEST_ERROR", type(exc).__name__, repr(exc))
           PY
+      - name: Inspect train ranking and holdout outcome for causal fixtures
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from decimal import Decimal
+          from ma_engine import MovingAverageCrossStrategy, PriceObservation, StrategyResearchPolicy, ThresholdStrategy, run_strategy_research
+          def obs(values, prefix):
+              return tuple(PriceObservation(f"{prefix}-{i}", "ABC", Decimal(str(v))) for i, v in enumerate(values))
+          train = obs([10,9,8,9,11,20,22,19,17,22], "train")
+          good = obs([12,11,10,11,13,25,27,24,22,30], "good")
+          bad = obs([10,9,8,9,11,8,7,6,5], "bad")
+          candidates = (ThresholdStrategy("inactive-threshold", Decimal("100")), MovingAverageCrossStrategy("ma-cross-2-3",2,3))
+          for label, holdout, policy in (("good", good, None), ("bad", bad, StrategyResearchPolicy(minimum_training_observations=8, minimum_validation_observations=8, minimum_completed_round_trips=0, minimum_training_return=Decimal("-0.01"), minimum_validation_return=Decimal("0"), maximum_training_drawdown=Decimal("0.30"), maximum_validation_drawdown=Decimal("0.30")))):
+              report=run_strategy_research(candidates, train+holdout, train_end_index=10, initial_cash=1000, quantity=1, policy=policy)
+              print("RESEARCH_DIAG", label, report.status, [(x.strategy_id,x.training_score,x.eligible,x.rejection_codes,x.training_performance.net_return if x.training_performance else None) for x in report.training_rankings], report.holdout_validation)
+          PY
       - name: Run V681 and adjacent strategy research regressions
         working-directory: private-source
         env:
