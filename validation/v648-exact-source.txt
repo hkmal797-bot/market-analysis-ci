@@ -114,3 +114,5 @@ V673_NEW_YORK_DST_SESSION_REGRESSIONS=Added a dedicated deterministic test suite
 V673_TESTS=tests/test_eodhd_session_timezone_v673.py
 V673_DOCUMENTATION=docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md
 V673_PRIVATE_SOURCE_SHA=49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+
+V673_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute the pinned V673 private source on this review event, including DST transition contracts on Windows and Ubuntu.
