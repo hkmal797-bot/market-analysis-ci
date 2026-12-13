@@ -287,17 +287,17 @@ jobs:
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
-          $targetInstaller = Join-Path (Get-Location) "MarketAnalysis_AI_V659_Setup.exe"
+          $targetInstaller = Join-Path (Get-Location) "MarketAnalysis_AI_V671_Setup.exe"
           Copy-Item -LiteralPath $builtInstallers[0].FullName -Destination $targetInstaller -Force
           if (!(Test-Path -LiteralPath $targetInstaller)) { throw "V656 installer copy missing" }
           $hash = (Get-FileHash -LiteralPath $targetInstaller -Algorithm SHA256).Hash
-          "$hash  MarketAnalysis_AI_V659_Setup.exe" | Set-Content "MarketAnalysis_AI_V659_Setup.exe.sha256"
+          "$hash  MarketAnalysis_AI_V671_Setup.exe" | Set-Content "MarketAnalysis_AI_V671_Setup.exe.sha256"
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V659_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V659_Smoke"
+          $installer = (Resolve-Path "MarketAnalysis_AI_V671_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V671_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
@@ -346,11 +346,11 @@ jobs:
           foreach ($relative in $required) {
             if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V657 file missing: $relative" }
           }
-      - name: Upload V659 Windows release artifact
+      - name: Upload V671 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V659_Windows_Installer
+          name: MarketAnalysis_AI_V671_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V659_Setup.exe
-            private-source/MarketAnalysis_AI_V659_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V671_Setup.exe
+            private-source/MarketAnalysis_AI_V671_Setup.exe.sha256
           if-no-files-found: error
