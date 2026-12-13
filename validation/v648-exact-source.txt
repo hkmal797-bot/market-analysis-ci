@@ -108,3 +108,9 @@ V672_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers an accepted 13
 V672_DOCUMENTATION=docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md
 V672_PRIVATE_SOURCE_SHA=0d906dc1101b2d6fd01c1400e45391e293c67945
 V672_SCOPE=Calendar metadata validation only. EODHD subscription, WebSocket entitlement, data rights, dataset admission, Paper authorization, and live trading are not enabled or inferred.
+
+ 
+V673_NEW_YORK_DST_SESSION_REGRESSIONS=Added a dedicated deterministic test suite verifying the last regular session before the 2026 spring DST transition, the first full session after the transition, rejection of a fixed winter UTC offset applied during daylight time, and a correct 13:00 Eastern early close after the switch. All tests call the pure V666 session validator and make no provider requests.
+V673_TESTS=tests/test_eodhd_session_timezone_v673.py
+V673_DOCUMENTATION=docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md
+V673_PRIVATE_SOURCE_SHA=49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
