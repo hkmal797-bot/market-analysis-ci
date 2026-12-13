@@ -74,3 +74,9 @@ V668_FULL_SESSION_GAP_DETECTION=The V634 feed now supplies every calendar date i
 V668_TEST=tests/test_eodhd_live_market_feed_v634.py::test_entire_missing_trading_session_is_included_and_withheld_by_v649 verifies a fully missing weekday is included in evidence and rejected for every requested symbol.
 V668_DOCUMENTATION=docs/V668_FULL_MISSING_SESSION_DETECTION.md
 V668_PRIVATE_SOURCE_SHA=6df1096fea1e36922ea3d1c034af587c2af348eb
+
+ 
+V669_PARTIAL_SESSION_WARMUP=When the first observed session is partial, exclude it only if the live feed records that it started after the independently sourced session open and the first regular-session candle arrived within five minutes of startup. A late first candle without matching startup evidence remains a blocker. A first session with no regular-session bars is never excluded. Later sessions remain fully checked.
+V669_TESTS=tests/test_eodhd_live_market_feed_v634.py covers partial first-session warmup acceptance and the fully missing first regular session remaining withheld; the V668 missing-middle-session regression remains active.
+V669_DOCUMENTATION=docs/V669_PARTIAL_SESSION_WARMUP.md
+V669_PRIVATE_SOURCE_SHA=04a602b855c6b2163dc3be3aeb295d8420d1b611
