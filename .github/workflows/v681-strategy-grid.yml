@@ -143,3 +143,5 @@ jobs:
           python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
           python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
           python -m unittest discover -s tests -p "test_multi_symbol_walk_forward_v686.py" -v
+          python -m unittest discover -s tests -p "test_cross_symbol_evidence_gates_v687.py" -v
+          python -m unittest discover -s tests -p "test_portfolio_risk_evidence_v688.py" -v
