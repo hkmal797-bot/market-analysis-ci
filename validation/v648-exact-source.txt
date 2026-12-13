@@ -87,3 +87,6 @@ V670_TESTS=tests/test_eodhd_decision_feed_contract_v649.py covers stale, future,
 V670_DOCUMENTATION=docs/V670_NASDAQ_CALENDAR_EVIDENCE_INTEGRITY.md
 V670_PRIVATE_SOURCE_SHA=feb7ccf71959f60475831573362f25024b0eedfa
 V670_LIMITATION=The upstream HTML SHA-256 cannot be recomputed downstream because raw HTML is intentionally not retained. The identifier/digest binding detects inconsistent fields but is not a digital signature or proof of source authenticity.
+
+V670_FIXTURE_CLOCK=The partial-first-session synthetic adapter now stamps retrieved_at_utc from the same deterministic now_utc passed to the adapter, preventing a fixture retrieval time later than the simulated feed-validation clock.
+V670_PRIVATE_SOURCE_SHA=ce5cc42052bd1c85d8b792b92a16a6463fb84694
