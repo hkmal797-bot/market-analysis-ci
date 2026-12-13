@@ -1,0 +1,98 @@
+name: V681 strategy grid exact-source validation
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-exact-source:
+    name: V681 exact private source — Ubuntu research regression
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V676–V681'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dff7f41f8f7055d2295a3e2a07aabf66753cee41
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "dff7f41f8f7055d2295a3e2a07aabf66753cee41"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V681 strategy research module
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+      - name: Run V681 and adjacent strategy research regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
+          python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
+          python -m unittest discover -s tests -p "test_strategy_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
+          python -m unittest discover -s tests -p "test_portfolio_walk_forward_v1.py" -v
+          python -m unittest discover -s tests -p "test_portfolio_final_holdout_v1.py" -v
+
+  windows-exact-source:
+    name: V681 exact private source — Windows strategy contracts
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && contains(github.event.pull_request.title, 'V676–V681'))
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dff7f41f8f7055d2295a3e2a07aabf66753cee41
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "dff7f41f8f7055d2295a3e2a07aabf66753cee41") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V681 strategy research module
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategies.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py
+      - name: Run Windows strategy and warm-up contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
+          python -m unittest discover -s tests -p "test_expanded_strategy_families_v674.py" -v
+          python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
