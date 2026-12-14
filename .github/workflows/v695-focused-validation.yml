@@ -2,9 +2,9 @@ name: Architecture review phase 15 — independent reference failure payload ext
 
 on:
   pull_request:
-    branches: [architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase16-independent-reference-waiting-ci]
+    branches: [architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase16-independent-reference-waiting-ci, architecture-review-phase18-strict-json-decoder-ci]
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase17-provider-probe-payload-ci]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase17-provider-probe-payload-ci, architecture-review-phase18-strict-json-decoder-ci]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 70756f022fc7b544d2938c3c7b5bbbfd0f14d14f
+          ref: ad291886dad5233a9891a3d6d50057a904b3ebb4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "70756f022fc7b544d2938c3c7b5bbbfd0f14d14f"
+          test "$actual" = "ad291886dad5233a9891a3d6d50057a904b3ebb4"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -128,7 +128,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 70756f022fc7b544d2938c3c7b5bbbfd0f14d14f
+          ref: ad291886dad5233a9891a3d6d50057a904b3ebb4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -138,7 +138,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "70756f022fc7b544d2938c3c7b5bbbfd0f14d14f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "ad291886dad5233a9891a3d6d50057a904b3ebb4") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
