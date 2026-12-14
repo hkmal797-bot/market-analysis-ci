@@ -3,9 +3,9 @@ name: Architecture review phase 15 — independent reference failure payload ext
 
 on:
   pull_request:
-    branches: [main, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase16-independent-reference-waiting-ci, architecture-review-phase18-strict-json-decoder-ci, architecture-review-phase19-provider-check-adapters-ci, architecture-review-phase21-readiness-proof-matrix-ci, architecture-review-phase22-provider-readiness-proof-adapters-ci, architecture-review-phase24-research-readiness-bridge-ci, architecture-review-phase25-admitted-research-evidence-bridge-ci, architecture-review-phase26-live-research-supervisor-integration-ci, architecture-review-phase27-supervisor-evidence-dashboard-ci, architecture-review-phase28-performance-monitor-visibility-ci, architecture-review-phase29-monitor-evidence-reconciliation-ci, architecture-review-phase30-full-library-performance-monitor-ci, architecture-review-phase31-monitor-wrapper-integration-ci, architecture-review-phase32-independent-dataset-selection-ci, architecture-review-phase33-symbol-aligned-research-ci]
+    branches: [main, architecture-review-phase34-eodhd-admitted-symbol-universe-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase16-independent-reference-waiting-ci, architecture-review-phase18-strict-json-decoder-ci, architecture-review-phase19-provider-check-adapters-ci, architecture-review-phase21-readiness-proof-matrix-ci, architecture-review-phase22-provider-readiness-proof-adapters-ci, architecture-review-phase24-research-readiness-bridge-ci, architecture-review-phase25-admitted-research-evidence-bridge-ci, architecture-review-phase26-live-research-supervisor-integration-ci, architecture-review-phase27-supervisor-evidence-dashboard-ci, architecture-review-phase28-performance-monitor-visibility-ci, architecture-review-phase29-monitor-evidence-reconciliation-ci, architecture-review-phase30-full-library-performance-monitor-ci, architecture-review-phase31-monitor-wrapper-integration-ci, architecture-review-phase32-independent-dataset-selection-ci, architecture-review-phase33-symbol-aligned-research-ci]
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase17-provider-probe-payload-ci, architecture-review-phase18-strict-json-decoder-ci, architecture-review-phase19-provider-check-adapters-ci, architecture-review-phase21-readiness-proof-matrix-ci, architecture-review-phase22-provider-readiness-proof-adapters-ci, architecture-review-phase24-research-readiness-bridge-ci, architecture-review-phase25-admitted-research-evidence-bridge-ci, architecture-review-phase26-live-research-supervisor-integration-ci, architecture-review-phase27-supervisor-evidence-dashboard-ci, architecture-review-phase28-performance-monitor-visibility-ci, architecture-review-phase29-monitor-evidence-reconciliation-ci, architecture-review-phase30-full-library-performance-monitor-ci, architecture-review-phase31-monitor-wrapper-integration-ci, architecture-review-phase34-eodhd-admitted-symbol-universe-ci]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase17-provider-probe-payload-ci, architecture-review-phase18-strict-json-decoder-ci, architecture-review-phase19-provider-check-adapters-ci, architecture-review-phase21-readiness-proof-matrix-ci, architecture-review-phase22-provider-readiness-proof-adapters-ci, architecture-review-phase24-research-readiness-bridge-ci, architecture-review-phase25-admitted-research-evidence-bridge-ci, architecture-review-phase26-live-research-supervisor-integration-ci, architecture-review-phase27-supervisor-evidence-dashboard-ci, architecture-review-phase28-performance-monitor-visibility-ci, architecture-review-phase29-monitor-evidence-reconciliation-ci, architecture-review-phase30-full-library-performance-monitor-ci, architecture-review-phase31-monitor-wrapper-integration-ci, architecture-review-phase34-eodhd-admitted-symbol-universe-ci, architecture-review-phase35-multi-symbol-supervisor-cycle-ci]
 
 permissions:
   contents: read
@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 12e2f79e39eb70f4205f30af5b90650cd2167d5f
+          ref: 3bcb80d2c8abdd8ce788373328c9f46d084a375c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -29,7 +29,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "12e2f79e39eb70f4205f30af5b90650cd2167d5f"
+          test "$actual" = "3bcb80d2c8abdd8ce788373328c9f46d084a375c"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -186,6 +186,16 @@ jobs:
           python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
           python -m unittest discover -s tests -p "test_eodhd_admitted_symbol_universe_v1.py" -v
 
+      - name: Run phase 35 multi-symbol supervisor integration tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/multi_symbol_research_supervisor_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tests/test_multi_symbol_research_supervisor_v1.py tests/test_automatic_strategy_supervisor_v177.py
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
@@ -248,7 +258,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 12e2f79e39eb70f4205f30af5b90650cd2167d5f
+          ref: 3bcb80d2c8abdd8ce788373328c9f46d084a375c
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -258,7 +268,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "12e2f79e39eb70f4205f30af5b90650cd2167d5f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "3bcb80d2c8abdd8ce788373328c9f46d084a375c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -391,6 +401,19 @@ jobs:
           python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
           python -m unittest discover -s tests -p "test_integrated_research_readiness_v1.py" -v
           python -m unittest discover -s tests -p "test_eodhd_admitted_symbol_universe_v1.py" -v
+
+      - name: Run phase 35 multi-symbol supervisor integration tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m py_compile tools/multi_symbol_research_supervisor_v1.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tests/test_multi_symbol_research_supervisor_v1.py tests/test_automatic_strategy_supervisor_v177.py
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
 
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
