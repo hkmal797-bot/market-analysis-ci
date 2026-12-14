@@ -1,0 +1,49 @@
+name: Package complete MarketAnalysis_AI project snapshot
+
+on:
+  push:
+    branches: [package-full-project-snapshot]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout helper repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: market-analysis-ci
+          persist-credentials: false
+      - name: Checkout exact in-progress private project source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 42c01a21e466063ec91965f8d4c5dc59aa78f9a6
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: market-analysis-system
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify source revision and build one ZIP
+        run: |
+          set -euo pipefail
+          actual="$(git -C market-analysis-system rev-parse HEAD)"
+          test "$actual" = "42c01a21e466063ec91965f8d4c5dc59aa78f9a6"
+          mkdir -p package
+          cp -a market-analysis-system package/
+          cp -a market-analysis-ci package/
+          rm -rf package/market-analysis-ci/.git package/market-analysis-system/.git
+          printf '%s\n' "Private source SHA: $actual" "Main repository: hkmal797-bot/market-analysis-system" "Helper repository: hkmal797-bot/market-analysis-ci" "Paper-only; no live orders." > package/BUILD_INFO.txt
+          zip -qr MarketAnalysis_AI_COMPLETE_PROJECT.zip package
+          unzip -t MarketAnalysis_AI_COMPLETE_PROJECT.zip
+          sha256sum MarketAnalysis_AI_COMPLETE_PROJECT.zip
+      - name: Upload complete project ZIP
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: MarketAnalysis_AI_COMPLETE_PROJECT
+          path: MarketAnalysis_AI_COMPLETE_PROJECT.zip
+          if-no-files-found: error
+          retention-days: 14
