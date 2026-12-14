@@ -20,7 +20,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f0276f45502ccc7bf5286daa360fe7b5f032a290
+          ref: 4bc5167fbfc2e34b82120e7e7f868ee7b6a09350
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -29,7 +29,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "f0276f45502ccc7bf5286daa360fe7b5f032a290"
+          test "$actual" = "4bc5167fbfc2e34b82120e7e7f868ee7b6a09350"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -154,6 +154,17 @@ jobs:
           python -m py_compile tools/strategy_performance_monitor_v179.py tests/test_strategy_performance_monitor_v179.py
           python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
 
+      - name: Run phase 32 independent-dataset strategy selection tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/adaptive_strategy_selection_v50.py tools/automatic_strategy_competition_v178.py tests/test_adaptive_strategy_selection_v50.py tests/test_automatic_strategy_competition_v178.py tests/test_approved_library_evaluation_v56.py
+          python -m unittest discover -s tests -p "test_adaptive_strategy_selection_v50.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
@@ -216,7 +227,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: f0276f45502ccc7bf5286daa360fe7b5f032a290
+          ref: 4bc5167fbfc2e34b82120e7e7f868ee7b6a09350
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -226,7 +237,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "f0276f45502ccc7bf5286daa360fe7b5f032a290") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "4bc5167fbfc2e34b82120e7e7f868ee7b6a09350") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -333,6 +344,17 @@ jobs:
         run: |
           python -m py_compile tools/strategy_performance_monitor_v179.py tests/test_strategy_performance_monitor_v179.py
           python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+
+      - name: Run phase 32 independent-dataset strategy selection tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/adaptive_strategy_selection_v50.py tools/automatic_strategy_competition_v178.py tests/test_adaptive_strategy_selection_v50.py tests/test_automatic_strategy_competition_v178.py tests/test_approved_library_evaluation_v56.py
+          python -m unittest discover -s tests -p "test_adaptive_strategy_selection_v50.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
 
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
