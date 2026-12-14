@@ -186,21 +186,6 @@ jobs:
           python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
           python -m unittest discover -s tests -p "test_eodhd_admitted_symbol_universe_v1.py" -v
 
-      - name: Run phase 33 and 34 symbol-aligned EODHD universe tests
-        working-directory: private-source
-        env:
-          PYTHONPATH: src
-          PYTHONDONTWRITEBYTECODE: "1"
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $PSNativeCommandUseErrorActionPreference = $true
-          python -m py_compile tools/research_preparation_v33.py tools/automatic_strategy_competition_v178.py tools/integrated_research_readiness_v1.py tools/eodhd_admitted_symbol_universe_v1.py tests/test_automatic_strategy_competition_v178.py tests/test_integrated_research_readiness_v1.py tests/test_eodhd_admitted_symbol_universe_v1.py
-          python -m unittest discover -s tests -p "test_research_preparation_v33.py" -v
-          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
-          python -m unittest discover -s tests -p "test_integrated_research_readiness_v1.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_admitted_symbol_universe_v1.py" -v
-
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
@@ -391,6 +376,21 @@ jobs:
           python -m unittest discover -s tests -p "test_adaptive_strategy_selection_v50.py" -v
           python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
           python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+
+      - name: Run phase 33 and 34 symbol-aligned EODHD universe tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
+          python -m py_compile tools/research_preparation_v33.py tools/automatic_strategy_competition_v178.py tools/integrated_research_readiness_v1.py tools/eodhd_admitted_symbol_universe_v1.py tests/test_automatic_strategy_competition_v178.py tests/test_integrated_research_readiness_v1.py tests/test_eodhd_admitted_symbol_universe_v1.py
+          python -m unittest discover -s tests -p "test_research_preparation_v33.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_integrated_research_readiness_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_admitted_symbol_universe_v1.py" -v
 
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
