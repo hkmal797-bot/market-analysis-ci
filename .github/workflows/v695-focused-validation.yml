@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 361b0f981d8dabb94d62ad62dedd7a0765060259
+          ref: fa78ecaba560660511e69eb82acef9801a3b25f1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "361b0f981d8dabb94d62ad62dedd7a0765060259"
+          test "$actual" = "fa78ecaba560660511e69eb82acef9801a3b25f1"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -48,6 +48,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/local_server.py tools/local_server_payloads.py tools/local_server_provider_checks.py tests/test_local_server_provider_checks.py tests/test_independent_reference_waiting_payload_v558.py
+          python -m py_compile tools/local_request_security.py tests/test_local_request_security.py
+          python -m unittest discover -s tests -p "test_local_request_security.py" -v
           python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
           python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
           python -m unittest discover -s tests -p "test_independent_reference_waiting_payload_v558.py" -v
@@ -130,7 +132,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 361b0f981d8dabb94d62ad62dedd7a0765060259
+          ref: fa78ecaba560660511e69eb82acef9801a3b25f1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -140,7 +142,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "361b0f981d8dabb94d62ad62dedd7a0765060259") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "fa78ecaba560660511e69eb82acef9801a3b25f1") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -160,6 +162,8 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/local_server.py tools/local_server_payloads.py tools/local_server_provider_checks.py tests/test_local_server_provider_checks.py tests/test_independent_reference_waiting_payload_v558.py
+          python -m py_compile tools/local_request_security.py tests/test_local_request_security.py
+          python -m unittest discover -s tests -p "test_local_request_security.py" -v
           python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
           python -m unittest discover -s tests -p "test_independent_reference_waiting_payload_v558.py" -v
           python -m unittest discover -s tests -p "test_provider_probe_cache_telemetry_v820.py" -v
