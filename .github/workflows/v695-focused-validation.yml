@@ -2,7 +2,7 @@ name: Architecture review phase 6 — order lifecycle archive index payload extr
 
 on:
   pull_request:
-    branches: [architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci]
+    branches: [architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci]
   push:
     branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci]
 
