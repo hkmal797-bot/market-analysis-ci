@@ -1,4 +1,4 @@
-name: Architecture review phase 1 — diagnostics and request-origin hardening
+name: Architecture review phase 2 — bounded HTTP request-body validation
 
 on:
   pull_request:
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: undefined
+          ref: 844b4f37013c7e429d27b57f2e2fc28604019232
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "undefined"
+          test "$actual" = "844b4f37013c7e429d27b57f2e2fc28604019232"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -105,7 +105,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: undefined
+          ref: 844b4f37013c7e429d27b57f2e2fc28604019232
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
