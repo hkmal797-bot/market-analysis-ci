@@ -72,6 +72,15 @@ jobs:
           python -m unittest discover -s tests -p "test_local_server_diagnostics.py" -v
           python -m unittest discover -s tests -p "test_local_request_security.py" -v
           python -m unittest discover -s tests -p "test_local_request_body.py" -v
+      - name: Run phase 23 automatic strategy supervisor execution-boundary tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/automatic_strategy_supervisor_v177.py tests/test_automatic_strategy_supervisor_v177.py
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
+
       - name: Run V704-V868 focused persistence, recovery, live provider evidence, Paper readiness, EODHD capability/cache, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
