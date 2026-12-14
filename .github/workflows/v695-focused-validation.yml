@@ -2,7 +2,7 @@ name: V721-V724 runtime stability, soak and degradation-drift validation
 
 on:
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation]
 
 permissions:
   contents: read
