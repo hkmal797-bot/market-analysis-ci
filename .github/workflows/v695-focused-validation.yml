@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a6829cb3014a2789781a1dc19796a45315c1456f
+          ref: 39eda4a4c237bcaed792606ac5605b1a9f78c017
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "a6829cb3014a2789781a1dc19796a45315c1456f"
+          test "$actual" = "39eda4a4c237bcaed792606ac5605b1a9f78c017"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -92,7 +92,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: a6829cb3014a2789781a1dc19796a45315c1456f
+          ref: 39eda4a4c237bcaed792606ac5605b1a9f78c017
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -102,7 +102,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "a6829cb3014a2789781a1dc19796a45315c1456f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "39eda4a4c237bcaed792606ac5605b1a9f78c017") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -120,7 +120,10 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
         run: |
+          $ErrorActionPreference = "Stop"
+          $PSNativeCommandUseErrorActionPreference = $true
           python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py" -v
           python -m unittest discover -s tests -p "test_system_center_operational_evidence_v699.py" -v
           python -m unittest discover -s tests -p "test_operational_evidence_assembly_v700.py" -v
