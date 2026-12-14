@@ -1,8 +1,8 @@
 name: Package complete MarketAnalysis_AI project snapshot
 
 on:
-  push:
-    branches: [package-full-project-snapshot]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
