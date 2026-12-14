@@ -139,3 +139,4 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_probe_http_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_retirement_http_v773_v780.py" -v
+          python -m unittest discover -s tests -p "test_legacy_twelvedata_read_source_v789_v796.py" -v
