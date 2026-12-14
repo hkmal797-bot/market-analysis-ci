@@ -1,3 +1,4 @@
+# Phase 22 validation trigger: explicitly compile and run provider readiness proof adapter tests.
 name: Architecture review phase 15 — independent reference failure payload extraction
 
 on:
