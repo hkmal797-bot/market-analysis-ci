@@ -1,15 +1,15 @@
-name: V725-V732 runtime reliability, lifecycle and extended-soak validation
+name: V733-V740 EODHD-only provider policy and retired-route validation
 
 on:
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V725-V732 — Ubuntu exact-source validation
+    name: V733-V740 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c8ea0b8984701fedd535f03cd849279c1d9a9667
+          ref: b425b93945c55273daf479ff62c866321ec6a8f7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "c8ea0b8984701fedd535f03cd849279c1d9a9667"
+          test "$actual" = "b425b93945c55273daf479ff62c866321ec6a8f7"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,8 +38,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py
-      - name: Run V704-V732 focused persistence, recovery, HTTP health, reliability, lifecycle soak and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py
+      - name: Run V704-V740 focused persistence, recovery, provider exclusivity, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -61,11 +61,12 @@ jobs:
           python -m unittest discover -s tests -p "test_runtime_request_health_v717_v720.py" -v
           python -m unittest discover -s tests -p "test_runtime_stability_v721_v724.py" -v
           python -m unittest discover -s tests -p "test_runtime_reliability_v725_v732.py" -v
+          python -m unittest discover -s tests -p "test_provider_runtime_policy_v733_v740.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
 
   windows:
-    name: V725-V732 — Windows exact-source validation
+    name: V733-V740 — Windows exact-source validation
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -73,7 +74,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: c8ea0b8984701fedd535f03cd849279c1d9a9667
+          ref: b425b93945c55273daf479ff62c866321ec6a8f7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -83,7 +84,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "c8ea0b8984701fedd535f03cd849279c1d9a9667") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "b425b93945c55273daf479ff62c866321ec6a8f7") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -95,8 +96,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py
-      - name: Run V704-V732 focused persistence, recovery, HTTP health, reliability, lifecycle soak and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py
+      - name: Run V704-V740 focused persistence, recovery, provider exclusivity, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -118,5 +119,6 @@ jobs:
           python -m unittest discover -s tests -p "test_runtime_request_health_v717_v720.py" -v
           python -m unittest discover -s tests -p "test_runtime_stability_v721_v724.py" -v
           python -m unittest discover -s tests -p "test_runtime_reliability_v725_v732.py" -v
+          python -m unittest discover -s tests -p "test_provider_runtime_policy_v733_v740.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
