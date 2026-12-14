@@ -2,7 +2,7 @@ name: V789-V796 Shared EODHD account probe cache and quota protection
 
 on:
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation]
 
 permissions:
   contents: read
@@ -72,6 +72,7 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_probe_http_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_retirement_http_v773_v780.py" -v
+          python -m unittest discover -s tests -p "test_legacy_twelvedata_read_source_v789_v796.py" -v
 
   windows:
     name: V789-V796 — Windows exact-source validation
