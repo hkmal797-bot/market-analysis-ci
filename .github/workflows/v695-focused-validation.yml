@@ -2,9 +2,9 @@ name: Architecture review phase 15 — independent reference failure payload ext
 
 on:
   pull_request:
-    branches: [architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final]
+    branches: [architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase7-eodhd-feed-quality-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase16-independent-reference-waiting-ci, architecture-review-phase18-strict-json-decoder-ci, architecture-review-phase19-provider-check-adapters-ci, architecture-review-phase20-loopback-request-policy-ci]
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v861-v868-shadow-coverage-validation, architecture-review-phase1-diagnostics-ci, architecture-review-phase2-bounded-request-ci, architecture-review-phase3-payload-modules-ci, architecture-review-phase6-order-lifecycle-ci, architecture-review-phase10-eodhd-archive-ci, architecture-review-phase13-strict-json-ci, architecture-review-phase14-market-reference-ci, architecture-review-phase15-independent-reference-ci, architecture-review-phase15-independent-reference-ci-corrected, architecture-review-phase15-independent-reference-ci-final, architecture-review-phase17-provider-probe-payload-ci, architecture-review-phase18-strict-json-decoder-ci, architecture-review-phase19-provider-check-adapters-ci, architecture-review-phase20-loopback-request-policy-ci]
 
 permissions:
   contents: read
@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9c3663a151de62973f791ad5cd649f3b4d0e28b3
+          ref: fa78ecaba560660511e69eb82acef9801a3b25f1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "9c3663a151de62973f791ad5cd649f3b4d0e28b3"
+          test "$actual" = "fa78ecaba560660511e69eb82acef9801a3b25f1"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,15 +40,20 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/paper_readiness_gate_v748.py tools/paper_readiness_evidence_v756.py tools/eodhd_account_capability_v764.py tools/eodhd_account_probe_cache_v772.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tools/local_server_payloads.py tools/local_server_resources.py tools/local_server_diagnostics_payloads.py tests/test_order_lifecycle_runs_payload_v86.py tests/test_eodhd_feed_quality_payload_v647.py tests/test_canonical_json_bytes.py tests/test_runtime_module_fingerprint_payload.py tests/test_local_server_resources.py tests/test_intraday_diagnostic_status_payload_v579.py tests/test_provider_probe_cache_telemetry_v820.py tests/test_strict_raw_json_decoder.py tests/test_market_reference_runtime_fingerprint_v558.py tests/test_independent_reference_failure_payload_v558.py tools/local_server_diagnostics.py tools/local_request_security.py tools/local_request_body.py tests/test_local_server_payloads.py tests/test_local_server_evidence_payloads.py tests/test_local_server_history_runs_payloads.py tests/test_local_server_diagnostics.py tests/test_local_request_security.py tests/test_local_request_body.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py tests/test_paper_readiness_gate_v741_v748.py tests/test_paper_readiness_evidence_v749_v756.py tests/test_paper_readiness_http_v749_v756.py tests/test_eodhd_account_capability_v757_v764.py tests/test_eodhd_account_capability_http_v757_v764.py tests/test_eodhd_account_probe_cache_v765_v772.py tests/test_eodhd_account_probe_http_v765_v772.py tests/test_twelvedata_retirement_http_v773_v780.py tests/test_legacy_twelvedata_read_source_v789_v796.py tools/alpaca_paper_probe_cache_v813.py tests/test_alpaca_paper_probe_cache_v813_v820.py tests/test_alpaca_paper_probe_http_v813_v820.py tools/strategy_library.py tools/strategy_evaluation.py tools/strategy_catalog_import_v1.py tools/strategy_catalog_evaluation_bridge_v201.py tests/test_strategy_library_v7.py tests/test_strategy_evaluation_v6.py tests/test_strategy_catalog_import_v1.py tests/test_strategy_catalog_evaluation_bridge_v201.py tests/test_expanded_strategy_families_v674.py tests/test_approved_strategy_library_v55.py tests/test_approved_library_evaluation_v56.py
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/paper_readiness_gate_v748.py tools/paper_readiness_evidence_v756.py tools/eodhd_account_capability_v764.py tools/eodhd_account_probe_cache_v772.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tools/local_server_payloads.py tools/local_server_resources.py tools/local_server_diagnostics_payloads.py tests/test_order_lifecycle_runs_payload_v86.py tests/test_eodhd_feed_quality_payload_v647.py tests/test_canonical_json_bytes.py tests/test_runtime_module_fingerprint_payload.py tests/test_local_server_resources.py tests/test_intraday_diagnostic_status_payload_v579.py tests/test_provider_probe_cache_telemetry_v820.py tests/test_strict_raw_json_decoder.py tests/test_market_reference_runtime_fingerprint_v558.py tests/test_independent_reference_failure_payload_v558.py tools/local_server_provider_checks.py tests/test_local_server_provider_checks.py tools/local_server_diagnostics.py tools/local_request_security.py tools/local_request_body.py tests/test_local_server_payloads.py tests/test_local_server_evidence_payloads.py tests/test_local_server_history_runs_payloads.py tests/test_local_server_diagnostics.py tests/test_local_request_security.py tests/test_local_request_body.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py tests/test_paper_readiness_gate_v741_v748.py tests/test_paper_readiness_evidence_v749_v756.py tests/test_paper_readiness_http_v749_v756.py tests/test_eodhd_account_capability_v757_v764.py tests/test_eodhd_account_capability_http_v757_v764.py tests/test_eodhd_account_probe_cache_v765_v772.py tests/test_eodhd_account_probe_http_v765_v772.py tests/test_twelvedata_retirement_http_v773_v780.py tests/test_legacy_twelvedata_read_source_v789_v796.py tools/alpaca_paper_probe_cache_v813.py tests/test_alpaca_paper_probe_cache_v813_v820.py tests/test_alpaca_paper_probe_http_v813_v820.py tools/strategy_library.py tools/strategy_evaluation.py tools/strategy_catalog_import_v1.py tools/strategy_catalog_evaluation_bridge_v201.py tests/test_strategy_library_v7.py tests/test_strategy_evaluation_v6.py tests/test_strategy_catalog_import_v1.py tests/test_strategy_catalog_evaluation_bridge_v201.py tests/test_expanded_strategy_families_v674.py tests/test_approved_strategy_library_v55.py tests/test_approved_library_evaluation_v56.py
       - name: Run architecture review unit tests
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/local_server_payloads.py tests/test_independent_reference_waiting_payload_v558.py
+          python -m py_compile tools/local_server.py tools/local_server_payloads.py tools/local_server_provider_checks.py tests/test_local_server_provider_checks.py tests/test_independent_reference_waiting_payload_v558.py
+          python -m py_compile tools/local_request_security.py tests/test_local_request_security.py
+          python -m unittest discover -s tests -p "test_local_request_security.py" -v
+          python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
+          python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
           python -m unittest discover -s tests -p "test_independent_reference_waiting_payload_v558.py" -v
+          python -m unittest discover -s tests -p "test_provider_probe_cache_telemetry_v820.py" -v
           python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
           python -m unittest discover -s tests -p "test_local_server_evidence_payloads.py" -v
           python -m unittest discover -s tests -p "test_local_server_history_runs_payloads.py" -v
@@ -127,7 +132,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9c3663a151de62973f791ad5cd649f3b4d0e28b3
+          ref: fa78ecaba560660511e69eb82acef9801a3b25f1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -137,7 +142,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "9c3663a151de62973f791ad5cd649f3b4d0e28b3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "fa78ecaba560660511e69eb82acef9801a3b25f1") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -156,8 +161,12 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/local_server_payloads.py tests/test_independent_reference_waiting_payload_v558.py
+          python -m py_compile tools/local_server.py tools/local_server_payloads.py tools/local_server_provider_checks.py tests/test_local_server_provider_checks.py tests/test_independent_reference_waiting_payload_v558.py
+          python -m py_compile tools/local_request_security.py tests/test_local_request_security.py
+          python -m unittest discover -s tests -p "test_local_request_security.py" -v
+          python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
           python -m unittest discover -s tests -p "test_independent_reference_waiting_payload_v558.py" -v
+          python -m unittest discover -s tests -p "test_provider_probe_cache_telemetry_v820.py" -v
           python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
           python -m unittest discover -s tests -p "test_local_server_evidence_payloads.py" -v
           python -m unittest discover -s tests -p "test_local_server_history_runs_payloads.py" -v
