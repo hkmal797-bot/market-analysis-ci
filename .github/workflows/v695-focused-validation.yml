@@ -1,15 +1,15 @@
-name: V837-V844 family-level strategy approval provenance
+name: V845-V852 family-level strategy approval provenance
 
 on:
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation, v781-v788-legacy-route-validation, v789-v796-legacy-read-source-validation, v797-v804-legacy-write-source-validation, v805-v812-unified-eodhd-probe-validation, v813-v820-alpaca-probe-cache-validation, v821-v828-provider-probe-telemetry-validation, v829-v836-six-family-strategy-validation, v845-v852-family-accounting-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V837-V844 — Ubuntu exact-source validation
+    name: V845-V852 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 59acf154030dac7826cd1cb9b0742947b4896fc1
+          ref: 42c01a21e466063ec91965f8d4c5dc59aa78f9a6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "59acf154030dac7826cd1cb9b0742947b4896fc1"
+          test "$actual" = "42c01a21e466063ec91965f8d4c5dc59aa78f9a6"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -84,7 +84,7 @@ jobs:
           python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
 
   windows:
-    name: V837-V844 — Windows exact-source validation
+    name: V845-V852 — Windows exact-source validation
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -92,7 +92,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 59acf154030dac7826cd1cb9b0742947b4896fc1
+          ref: 42c01a21e466063ec91965f8d4c5dc59aa78f9a6
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -102,7 +102,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "59acf154030dac7826cd1cb9b0742947b4896fc1") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "42c01a21e466063ec91965f8d4c5dc59aa78f9a6") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
