@@ -1,15 +1,15 @@
-name: V749-V756 live Paper readiness evidence and EODHD-only regression
+name: V757-V764 EODHD account capability observability and Paper readiness regression
 
 on:
   push:
-    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation]
+    branches: [v713-v716-runtime-lifecycle-validation, v717-v720-runtime-availability-validation, v721-v724-runtime-stability-validation, v725-v732-runtime-reliability-validation, v733-v740-eodhd-exclusive-provider-validation, v741-v748-paper-readiness-validation, v749-v756-live-evidence-validation, v757-v764-eodhd-account-capability-validation]
 
 permissions:
   contents: read
 
 jobs:
   ubuntu:
-    name: V749-V756 — Ubuntu exact-source validation
+    name: V757-V764 — Ubuntu exact-source validation
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d3141e9498c49a28b44462199f1c282d05e462da
+          ref: 976ccc440a825a4b0053bf48619d12d63e17c937
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -26,7 +26,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d3141e9498c49a28b44462199f1c282d05e462da"
+          test "$actual" = "976ccc440a825a4b0053bf48619d12d63e17c937"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -38,8 +38,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/paper_readiness_gate_v748.py tools/paper_readiness_evidence_v756.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py tests/test_paper_readiness_gate_v741_v748.py tests/test_paper_readiness_evidence_v749_v756.py tests/test_paper_readiness_http_v749_v756.py
-      - name: Run V704-V756 focused persistence, recovery, live provider evidence, Paper readiness, HTTP health, reliability, lifecycle soak and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/paper_readiness_gate_v748.py tools/paper_readiness_evidence_v756.py tools/eodhd_account_capability_v764.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py tests/test_paper_readiness_gate_v741_v748.py tests/test_paper_readiness_evidence_v749_v756.py tests/test_paper_readiness_http_v749_v756.py tests/test_eodhd_account_capability_v757_v764.py tests/test_eodhd_account_capability_http_v757_v764.py
+      - name: Run V704-V764 focused persistence, recovery, live provider evidence, Paper readiness, EODHD account capability, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -66,10 +66,12 @@ jobs:
           python -m unittest discover -s tests -p "test_paper_readiness_evidence_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_http_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_http_v757_v764.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
 
   windows:
-    name: V749-V756 — Windows exact-source validation
+    name: V757-V764 — Windows exact-source validation
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -77,7 +79,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d3141e9498c49a28b44462199f1c282d05e462da
+          ref: 976ccc440a825a4b0053bf48619d12d63e17c937
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -87,7 +89,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "d3141e9498c49a28b44462199f1c282d05e462da") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "976ccc440a825a4b0053bf48619d12d63e17c937") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -99,8 +101,8 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/paper_readiness_gate_v748.py tools/paper_readiness_evidence_v756.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py tests/test_paper_readiness_gate_v741_v748.py tests/test_paper_readiness_evidence_v749_v756.py tests/test_paper_readiness_http_v749_v756.py
-      - name: Run V704-V756 focused persistence, recovery, live provider evidence, Paper readiness, HTTP health, reliability, lifecycle soak and cross-version regression
+        run: python -m py_compile tools/research_archive.py tools/archive_continuity_v706.py tools/archive_recovery_plan_v707.py tools/archive_resilience_v708.py tools/persistent_audit_resilience_v709_v712.py tools/runtime_lifecycle_v716.py tools/runtime_shutdown_v713_v715.py tools/runtime_request_health_v720.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py tools/provider_runtime_policy_v740.py tools/paper_readiness_gate_v748.py tools/paper_readiness_evidence_v756.py tools/eodhd_account_capability_v764.py tools/automatic_strategy_supervisor_v177.py tools/research_sessions.py tools/launch_local.py tools/local_server.py tests/test_persistent_audit_resilience_v709_v712.py tests/test_runtime_lifecycle_v713_v716.py tests/test_runtime_request_health_v717_v720.py tests/test_runtime_stability_v721_v724.py tests/test_runtime_reliability_v725_v732.py tests/test_provider_runtime_policy_v733_v740.py tests/test_paper_readiness_gate_v741_v748.py tests/test_paper_readiness_evidence_v749_v756.py tests/test_paper_readiness_http_v749_v756.py tests/test_eodhd_account_capability_v757_v764.py tests/test_eodhd_account_capability_http_v757_v764.py
+      - name: Run V704-V764 focused persistence, recovery, live provider evidence, Paper readiness, EODHD account capability, HTTP health, reliability, lifecycle soak and cross-version regression
         working-directory: private-source
         env:
           PYTHONPATH: src
@@ -127,4 +129,6 @@ jobs:
           python -m unittest discover -s tests -p "test_paper_readiness_evidence_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_http_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_research_session_controller_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_http_v757_v764.py" -v
           python -m unittest discover -s tests -p "test_research_session_reliability_v482_v485.py" -v
