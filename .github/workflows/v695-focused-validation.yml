@@ -1,4 +1,4 @@
-name: Architecture review phase 13 — strict raw JSON parser extraction
+name: Architecture review phase 14 — market reference runtime fingerprint extraction
 
 on:
   pull_request:
@@ -52,7 +52,6 @@ jobs:
           python -m unittest discover -s tests -p "test_strict_raw_json_decoder.py" -v
           python -m unittest discover -s tests -p "test_market_reference_runtime_fingerprint_v558.py" -v
           python -m unittest discover -s tests -p "test_strict_raw_json_decoder.py" -v
-          python -m unittest discover -s tests -p "test_local_server_strict_json_parser.py" -v
           python -m unittest discover -s tests -p "test_local_server_evidence_payloads.py" -v
           python -m unittest discover -s tests -p "test_local_server_history_runs_payloads.py" -v
           python -m unittest discover -s tests -p "test_order_lifecycle_runs_payload_v86.py" -v
