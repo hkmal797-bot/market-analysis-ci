@@ -1,0 +1,81 @@
+name: Phase 38 durable per-symbol outcome ledger
+
+on:
+  pull_request:
+    branches: [architecture-review-phase37-auditable-symbol-outcomes-ci]
+  push:
+    branches: [architecture-review-phase38-durable-symbol-outcome-ledger-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 38 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 38774310e4d8c6250eb5f66bd44b1e6e917d7f64
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "38774310e4d8c6250eb5f66bd44b1e6e917d7f64"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile research supervisor and competition modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_symbol_outcome_ledger_v1.py tests/test_eodhd_symbol_outcome_ledger_v1.py tools/multi_symbol_research_supervisor_v1.py tools/strategy_performance_monitor_v179.py tools/automatic_strategy_competition_v178.py tools/automatic_strategy_supervisor_v177.py tools/launch_local.py tests/test_multi_symbol_research_supervisor_v1.py tests/test_strategy_performance_monitor_v179.py tests/test_automatic_strategy_competition_v178.py tests/test_automatic_strategy_supervisor_v177.py
+      - name: Run phase 38 durable outcome ledger tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_ledger_v1.py" -v
+      - name: Run phase 35 to 37 multi-symbol supervisor tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+      - name: Run V179 persistent performance monitor regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+      - name: Run V178 competition and approved library regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+      - name: Run supervisor persistence and recovery regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
