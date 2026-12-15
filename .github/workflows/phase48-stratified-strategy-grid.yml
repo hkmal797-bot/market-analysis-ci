@@ -1,0 +1,87 @@
+name: Phase 48 stratified strategy-family candidate coverage
+
+on:
+  pull_request:
+    branches: [architecture-review-phase47-supervisor-health-ui-ci]
+  push:
+    branches: [architecture-review-phase48-stratified-strategy-grid-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 48 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: d3e731d75d8fb51077dc902ec42a429523223634
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "d3e731d75d8fb51077dc902ec42a429523223634"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile native grid and strategy governance modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/strategy_candidate_grid_v681.py src/ma_engine/strategies.py tools/strategy_library.py tools/approved_strategy_library_v55.py tools/approved_library_evaluation_v56.py tools/automatic_strategy_competition_v178.py tools/multi_symbol_research_supervisor_v1.py tests/test_strategy_candidate_grid_v681.py tests/test_strategy_library_v7.py tests/test_approved_strategy_library_v55.py tests/test_approved_library_evaluation_v56.py tests/test_automatic_strategy_competition_v178.py tests/test_strategy_catalog_import_v1.py tests/test_multi_symbol_research_supervisor_v1.py
+      - name: Run native six-family strategy grid contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
+      - name: Run phase 48 fair capped-family allocation regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_library_v7.py" -v
+      - name: Run approved-library governance and review regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_strategy_catalog_import_v1.py" -v
+      - name: Run full approved-library evaluation and competition regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+      - name: Run cross-symbol and portfolio strategy research regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_integrated_research_readiness_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+          python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
