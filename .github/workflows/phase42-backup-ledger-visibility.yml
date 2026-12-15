@@ -1,0 +1,102 @@
+name: Phase 42 backup ledger visibility
+
+on:
+  pull_request:
+    branches: [architecture-review-phase41-ledger-aware-backup-recovery-ci]
+  push:
+    branches: [architecture-review-phase42-backup-ledger-visibility-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 42 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 1253cf1144249e824c9d6e92f7d8287e3d5cbfca
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "1253cf1144249e824c9d6e92f7d8287e3d5cbfca"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile backup and system center modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/eodhd_symbol_outcome_ledger_v1.py tools/eodhd_symbol_outcome_status_v1.py tools/local_server.py tools/launch_local.py tests/test_backup_ledger_visibility_v42.py
+      - name: Run phase 42 backup ledger visibility regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_backup_ledger_visibility_v42.py" -v
+      - name: Run System Center read-only and metric contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+          python -m unittest discover -s tests -p "test_system_center_metrics_v640.py" -v
+      - name: Run phase 41 ledger-aware backup and recovery regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_backup_v41.py" -v
+      - name: Run original backup, portable and encrypted recovery regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_backup_recovery_v23.py" -v
+          python -m unittest discover -s tests -p "test_portable_backup_v24.py" -v
+          python -m unittest discover -s tests -p "test_encrypted_backup_v25.py" -v
+          python -m unittest discover -s tests -p "test_encrypted_backup_verification_v28.py" -v
+          python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29.py" -v
+      - name: Run outcome ledger, status endpoint and dashboard regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_ledger_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_status_v1.py" -v
+          python -m unittest discover -s tests -p "test_symbol_outcome_dashboard_v40.py" -v
+      - name: Run local server and strategy safety regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
+          python -m unittest discover -s tests -p "test_local_server_resources.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
