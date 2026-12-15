@@ -117,3 +117,9 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_account_capability_http_v757_v764.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_probe_http_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_alpaca_paper_probe_http_v813_v820.py" -v
+      - name: Run complete repository suite for merge confidence
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
