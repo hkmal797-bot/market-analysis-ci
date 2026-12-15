@@ -1,1 +1,1 @@
-Exact Phase 57 source 4d12ab353eeb23f07ca649e8c964f60d050f7c29: current branch head pinned; verify holdout-isolated walk-forward proposal and EODHD/Alpaca paper readiness on Windows and Ubuntu.
+Exact Phase 57 source 8a49b5c4e6f44732aca4331f1dc464260c9888eb: validate independently sourced EODHD WebSocket entitlement bound to the exact account plan, full readiness evidence, and strategy/regime regressions on Windows and Ubuntu.
