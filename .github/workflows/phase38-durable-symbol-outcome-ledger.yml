@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [architecture-review-phase37-auditable-symbol-outcomes-ci]
   push:
-    branches: [architecture-review-architecture-review-phase38-durable-symbol-outcome-ledger-ci]
+    branches: [architecture-review-phase38-durable-symbol-outcome-ledger-ci]
 
 permissions:
   contents: read
