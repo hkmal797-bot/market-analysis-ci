@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 7df2208b9d93f459c884b209e1b8350e6b28d24a
+          ref: b4f246ad615e63924e79dee1ae6639bca1d25753
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "7df2208b9d93f459c884b209e1b8350e6b28d24a"
+          test "$actual" = "b4f246ad615e63924e79dee1ae6639bca1d25753"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -63,6 +63,7 @@ jobs:
           python -m py_compile tools/strategy_temporal_diversity_v1.py
           python -m py_compile src/ma_engine/regime_evidence_v331.py
           python -m py_compile tools/local_server.py
+          python -m py_compile tools/autonomous_paper_readiness_v640.py
       - name: Run exact-source evidence, admission and anti-spoofing regressions
         working-directory: private-source
         env:
@@ -97,6 +98,7 @@ jobs:
           python -m unittest discover -s tests -p "test_paper_submission_authorization_wiring_v660.py" -v
           python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_gate_v741_v748.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_readiness_v640.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_evidence_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
