@@ -90,25 +90,45 @@ jobs:
           unique_types = sorted(set(exception_types))
           details = {}
           for index, line in enumerate(lines):
-              match = re.match(r"^(FAIL|ERROR):\\s+(.+)$", line)
+              match = re.match(r"^(FAIL|ERROR):\s+(.+)$", line)
               if not match:
                   continue
               kind, name = match.groups()
-              next_trace = next((i for i in range(index + 1, min(len(lines), index + 30)) if "Traceback (most recent call last)" in lines[i]), None)
+              next_trace = next(
+                  (i for i in range(index + 1, min(len(lines), index + 60))
+                   if "Traceback (most recent call last)" in lines[i]),
+                  None,
+              )
               if next_trace is None:
                   continue
-              end_block = next((i for i in range(next_trace + 1, min(len(lines), next_trace + 50)) if lines[i].startswith("=" * 10)), min(len(lines), next_trace + 50))
+              end_block = next(
+                  (i for i in range(next_trace + 1, min(len(lines), next_trace + 100))
+                   if lines[i].startswith("=" * 10)),
+                  min(len(lines), next_trace + 100),
+              )
               block = lines[next_trace:end_block]
               frame = None
               for item in block:
-                  found = re.search(r'File ".*[/\\\\]([^/\\\\]+)", line (\\d+)', item)
+                  found = re.search(r'File "([^"]+)", line (\d+)', item)
                   if found:
-                      frame = found
-                      break
-              tail = next((item.strip() for item in reversed(block) if re.match(r"^[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception|Failure):", item.strip())), "")
-              location = f"{frame.group(1)}:{frame.group(2)}" if frame else "not captured"
+                      candidate = f"{re.split(r'[\\/]', found.group(1))[-1]}:{found.group(2)}"
+                      if frame is None:
+                          frame = candidate
+                      if "site-packages" not in found.group(1) and "python" not in found.group(1).lower():
+                          frame = candidate
+                          break
+              tail = next(
+                  (item.strip() for item in reversed(block)
+                   if re.match(r"^[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception|Failure):", item.strip())),
+                  "",
+              )
+              location = frame or "not captured"
               exception = tail.split(":", 1)[0] if tail else kind
-              details[name] = (location, exception)
+              detail = tail.split(":", 1)[1].strip() if ":" in tail else ""
+              detail = re.sub(r"(?i)(api[_-]?key|token|secret|password)(\s*[:=]\s*)\S+", r"\1\2[REDACTED]", detail)
+              detail = re.sub(r"https?://\S+", "[URL]", detail).replace("|", "/")[:160]
+              details[name] = (location, exception, detail)
+
           result_lines = [
               "## Phase 57 full-suite diagnostic summary",
               "",
@@ -120,9 +140,13 @@ jobs:
               "",
           ]
           if failures:
-              result_lines.append("| Type | Test case | First failing location | Exception |")
-              result_lines.append("|---|---|---|---|")
-              result_lines.extend(f"| {kind} | {name} | {details.get(name, ('not captured', kind))[0]} | {details.get(name, ('', kind))[1]} |" for kind, name in failures[:100])
+              result_lines.append("| Type | Test case | First failing location | Exception | Sanitized detail |")
+              result_lines.append("|---|---|---|---|---|")
+              result_lines.extend(
+                  f"| {kind} | {name} | {details.get(name, ('not captured', kind, ''))[0]} | "
+                  f"{details.get(name, ('', kind, ''))[1]} | {details.get(name, ('', '', ''))[2]} |"
+                  for kind, name in failures[:100]
+              )
           else:
               result_lines.append("No named FAIL/ERROR cases were detected in unittest output.")
           result = "\n".join(result_lines) + "\n"
