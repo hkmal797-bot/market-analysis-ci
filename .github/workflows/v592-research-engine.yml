@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4a36a8d994d6ee08bd431e48501de7ecd579c0e4
+          ref: e52252215130080565e745419a340c01b1d12963
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -37,7 +37,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4a36a8d994d6ee08bd431e48501de7ecd579c0e4"
+          test "$actual" = "e52252215130080565e745419a340c01b1d12963"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -102,3 +102,7 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_alpaca_paper_probe_cache_v813_v820.py" -v
           python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+          python -m unittest discover -s tests -p "test_paper_readiness_http_v749_v756.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_http_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_probe_http_v765_v772.py" -v
+          python -m unittest discover -s tests -p "test_alpaca_paper_probe_http_v813_v820.py" -v
