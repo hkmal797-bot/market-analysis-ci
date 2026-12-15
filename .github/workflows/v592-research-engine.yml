@@ -85,4 +85,19 @@ jobs:
           python -m unittest discover -s tests -p "test_walk_forward_research_v1.py" -v
           python -m unittest discover -s tests -p "test_autonomous_paper_trader_local_server_v632.py" -v
           python -m unittest discover -s tests -p "test_autonomous_paper_trader_startup_v635.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v644.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_runtime_wiring_v648.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_health_v648.py" -v
           python -m unittest discover -s tests -p "test_strategy_diversity_observatory_v50.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_live_market_feed_v634.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_realtime_entitlement_v638.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_decision_feed_contract_v649.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_session_gate_v694.py" -v
+          python -m unittest discover -s tests -p "test_paper_submission_authorization_v659.py" -v
+          python -m unittest discover -s tests -p "test_paper_submission_authorization_wiring_v660.py" -v
+          python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
+          python -m unittest discover -s tests -p "test_paper_readiness_gate_v741_v748.py" -v
+          python -m unittest discover -s tests -p "test_paper_readiness_evidence_v749_v756.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
+          python -m unittest discover -s tests -p "test_alpaca_paper_probe_cache_v813_v820.py" -v
