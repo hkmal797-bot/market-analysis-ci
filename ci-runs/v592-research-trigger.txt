@@ -1,1 +1,1 @@
-Phase 57 exact-source regression after walk-forward selection integrity fix ed7d0b8ee8c49f24db198dd0253c0053f54a3dc4
+Exact Phase 57 source 915c3a6414107e99011e01172d1dee4499f7d0f3: walk-forward pre-holdout proposal diagnostic corrected
