@@ -64,6 +64,10 @@ jobs:
           python -m py_compile src/ma_engine/regime_evidence_v331.py
           python -m py_compile tools/local_server.py
           python -m py_compile tools/autonomous_paper_readiness_v640.py
+          python -m py_compile tools/autonomous_paper_health_v641.py
+          python -m py_compile tools/autonomous_paper_supervisor_v642.py
+          python -m py_compile tools/paper_risk_contract_v645.py
+          python -m py_compile tools/autonomous_runtime_resilience_v646.py
       - name: Run exact-source evidence, admission and anti-spoofing regressions
         working-directory: private-source
         env:
@@ -99,6 +103,10 @@ jobs:
           python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_gate_v741_v748.py" -v
           python -m unittest discover -s tests -p "test_autonomous_paper_readiness_v640.py" -v
+          python -m unittest discover -s tests -p "test_paper_risk_contract_v645.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_runtime_resilience_v646.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_health_v641.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_supervisor_v642.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_evidence_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
