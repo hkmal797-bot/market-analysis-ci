@@ -1,0 +1,103 @@
+name: Phase 40 dashboard outcome ledger status
+
+on:
+  pull_request:
+    branches: [architecture-review-phase39-ledger-observability-endpoint-ci]
+  push:
+    branches: [architecture-review-phase40-dashboard-outcome-ledger-status-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 40 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 7e8c0333a904a36ef40036ce5cc0f045d0271ef2
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "7e8c0333a904a36ef40036ce5cc0f045d0271ef2"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile ledger, status API, server and dashboard checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_symbol_outcome_ledger_v1.py tools/eodhd_symbol_outcome_status_v1.py tools/local_server.py tools/launch_local.py tests/test_symbol_outcome_dashboard_v40.py tests/test_eodhd_symbol_outcome_status_v1.py
+      - name: Run dashboard outcome ledger binding regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_symbol_outcome_dashboard_v40.py" -v
+      - name: Run dashboard navigation and safety regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_dashboard_arabic_four_button_v1.py" -v
+      - name: Run durable ledger and read-only status regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_ledger_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_status_v1.py" -v
+      - name: Run local server payload and resource regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
+          python -m unittest discover -s tests -p "test_local_server_resources.py" -v
+      - name: Run multi-symbol supervisor regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+      - name: Run V179 persistent performance monitor regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+      - name: Run V178 competition and approved library regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+      - name: Run supervisor persistence and recovery regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_v177.py" -v
