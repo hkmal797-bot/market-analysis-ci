@@ -1,1 +1,2 @@
-Phase 57 exact-source validation 491be4f12f17918256323d3dad0030bd293a9d1f
+Phase 57 extended exact-source regression 491be4f12f17918256323d3dad0030bd293a9d1f
+CI workflow commit 6588a8603c1633dbb0f0a1a97132d3dd925f63cc
