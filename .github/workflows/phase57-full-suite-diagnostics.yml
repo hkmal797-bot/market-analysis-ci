@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 38081a3c50a6d42157d01cb399a25b586b52f815
+          ref: architecture-review-phase57-cross-regime-signal-transfer
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -91,7 +91,7 @@ jobs:
               "## Phase 57 full-suite diagnostic summary",
               "",
               f"- Runner: {os.environ.get('RUNNER_OS', 'unknown')}",
-              "- Private source: 38081a3c50a6d42157d01cb399a25b586b52f815",
+              "- Private source: architecture-review-phase57-cross-regime-signal-transfer (PR #791 head)",
               f"- Test summary: {run_summary}",
               f"- Failed/error test cases: {len(failures)}",
               f"- Exception classes: {', '.join(unique_types) if unique_types else 'none captured'}",
