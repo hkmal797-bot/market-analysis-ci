@@ -1,2 +1,1 @@
-Phase 57 extended exact-source regression 491be4f12f17918256323d3dad0030bd293a9d1f
-CI workflow commit 6588a8603c1633dbb0f0a1a97132d3dd925f63cc
+Phase 57 exact-source regression after walk-forward selection integrity fix ed7d0b8ee8c49f24db198dd0253c0053f54a3dc4
