@@ -1,6 +1,7 @@
 name: Phase 55 per-strategy regime activity profiles
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [architecture-review-phase54-regime-conditioned-diversity-ci]
   push:
