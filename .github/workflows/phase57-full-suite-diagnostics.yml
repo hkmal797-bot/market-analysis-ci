@@ -87,6 +87,27 @@ jobs:
                   exception_types.append(exception.group(1))
 
           unique_types = sorted(set(exception_types))
+          details = {}
+          for index, line in enumerate(lines):
+              match = re.match(r"^(FAIL|ERROR):\\s+(.+)$", line)
+              if not match:
+                  continue
+              kind, name = match.groups()
+              next_trace = next((i for i in range(index + 1, min(len(lines), index + 30)) if "Traceback (most recent call last)" in lines[i]), None)
+              if next_trace is None:
+                  continue
+              end_block = next((i for i in range(next_trace + 1, min(len(lines), next_trace + 50)) if lines[i].startswith("=" * 10)), min(len(lines), next_trace + 50))
+              block = lines[next_trace:end_block]
+              frame = None
+              for item in block:
+                  found = re.search(r'File ".*[/\\\\]([^/\\\\]+)", line (\\d+)', item)
+                  if found:
+                      frame = found
+                      break
+              tail = next((item.strip() for item in reversed(block) if re.match(r"^[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception|Failure):", item.strip())), "")
+              location = f"{frame.group(1)}:{frame.group(2)}" if frame else "not captured"
+              exception = tail.split(":", 1)[0] if tail else kind
+              details[name] = (location, exception)
           result_lines = [
               "## Phase 57 full-suite diagnostic summary",
               "",
@@ -98,9 +119,9 @@ jobs:
               "",
           ]
           if failures:
-              result_lines.append("| Type | Test case |")
-              result_lines.append("|---|---|")
-              result_lines.extend(f"| {kind} | {name} |" for kind, name in failures[:100])
+              result_lines.append("| Type | Test case | First failing location | Exception |")
+              result_lines.append("|---|---|---|---|")
+              result_lines.extend(f"| {kind} | {name} | {details.get(name, ('not captured', kind))[0]} | {details.get(name, ('', kind))[1]} |" for kind, name in failures[:100])
           else:
               result_lines.append("No named FAIL/ERROR cases were detected in unittest output.")
           result = "\n".join(result_lines) + "\n"
