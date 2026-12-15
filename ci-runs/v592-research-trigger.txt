@@ -1,1 +1,1 @@
-Exact Phase 57 source 7df2208b9d93f459c884b209e1b8350e6b28d24a: validate exact EODHD V772 and Alpaca V813 probe-cache identity, successful cache state, read-only marker, age/TTL, entitlement/account-plan binding, precise readiness blockers and 35 test groups on Windows and Ubuntu.
+Exact Phase 57 source 7df2208b9d93f459c884b209e1b8350e6b28d24a: validate exact EODHD V772 and Alpaca V813 probe-cache identity, successful cache state, read-only marker, age/TTL, entitlement/account-plan binding, precise readiness blockers and all 34 focused test suites on Windows and Ubuntu.
