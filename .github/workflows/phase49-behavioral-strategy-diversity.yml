@@ -1,0 +1,100 @@
+name: Phase 49 same-dataset behavioural strategy diversity
+
+on:
+  pull_request:
+    branches: [architecture-review-phase48-stratified-strategy-grid-ci]
+  push:
+    branches: [architecture-review-phase49-behavioral-diversity-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 49 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4572adf6ee24a6ba2d9c083ddf3e400737a8cabc
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "4572adf6ee24a6ba2d9c083ddf3e400737a8cabc"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile diversity, evaluation, and competition modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_diversity_v1.py tools/approved_library_evaluation_v56.py tools/automatic_strategy_competition_v178.py tools/approved_strategy_library_v55.py tools/strategy_library.py src/ma_engine/strategy_candidate_grid_v681.py tests/test_strategy_diversity_v1.py tests/test_strategy_diversity_competition_v49.py tests/test_approved_library_evaluation_v56.py tests/test_automatic_strategy_competition_v178.py tests/test_approved_strategy_library_v55.py tests/test_strategy_library_v7.py tests/test_strategy_candidate_grid_v681.py
+      - name: Run phase 49 behavioural similarity and native trace parity tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_diversity_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_diversity_competition_v49.py" -v
+      - name: Run full V56 approved-library evaluation and embedded diversity audit
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+      - name: Run V178 competition and multi-symbol research regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_integrated_research_readiness_v1.py" -v
+      - name: Run strategy family, governance, and performance regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
+          python -m unittest discover -s tests -p "test_strategy_library_v7.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_strategy_catalog_import_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
+          python -m unittest discover -s tests -p "test_portfolio_warmup_and_strategy_families_v680.py" -v
+      - name: Run phase 45–47 continuity, failure, and recovery regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_supervisor_crash_recovery_v45.py" -v
+          python -m unittest discover -s tests -p "test_supervisor_failure_circuit_v46.py" -v
+          python -m unittest discover -s tests -p "test_runtime_lifecycle_v713_v716.py" -v
+          python -m unittest discover -s tests -p "test_supervisor_failure_circuit_ui_v47.py" -v
+      - name: Run research cycle contract regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_research_cycle_contract_v544.py" -v
