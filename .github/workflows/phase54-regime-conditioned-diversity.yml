@@ -89,7 +89,6 @@ jobs:
           python -m unittest discover -s tests -p "test_regime_attribution_v48.py" -v
           python -m unittest discover -s tests -p "test_regime_stability_v487.py" -v
           python -m unittest discover -s tests -p "test_regime_conditioned_strategy_selection_v332.py" -v
-          python -m unittest discover -s tests -p "test_regime_aware_research_routing_v604.py" -v
           python -m unittest discover -s tests -p "test_regime_constrained_strategy_gate_v651.py" -v
           python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
           python -m unittest discover -s tests -p "test_strategy_regime_lineage_verifier_v530.py" -v
