@@ -16,13 +16,25 @@ permissions:
 
 jobs:
   full-suite:
-    name: Full repository suite — ${{ matrix.os }}
+    name: Full repository suite — ${{ matrix.source_label }} — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        include:
+          - os: ubuntu-latest
+            source_label: PR-791-head
+            source_sha: 4b36d690e249e8cc1edd314f86b685ab962476c4
+          - os: windows-latest
+            source_label: PR-791-head
+            source_sha: 4b36d690e249e8cc1edd314f86b685ab962476c4
+          - os: ubuntu-latest
+            source_label: main-base
+            source_sha: 395a9edfdfbd764aa1be14c27e35318e6fb2d5c7
+          - os: windows-latest
+            source_label: main-base
+            source_sha: 395a9edfdfbd764aa1be14c27e35318e6fb2d5c7
     steps:
       - name: Checkout CI workflow
         uses: actions/checkout@v4
@@ -31,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4b36d690e249e8cc1edd314f86b685ab962476c4
+          ref: ${{ matrix.source_sha }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -42,7 +54,8 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4b36d690e249e8cc1edd314f86b685ab962476c4"
+          expected="${{ matrix.source_sha }}"
+          test "$actual" = "$expected"
           echo "Verified private source SHA: $actual"
 
       - name: Set up Python 3.13
@@ -60,6 +73,8 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
           FULL_SUITE_LOG: ${{ runner.temp }}/phase57-full-suite.log
+          SOURCE_LABEL: ${{ matrix.source_label }}
+          SOURCE_SHA: ${{ matrix.source_sha }}
         run: |
           set +e
           python -m unittest discover -s tests -v > "$FULL_SUITE_LOG" 2>&1
@@ -132,7 +147,7 @@ jobs:
               "## Phase 57 full-suite diagnostic summary",
               "",
               f"- Runner: {os.environ.get('RUNNER_OS', 'unknown')}",
-              "- Private source: 4b36d690e249e8cc1edd314f86b685ab962476c4 (PR #791 head)",
+              f"- Source: {os.environ['SOURCE_LABEL']} ({os.environ['SOURCE_SHA']})",
               f"- Test summary: {run_summary}",
               f"- Failed/error test cases: {len(failures)}",
               f"- Exception classes: {', '.join(unique_types) if unique_types else 'none captured'}",
