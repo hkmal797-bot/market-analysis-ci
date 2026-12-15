@@ -50,8 +50,9 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install pinned dependencies
-        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Install the same Windows-only timezone dependency as the canonical CI
+        if: runner.os == 'Windows'
+        run: python -m pip install --disable-pip-version-check tzdata==2026.6
 
       - name: Run full suite and publish sanitized failure fingerprint
         working-directory: private-source
