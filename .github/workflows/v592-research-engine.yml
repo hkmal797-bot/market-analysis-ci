@@ -101,6 +101,7 @@ jobs:
           python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
           python -m unittest discover -s tests -p "test_alpaca_paper_probe_cache_v813_v820.py" -v
+          python -m unittest discover -s tests -p "test_provider_readiness_proofs_v1.py" -v
           python -m unittest discover -s tests -p "test_system_center_v20.py" -v
           python -m unittest discover -s tests -p "test_paper_readiness_http_v749_v756.py" -v
           python -m unittest discover -s tests -p "test_eodhd_account_capability_http_v757_v764.py" -v
