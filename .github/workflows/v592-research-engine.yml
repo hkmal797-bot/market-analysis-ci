@@ -1,4 +1,4 @@
-name: V597 bounded SPY intraday research validation
+name: V592 exact-source EODHD regime research validation
 
 on:
   workflow_dispatch:
@@ -12,60 +12,67 @@ permissions:
   contents: read
 
 jobs:
-  research-engine:
-    runs-on: ubuntu-latest
+  focused-regression:
+    name: Exact V592 regression — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
-      - name: Checkout CI workflow
+      - name: Checkout CI definitions
         uses: actions/checkout@v4
-      - name: Checkout exact merged V597 main source
+      - name: Checkout exact private Phase 57 source
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 213e5d55cf03f71cb4786a79b4aa2a18debe5a33
+          ref: fd1fff7543f44990f647f875fbbdc2e4d08cfe12
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify exact merged V597 main revision
+      - name: Verify exact private source revision
         working-directory: private-source
+        shell: bash
         run: |
-          test "$(git rev-parse HEAD)" = "213e5d55cf03f71cb4786a79b4aa2a18debe5a33"
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "fd1fff7543f44990f647f875fbbdc2e4d08cfe12"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install pinned runtime dependencies
+      - name: Install pinned dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile integrated research and robustness modules
+      - name: Compile EODHD evidence and regime modules
         working-directory: private-source
         run: |
+          python -m py_compile src/ma_engine/regime_research.py
           python -m py_compile src/ma_engine/integrated_regime_control_v1.py
-          python -m py_compile src/ma_engine/walk_forward.py
-          python -m py_compile tools/strategy_cost_regime_robustness_v594.py
-          python -m py_compile tools/integrated_synthetic_robustness_v595.py
-          python -m py_compile tools/admitted_market_evidence_research_v596.py
-          python -m py_compile tools/eodhd_intraday_import_v597.py
-          python -m py_compile tools/local_server.py
-      - name: Run integrated regime and strategy research suites
+          python -m py_compile src/ma_engine/regime.py
+          python -m py_compile src/ma_engine/regime_risk.py
+          python -m py_compile src/ma_engine/eodhd_attestation_intake_v228_v229.py
+          python -m py_compile tools/independent_archive_attestation_v220_v221.py
+          python -m py_compile tools/provider_origin_service_v506.py
+          python -m py_compile tools/market_evidence_to_risk_gate_v506.py
+      - name: Run exact-source evidence, admission and anti-spoofing regressions
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
+          python -m unittest discover -s tests -p "test_independent_archive_attestation_v220_v221.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_attestation_intake_v228_v229.py" -v
+          python -m unittest discover -s tests -p "test_provider_origin_service_v506.py" -v
+          python -m unittest discover -s tests -p "test_market_evidence_to_risk_gate_v506.py" -v
+      - name: Run regime, strategy selection and paper-risk regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
           python -m unittest discover -s tests -p "test_regime_aware_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
           python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
-          python -m unittest discover -s tests -p "test_regime_paper_status_v572.py" -v
           python -m unittest discover -s tests -p "test_walk_forward_research_v1.py" -v
-          python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
-          python -m unittest discover -s tests -p "test_integrated_synthetic_robustness_v595.py" -v
-          python -m unittest discover -s tests -p "test_admitted_market_evidence_research_v596.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_import_v597_api.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_adapter_v1.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_sync_v2.py" -v
-          python -m unittest discover -s tests -p "test_eodhd_intraday_supervisor_api_v1.py" -v
-          python -m unittest discover -s tests -p "test_strategy_catalog_import_service_v1.py" -v
-          python -m unittest discover -s tests -p "test_strategy_catalog_evaluation_bridge_v201.py" -v
-          python -m unittest discover -s tests -p "test_adaptive_research_suite_http_v211_v214.py" -v
