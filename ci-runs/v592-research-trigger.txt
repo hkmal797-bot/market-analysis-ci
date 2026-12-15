@@ -1,1 +1,1 @@
-Exact Phase 57 source 2d1fe4a8d35b6285b5341857523e96e330ff3b34: validate strict EODHD WebSocket proof-source/account-plan binding, fresh Alpaca Paper account/endpoint evidence, documented readiness gates, and all regime/strategy safety regressions on Windows and Ubuntu.
+Exact Phase 57 source af3f1acb95f81a9ff4be5d40796d06965a0219e8: validate EODHD independent entitlement/account-plan binding, fresh Alpaca Paper probe evidence, precise propagated readiness blocker codes, and Windows/Ubuntu regime and safety suites.
