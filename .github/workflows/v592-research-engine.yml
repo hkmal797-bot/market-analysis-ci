@@ -1,4 +1,4 @@
-name: V592 exact-source EODHD regime research validation
+name: Phase 57 exact-source EODHD paper readiness and regime validation
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   focused-regression:
-    name: Exact V592 regression — ${{ matrix.os }}
+    name: Exact Phase 57 regression — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -23,21 +23,21 @@ jobs:
     steps:
       - name: Checkout CI definitions
         uses: actions/checkout@v4
-      - name: Checkout exact private Phase 57 source
+      - name: Checkout exact latest Phase 57 source
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fd1fff7543f44990f647f875fbbdc2e4d08cfe12
+          ref: 491be4f12f17918256323d3dad0030bd293a9d1f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify exact private source revision
+      - name: Verify exact latest private source revision
         working-directory: private-source
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fd1fff7543f44990f647f875fbbdc2e4d08cfe12"
+          test "$actual" = "491be4f12f17918256323d3dad0030bd293a9d1f"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
@@ -56,6 +56,13 @@ jobs:
           python -m py_compile tools/independent_archive_attestation_v220_v221.py
           python -m py_compile tools/provider_origin_service_v506.py
           python -m py_compile tools/market_evidence_to_risk_gate_v506.py
+          python -m py_compile tools/autonomous_paper_decision_cycle_v631.py
+          python -m py_compile tools/autonomous_paper_trader_v632.py
+          python -m py_compile tools/autonomous_paper_trader_v635.py
+          python -m py_compile tools/strategy_diversity_observatory_v50.py
+          python -m py_compile tools/strategy_temporal_diversity_v1.py
+          python -m py_compile src/ma_engine/regime_evidence_v331.py
+          python -m py_compile tools/local_server.py
       - name: Run exact-source evidence, admission and anti-spoofing regressions
         working-directory: private-source
         env:
@@ -76,3 +83,6 @@ jobs:
           python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
           python -m unittest discover -s tests -p "test_regime_risk_v1.py" -v
           python -m unittest discover -s tests -p "test_walk_forward_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_trader_local_server_v632.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_trader_startup_v635.py" -v
+          python -m unittest discover -s tests -p "test_strategy_diversity_observatory_v50.py" -v
