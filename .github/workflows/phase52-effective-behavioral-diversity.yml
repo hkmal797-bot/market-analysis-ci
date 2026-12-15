@@ -46,7 +46,6 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/strategy_diversity_v1.py tools/approved_library_evaluation_v56.py tools/strategy_diversity_observatory_v50.py tools/automatic_strategy_competition_v178.py tools/local_server.py apps/research-command-center/strategy-library.html 2>/dev/null || true
           python -m py_compile tools/strategy_diversity_v1.py tools/approved_library_evaluation_v56.py tools/strategy_diversity_observatory_v50.py tools/automatic_strategy_competition_v178.py tools/local_server.py tests/test_strategy_diversity_v1.py tests/test_approved_library_evaluation_v56.py tests/test_strategy_diversity_observatory_v50.py tests/test_strategy_diversity_competition_v49.py tests/test_automatic_strategy_competition_v178.py tests/test_multi_symbol_research_supervisor_v1.py tests/test_local_server_payloads.py tests/test_local_server_history_runs_payloads.py tests/test_approved_strategy_library_http_v55.py
       - name: Run phase 52 exact-distinct and evidence-coverage contracts
         working-directory: private-source
