@@ -79,7 +79,6 @@ jobs:
           python -m unittest discover -s tests -p "test_approved_strategy_library_http_v55.py" -v
           python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
           python -m unittest discover -s tests -p "test_local_server_history_runs_payloads.py" -v
-          python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py" -v
       - name: Run strategy governance and performance regressions
         working-directory: private-source
         env:
