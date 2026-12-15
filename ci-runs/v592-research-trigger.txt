@@ -1,1 +1,1 @@
-Exact Phase 57 source 915c3a6414107e99011e01172d1dee4499f7d0f3: walk-forward pre-holdout proposal diagnostic corrected
+Exact Phase 57 source 4d12ab353eeb23f07ca649e8c964f60d050f7c29: current branch head pinned; verify holdout-isolated walk-forward proposal and EODHD/Alpaca paper readiness on Windows and Ubuntu.
