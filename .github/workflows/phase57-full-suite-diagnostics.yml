@@ -1,0 +1,113 @@
+name: Phase 57 full-suite failure fingerprint
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase57-full-suite-diagnostics.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase57-full-suite-diagnostics.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  full-suite:
+    name: Full repository suite — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - name: Checkout CI workflow
+        uses: actions/checkout@v4
+
+      - name: Checkout exact private source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 38081a3c50a6d42157d01cb399a25b586b52f815
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify source pin
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "38081a3c50a6d42157d01cb399a25b586b52f815"
+          echo "Verified private source SHA: $actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Run full suite and publish sanitized failure fingerprint
+        working-directory: private-source
+        shell: bash
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+          FULL_SUITE_LOG: ${{ runner.temp }}/phase57-full-suite.log
+        run: |
+          set +e
+          python -m unittest discover -s tests -v > "$FULL_SUITE_LOG" 2>&1
+          test_exit=$?
+          set -e
+          python - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          log_path = Path(os.environ["FULL_SUITE_LOG"])
+          lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+          failures = []
+          exception_types = []
+          run_summary = "No unittest summary found."
+          for line in lines:
+              match = re.match(r"^(FAIL|ERROR):\s+(.+)$", line)
+              if match:
+                  failures.append((match.group(1), match.group(2)))
+              summary = re.search(r"Ran\s+\d+\s+tests?\s+in\s+[^ ]+", line)
+              if summary:
+                  run_summary = summary.group(0)
+              exception = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*(?:Error|Exception|Failure)):", line)
+              if exception:
+                  exception_types.append(exception.group(1))
+
+          unique_types = sorted(set(exception_types))
+          result_lines = [
+              "## Phase 57 full-suite diagnostic summary",
+              "",
+              f"- Runner: {os.environ.get('RUNNER_OS', 'unknown')}",
+              "- Private source: 38081a3c50a6d42157d01cb399a25b586b52f815",
+              f"- Test summary: {run_summary}",
+              f"- Failed/error test cases: {len(failures)}",
+              f"- Exception classes: {', '.join(unique_types) if unique_types else 'none captured'}",
+              "",
+          ]
+          if failures:
+              result_lines.append("| Type | Test case |")
+              result_lines.append("|---|---|")
+              result_lines.extend(f"| {kind} | {name} |" for kind, name in failures[:100])
+          else:
+              result_lines.append("No named FAIL/ERROR cases were detected in unittest output.")
+          result = "\n".join(result_lines) + "\n"
+          print(result)
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as summary_file:
+                  summary_file.write(result)
+          PY
+          exit "$test_exit"
