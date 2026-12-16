@@ -1,4 +1,5 @@
 name: Phase 57 full-suite failure fingerprint
+# Re-run marker: validates the latest private PR head and tightened unittest-only diagnostics.
 
 on:
   workflow_dispatch:
