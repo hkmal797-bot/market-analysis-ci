@@ -33,6 +33,28 @@ def main() -> int:
         if lines[i].strip() == "from datetime import datetime, timezone"
         and len(lines[i]) - len(lines[i].lstrip()) > 8
     ]
+    if len(remove) == 0:
+        tree = ast.parse(source, filename=str(TARGET))
+        handler = next(
+            node for node in ast.walk(tree)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "do_POST"
+        )
+        local_datetime_imports = [
+            node.lineno for node in ast.walk(handler)
+            if isinstance(node, ast.ImportFrom) and node.module == "datetime"
+            and any(alias.name == "datetime" for alias in node.names)
+        ]
+        module_datetime_imports = [
+            node for node in tree.body
+            if isinstance(node, ast.ImportFrom) and node.module == "datetime"
+            and any(alias.name == "datetime" for alias in node.names)
+        ]
+        if not local_datetime_imports and module_datetime_imports:
+            compile(source, str(TARGET), "exec")
+            print("V623_DATETIME_SCOPE_ALREADY_SATISFIED=0")
+            print("V623_DATETIME_SCOPE_CONTRACT=PASS")
+            return 0
+
     if len(remove) != EXPECTED_IMPORTS:
         raise SystemExit(
             f"V623_PATCH_REFUSED: expected {EXPECTED_IMPORTS} handler-local datetime imports, found {len(remove)}"

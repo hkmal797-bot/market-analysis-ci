@@ -1894,7 +1894,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 43ee3d82ebf3e92da9aa32e67f02577bec19a223
+          ref: 3292f07c2db902a503269283731b4414b4796ec5
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -1903,7 +1903,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "43ee3d82ebf3e92da9aa32e67f02577bec19a223"
+          test "$actual" = "3292f07c2db902a503269283731b4414b4796ec5"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -1932,7 +1932,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          for name in ("index.html", "system-center.html"):
+          for name in ("index.html", "system-center.html", "strategy-library.html", "research-intelligence.html"):
               path = Path("apps/research-command-center") / name
               html = path.read_text(encoding="utf-8")
               scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
@@ -1953,7 +1953,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 43ee3d82ebf3e92da9aa32e67f02577bec19a223
+          ref: 3292f07c2db902a503269283731b4414b4796ec5
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -1963,7 +1963,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "43ee3d82ebf3e92da9aa32e67f02577bec19a223") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "3292f07c2db902a503269283731b4414b4796ec5") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -2004,6 +2004,8 @@ jobs:
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/apps/research-command-center/index.html",
             "package/apps/research-command-center/system-center.html",
+            "package/apps/research-command-center/strategy-library.html",
+            "package/apps/research-command-center/research-intelligence.html",
             "package/START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($item in $required) {
@@ -2040,6 +2042,8 @@ jobs:
             "tools/autonomous_paper_health_v641.py",
             "apps/research-command-center/index.html",
             "apps/research-command-center/system-center.html",
+            "apps/research-command-center/strategy-library.html",
+            "apps/research-command-center/research-intelligence.html",
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($relative in $required) {
