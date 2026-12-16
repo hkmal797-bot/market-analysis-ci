@@ -1886,7 +1886,7 @@ jobs:
 
   v641-autonomous-paper-ubuntu:
     name: V641 exact private source — Ubuntu full regression suite
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V641_AUTONOMOUS_PAPER]')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V641_AUTONOMOUS_PAPER]')) || (github.event_name == 'push' && github.ref == 'refs/heads/verify/v641-autonomous-paper-current-private-main')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -1945,7 +1945,7 @@ jobs:
 
   v641-autonomous-paper-windows:
     name: V641 Windows contracts and installer smoke test
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V641_AUTONOMOUS_PAPER]')
+    if: (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V641_AUTONOMOUS_PAPER]')) || (github.event_name == 'push' && github.ref == 'refs/heads/verify/v641-autonomous-paper-current-private-main')
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
