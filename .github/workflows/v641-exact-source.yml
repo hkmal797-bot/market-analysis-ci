@@ -64,7 +64,7 @@ jobs:
           from pathlib import Path
           import re
           root = Path("apps/research-command-center")
-          for name in ("index.html", "system-center.html"):
+          for name in ("index.html", "system-center.html", "strategy-library.html", "research-intelligence.html"):
               html = (root / name).read_text(encoding="utf-8")
               scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
               if not scripts:
