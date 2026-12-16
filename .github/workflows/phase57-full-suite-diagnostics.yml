@@ -91,7 +91,7 @@ jobs:
           exception_types = []
           run_summary = "No unittest summary found."
           for line in lines:
-              match = re.match(r"^(FAIL|ERROR):\s+(.+)$", line)
+              match = re.match(r"^(FAIL|ERROR):\s+(.+?)\s+\(([^()]+)\)(?:\s+\(.*\))?$", line)
               if match:
                   failures.append((match.group(1), match.group(2)))
               summary = re.search(r"Ran\s+\d+\s+tests?\s+in\s+[^ ]+", line)
@@ -104,7 +104,7 @@ jobs:
           unique_types = sorted(set(exception_types))
           details = {}
           for index, line in enumerate(lines):
-              match = re.match(r"^(FAIL|ERROR):\s+(.+)$", line)
+              match = re.match(r"^(FAIL|ERROR):\s+(.+?)\s+\(([^()]+)\)(?:\s+\(.*\))?$", line)
               if not match:
                   continue
               kind, name = match.groups()
