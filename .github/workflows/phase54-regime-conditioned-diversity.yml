@@ -1,0 +1,112 @@
+name: Phase 54 regime-conditioned strategy behavioural diversity
+
+on:
+  pull_request:
+    branches: [architecture-review-phase50-diversity-observatory-ui-ci]
+    paths:
+      - ".github/workflows/phase54-regime-conditioned-diversity.yml"
+  push:
+    branches: [architecture-review-phase50-diversity-observatory-ui-ci]
+    paths:
+      - ".github/workflows/phase54-regime-conditioned-diversity.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 54 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile regime-conditioned diversity, V331, V56 and archive modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/regime.py src/ma_engine/regime_evidence_v331.py tools/strategy_diversity_v1.py tools/strategy_temporal_diversity_v1.py tools/approved_library_evaluation_v56.py tools/strategy_diversity_observatory_v50.py tools/automatic_strategy_competition_v178.py tools/local_server.py tests/test_strategy_diversity_v1.py tests/test_strategy_temporal_diversity_v1.py tests/test_approved_library_evaluation_v56.py tests/test_strategy_diversity_observatory_v50.py tests/test_strategy_diversity_competition_v49.py tests/test_automatic_strategy_competition_v178.py tests/test_multi_symbol_research_supervisor_v1.py tests/test_regime_evidence_v331.py
+      - name: Run temporal and regime-conditioned diversity contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_temporal_diversity_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_diversity_v1.py" -v
+      - name: Run V56 full approved-library regime classification and archive integration
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+      - name: Run V50–V54 archive, recurrence and regime-conditioned observatory tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_diversity_observatory_v50.py" -v
+      - name: Run V178 competition, multi-symbol and local Strategy Library HTTP regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_diversity_competition_v49.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_http_v55.py" -v
+          python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
+          python -m unittest discover -s tests -p "test_local_server_history_runs_payloads.py" -v
+      - name: Run established regime classifier and regime-attribution regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_regime_evidence_v331.py" -v
+          python -m unittest discover -s tests -p "test_regime_attribution_v48.py" -v
+          python -m unittest discover -s tests -p "test_regime_stability_v487.py" -v
+          python -m unittest discover -s tests -p "test_regime_conditioned_strategy_selection_v332.py" -v
+          python -m unittest discover -s tests -p "test_regime_constrained_strategy_gate_v651.py" -v
+          python -m unittest discover -s tests -p "test_strategy_cost_regime_robustness_v594.py" -v
+          python -m unittest discover -s tests -p "test_strategy_regime_lineage_verifier_v530.py" -v
+      - name: Run integrated regime lifecycle, strategy governance and performance regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_integrated_regime_control_v1.py" -v
+          python -m unittest discover -s tests -p "test_regime_aware_research_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_library_v7.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
