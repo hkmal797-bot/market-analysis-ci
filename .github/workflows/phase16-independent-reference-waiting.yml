@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9c3663a151de62973f791ad5cd649f3b4d0e28b3
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "9c3663a151de62973f791ad5cd649f3b4d0e28b3"
+          test "$actual" = "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231"
           git merge-base --is-ancestor c27ea490a3b8ea7f1b9d3582d1ed6a40ebe3a88a HEAD
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
           echo "PHASE15_BASE_ANCESTRY=VERIFIED"
@@ -43,6 +43,8 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
+      - name: Install pinned regression dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
       - name: Compile changed runtime modules
         working-directory: private-source
         env:
@@ -64,7 +66,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 9c3663a151de62973f791ad5cd649f3b4d0e28b3
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -74,7 +76,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "9c3663a151de62973f791ad5cd649f3b4d0e28b3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           git merge-base --is-ancestor c27ea490a3b8ea7f1b9d3582d1ed6a40ebe3a88a HEAD
           if ($LASTEXITCODE -ne 0) { throw "PHASE15_BASE_ANCESTRY_MISMATCH" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
