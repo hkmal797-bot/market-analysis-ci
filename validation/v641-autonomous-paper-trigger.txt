@@ -3,3 +3,4 @@ Private source SHA: 91aea5e73f512205bcc417028e6fab5186343efa
 This file exists only to trigger the read-only public CI workflow.
 No paper orders or live trading are authorized.
 Re-run V641 against the restored current-main integration tree.
+V641 re-run request: validate exact private PR #753 source and all four dashboard pages.
