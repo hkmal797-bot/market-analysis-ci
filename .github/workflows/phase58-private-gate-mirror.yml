@@ -46,10 +46,21 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
         run: |
-          python -m unittest discover -s tests -p "test_windows_installer_v204.py" -v
-          python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
-          python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py" -v
+          $ErrorActionPreference = "Stop"
+          $testSuites = @(
+            "test_windows_installer_v204.py",
+            "test_v591_emerald_market_motion.py",
+            "test_research_command_center_ui_v1.py"
+          )
+          foreach ($suite in $testSuites) {
+            python -m unittest discover -s tests -p $suite -v
+            $testExitCode = $LASTEXITCODE
+            if ($testExitCode -ne 0) {
+              throw "Python test suite failed: $suite (exit $testExitCode)"
+            }
+          }
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
@@ -60,7 +71,9 @@ jobs:
           New-Item -ItemType Directory -Force -Path package | Out-Null
           $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v204-source.tar"
           git archive --format=tar --output="$archive" HEAD
+          if ($LASTEXITCODE -ne 0) { throw "Could not archive exact private source: $LASTEXITCODE" }
           tar -xf "$archive" -C package
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract exact private source: $LASTEXITCODE" }
           foreach ($directory in @("docs", "tests", ".github")) {
             $target = Join-Path "package" $directory
             if (Test-Path -LiteralPath $target) {
