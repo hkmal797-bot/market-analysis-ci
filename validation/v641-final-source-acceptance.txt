@@ -1,0 +1,18 @@
+# V641 exact-source final acceptance trigger
+
+Private application repository: hkmal797-bot/market-analysis-system
+Immutable private source SHA: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+Validation runner repository: hkmal797-bot/market-analysis-ci
+
+This record intentionally triggers the dedicated V641 acceptance jobs in
+.github/workflows/private-ci.yml. The jobs validate the exact immutable private
+source without modifying it.
+
+Required acceptance:
+- Ubuntu: complete deterministic unittest suite and dashboard JavaScript syntax checks.
+- Windows: focused paper-trading, health, System Center, and installer tests.
+- Windows: compile the installer, perform a silent installation, and verify installed runtime files.
+- Preserve EODHD-only market-data policy and Alpaca Paper-only execution boundary.
+- No live trading, no provider substitution, and no private-source writes.
+
+This file is a validation manifest only; it does not claim that acceptance has passed.
