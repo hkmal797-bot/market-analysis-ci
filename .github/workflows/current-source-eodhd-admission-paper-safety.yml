@@ -1,0 +1,225 @@
+name: Current source — EODHD admission, entitlement and paper safety
+
+on:
+  push:
+    branches: [validation/current-source-eodhd-admission-paper-safety]
+    paths:
+      - "validation/current-source-eodhd-admission-paper-safety.txt"
+      - ".github/workflows/current-source-eodhd-admission-paper-safety.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/current-source-eodhd-admission-paper-safety.txt"
+      - ".github/workflows/current-source-eodhd-admission-paper-safety.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: current-source-eodhd-admission-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+env:
+  PRIVATE_SOURCE_SHA: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+
+jobs:
+  ubuntu:
+    name: Ubuntu — EODHD evidence, entitlement, session and paper safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$PRIVATE_SOURCE_SHA"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile EODHD and paper safety services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/eodhd_connection_check_v637.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_feed_quality_v647.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/alpaca_paper_execution_v626.py src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_admission_bridge_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_intraday_research_pipeline_v1.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_websocket_session_v1.py
+      - name: Verify EODHD-only runtime and fail-closed paper boundaries
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          server = Path("tools/local_server.py").read_text(encoding="utf-8")
+          entitlement = Path("tools/eodhd_realtime_entitlement_v638.py").read_text(encoding="utf-8")
+          readiness = Path("tools/autonomous_paper_readiness_v640.py").read_text(encoding="utf-8")
+          decision = Path("tools/autonomous_paper_decision_cycle_v644.py").read_text(encoding="utf-8")
+          adapter = Path("tools/alpaca_paper_execution_v626.py").read_text(encoding="utf-8")
+          assert 'selected_market_data_provider_v636 = "EODHD"' in server
+          assert "PROVIDER_RETIRED_EODHD_ONLY" in server
+          assert "TwelveDataResearchPipelineV611" not in server
+          assert "EODHD_REALTIME_ENTITLEMENT_V638" in entitlement
+          assert "EODHD_WEBSOCKET_NOT_INCLUDED" in readiness
+          assert "EODHD_ENTITLEMENT_UNVERIFIED" in readiness
+          assert "live_trading_enabled" in readiness and "live_trading_enabled" in decision
+          assert "live_trading_enabled" in adapter
+          assert "PAPER_API_BASE = \"https://paper-api.alpaca.markets\"" in adapter
+          assert "https://api.alpaca.markets" not in adapter
+          print("PASS: EODHD-only runtime routing")
+          print("PASS: unknown or unavailable WebSocket entitlement remains fail-closed")
+          print("PASS: Alpaca adapter is paper-endpoint-only; live endpoint absent")
+          PY
+      - name: Run exact-source EODHD evidence and runtime contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+              "test_eodhd_dataset_admission_v1.py",
+              "test_eodhd_independent_evidence_pack_v1.py",
+              "test_eodhd_historical_revision_replay_v1.py",
+              "test_eodhd_evidence_receipts_v1.py",
+              "test_eodhd_rights_admission_readiness_v1.py",
+              "test_eodhd_exchange_calendar_v1.py",
+              "test_eodhd_intraday_adapter_v1.py",
+              "test_eodhd_intraday_admission_bridge_v1.py",
+              "test_eodhd_intraday_archive_v1.py",
+              "test_eodhd_intraday_research_pipeline_v1.py",
+              "test_eodhd_snapshot_session_gate_v694.py",
+              "test_eodhd_realtime_entitlement_v638.py",
+              "test_eodhd_connection_check_v637.py",
+              "test_eodhd_credentials_dashboard_v637.py",
+              "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_universe_selector_v634.py",
+              "test_eodhd_websocket_session_v1.py",
+              "test_eodhd_websocket_stream_v1.py",
+              "test_eodhd_websocket_transport_v1.py",
+              "test_autonomous_paper_readiness_v640.py",
+              "test_autonomous_paper_decision_cycle_v644.py",
+              "test_alpaca_paper_execution_v626.py",
+              "test_market_data_admission_readiness_v1.py",
+              "test_market_data_publisher_trust_v5.py",
+          ]
+          for pattern in patterns:
+              print(f"\n=== {pattern} ===", flush=True)
+              result = subprocess.run(
+                  [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+                  check=False,
+              )
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
+
+  windows:
+    name: Windows — EODHD evidence, entitlement, session and paper safety
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile EODHD and paper safety services
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py tools/eodhd_connection_check_v637.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_feed_quality_v647.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/alpaca_paper_execution_v626.py src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_admission_bridge_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_intraday_research_pipeline_v1.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_websocket_session_v1.py
+      - name: Verify EODHD-only runtime and fail-closed paper boundaries
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          server = Path("tools/local_server.py").read_text(encoding="utf-8")
+          entitlement = Path("tools/eodhd_realtime_entitlement_v638.py").read_text(encoding="utf-8")
+          readiness = Path("tools/autonomous_paper_readiness_v640.py").read_text(encoding="utf-8")
+          decision = Path("tools/autonomous_paper_decision_cycle_v644.py").read_text(encoding="utf-8")
+          adapter = Path("tools/alpaca_paper_execution_v626.py").read_text(encoding="utf-8")
+          assert 'selected_market_data_provider_v636 = "EODHD"' in server
+          assert "PROVIDER_RETIRED_EODHD_ONLY" in server
+          assert "TwelveDataResearchPipelineV611" not in server
+          assert "EODHD_REALTIME_ENTITLEMENT_V638" in entitlement
+          assert "EODHD_WEBSOCKET_NOT_INCLUDED" in readiness
+          assert "EODHD_ENTITLEMENT_UNVERIFIED" in readiness
+          assert "live_trading_enabled" in readiness and "live_trading_enabled" in decision
+          assert "live_trading_enabled" in adapter
+          assert "PAPER_API_BASE = \"https://paper-api.alpaca.markets\"" in adapter
+          assert "https://api.alpaca.markets" not in adapter
+          print("PASS: EODHD-only runtime routing")
+          print("PASS: unknown or unavailable WebSocket entitlement remains fail-closed")
+          print("PASS: Alpaca adapter is paper-endpoint-only; live endpoint absent")
+          '@ | python -
+      - name: Run exact-source EODHD evidence and runtime contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_eodhd_dataset_admission_v1.py",
+            "test_eodhd_independent_evidence_pack_v1.py",
+            "test_eodhd_historical_revision_replay_v1.py",
+            "test_eodhd_evidence_receipts_v1.py",
+            "test_eodhd_rights_admission_readiness_v1.py",
+            "test_eodhd_exchange_calendar_v1.py",
+            "test_eodhd_intraday_adapter_v1.py",
+            "test_eodhd_intraday_admission_bridge_v1.py",
+            "test_eodhd_intraday_archive_v1.py",
+            "test_eodhd_intraday_research_pipeline_v1.py",
+            "test_eodhd_snapshot_session_gate_v694.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_eodhd_connection_check_v637.py",
+            "test_eodhd_credentials_dashboard_v637.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_universe_selector_v634.py",
+            "test_eodhd_websocket_session_v1.py",
+            "test_eodhd_websocket_stream_v1.py",
+            "test_eodhd_websocket_transport_v1.py",
+            "test_autonomous_paper_readiness_v640.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_alpaca_paper_execution_v626.py",
+            "test_market_data_admission_readiness_v1.py",
+            "test_market_data_publisher_trust_v5.py"
+          )
+          foreach ($pattern in $patterns) {
+            Write-Output "`n=== $pattern ==="
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
