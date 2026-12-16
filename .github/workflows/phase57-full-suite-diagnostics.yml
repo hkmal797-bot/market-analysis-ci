@@ -1,4 +1,5 @@
 name: Phase 57 full-suite failure fingerprint
+# Re-run marker: validates the latest private PR head and tightened unittest-only diagnostics.
 
 on:
   workflow_dispatch:
@@ -16,13 +17,25 @@ permissions:
 
 jobs:
   full-suite:
-    name: Full repository suite — ${{ matrix.os }}
+    name: Full repository suite — ${{ matrix.source_label }} — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest]
+        include:
+          - os: ubuntu-latest
+            source_label: PR-791-head
+            source_sha: ba174769a90496b00c58ab5f82e6335f20374b1e
+          - os: windows-latest
+            source_label: PR-791-head
+            source_sha: ba174769a90496b00c58ab5f82e6335f20374b1e
+          - os: ubuntu-latest
+            source_label: main-base
+            source_sha: 395a9edfdfbd764aa1be14c27e35318e6fb2d5c7
+          - os: windows-latest
+            source_label: main-base
+            source_sha: 395a9edfdfbd764aa1be14c27e35318e6fb2d5c7
     steps:
       - name: Checkout CI workflow
         uses: actions/checkout@v4
@@ -31,7 +44,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 38081a3c50a6d42157d01cb399a25b586b52f815
+          ref: ${{ matrix.source_sha }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -42,7 +55,8 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "38081a3c50a6d42157d01cb399a25b586b52f815"
+          expected="${{ matrix.source_sha }}"
+          test "$actual" = "$expected"
           echo "Verified private source SHA: $actual"
 
       - name: Set up Python 3.13
@@ -50,7 +64,7 @@ jobs:
         with:
           python-version: "3.13"
 
-      - name: Install pinned dependencies
+      - name: Install exact pinned runtime dependencies from canonical CI
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
 
       - name: Run full suite and publish sanitized failure fingerprint
@@ -60,6 +74,8 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
           FULL_SUITE_LOG: ${{ runner.temp }}/phase57-full-suite.log
+          SOURCE_LABEL: ${{ matrix.source_label }}
+          SOURCE_SHA: ${{ matrix.source_sha }}
         run: |
           set +e
           python -m unittest discover -s tests -v > "$FULL_SUITE_LOG" 2>&1
@@ -76,7 +92,7 @@ jobs:
           exception_types = []
           run_summary = "No unittest summary found."
           for line in lines:
-              match = re.match(r"^(FAIL|ERROR):\s+(.+)$", line)
+              match = re.match(r"^(FAIL|ERROR):\s+(.+?)\s+\(([^()]+)\)(?:\s+\(.*\))?$", line)
               if match:
                   failures.append((match.group(1), match.group(2)))
               summary = re.search(r"Ran\s+\d+\s+tests?\s+in\s+[^ ]+", line)
@@ -87,20 +103,65 @@ jobs:
                   exception_types.append(exception.group(1))
 
           unique_types = sorted(set(exception_types))
+          details = {}
+          for index, line in enumerate(lines):
+              match = re.match(r"^(FAIL|ERROR):\s+(.+?)\s+\(([^()]+)\)(?:\s+\(.*\))?$", line)
+              if not match:
+                  continue
+              kind, name = match.groups()
+              next_trace = next(
+                  (i for i in range(index + 1, min(len(lines), index + 60))
+                   if "Traceback (most recent call last)" in lines[i]),
+                  None,
+              )
+              if next_trace is None:
+                  continue
+              end_block = next(
+                  (i for i in range(next_trace + 1, min(len(lines), next_trace + 100))
+                   if lines[i].startswith("=" * 10)),
+                  min(len(lines), next_trace + 100),
+              )
+              block = lines[next_trace:end_block]
+              frame = None
+              for item in block:
+                  found = re.search(r'File "([^"]+)", line (\d+)', item)
+                  if found:
+                      candidate = f"{re.split(r'[\\/]', found.group(1))[-1]}:{found.group(2)}"
+                      if frame is None:
+                          frame = candidate
+                      if "site-packages" not in found.group(1) and "python" not in found.group(1).lower():
+                          frame = candidate
+                          break
+              tail = next(
+                  (item.strip() for item in reversed(block)
+                   if re.match(r"^[A-Za-z_][A-Za-z0-9_]*(?:Error|Exception|Failure):", item.strip())),
+                  "",
+              )
+              location = frame or "not captured"
+              exception = tail.split(":", 1)[0] if tail else kind
+              detail = tail.split(":", 1)[1].strip() if ":" in tail else ""
+              detail = re.sub(r"(?i)(api[_-]?key|token|secret|password)(\s*[:=]\s*)\S+", r"\1\2[REDACTED]", detail)
+              detail = re.sub(r"https?://\S+", "[URL]", detail).replace("|", "/")[:160]
+              details[name] = (location, exception, detail)
+
           result_lines = [
               "## Phase 57 full-suite diagnostic summary",
               "",
               f"- Runner: {os.environ.get('RUNNER_OS', 'unknown')}",
-              "- Private source: 38081a3c50a6d42157d01cb399a25b586b52f815",
+              f"- Source: {os.environ['SOURCE_LABEL']} ({os.environ['SOURCE_SHA']})",
               f"- Test summary: {run_summary}",
               f"- Failed/error test cases: {len(failures)}",
               f"- Exception classes: {', '.join(unique_types) if unique_types else 'none captured'}",
               "",
           ]
           if failures:
-              result_lines.append("| Type | Test case |")
-              result_lines.append("|---|---|")
-              result_lines.extend(f"| {kind} | {name} |" for kind, name in failures[:100])
+              result_lines.append("| Type | Test case | First failing location | Exception | Sanitized detail |")
+              result_lines.append("|---|---|---|---|---|")
+              result_lines.extend(
+                  f"| {kind} | {name} | {details.get(name, ('not captured', kind, ''))[0]} | "
+                  f"{details.get(name, ('', kind, ''))[1]} | {details.get(name, ('', '', ''))[2]} |"
+                  for kind, name in failures[:100]
+              )
           else:
               result_lines.append("No named FAIL/ERROR cases were detected in unittest output.")
           result = "\n".join(result_lines) + "\n"
