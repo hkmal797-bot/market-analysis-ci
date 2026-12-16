@@ -1,0 +1,90 @@
+name: V861–V868 shadow coverage integrity — exact private source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/v861-v868-shadow-coverage.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v861-v868-shadow-coverage.txt"
+      - ".github/workflows/v861-v868-shadow-coverage.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-full-regression:
+    name: Ubuntu — exact V861–V868 private source full suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 5c9df38ca9fb3695546beaf4ddcf99e3a9c26650
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact source and V853–V860 ancestry
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "5c9df38ca9fb3695546beaf4ddcf99e3a9c26650"
+          git merge-base --is-ancestor fd9e740155640ff7b013feaefd614a996501e553 HEAD
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+          echo "V853_V860_BASE_ANCESTRY=VERIFIED"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile V56 evaluation module
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m py_compile tools/approved_library_evaluation_v56.py
+      - name: Run full deterministic regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  windows-focused-regression:
+    name: Windows — V56 family shadow coverage contracts
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 5c9df38ca9fb3695546beaf4ddcf99e3a9c26650
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact source and V853–V860 ancestry
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "5c9df38ca9fb3695546beaf4ddcf99e3a9c26650") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          git merge-base --is-ancestor fd9e740155640ff7b013feaefd614a996501e553 HEAD
+          if ($LASTEXITCODE -ne 0) { throw "V853_V860_BASE_ANCESTRY_MISMATCH" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run complete V56 family-coverage contract suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
