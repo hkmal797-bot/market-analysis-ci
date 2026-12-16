@@ -175,7 +175,7 @@ jobs:
           assert "TwelveDataResearchPipelineV611" not in server
           assert "EODHD_REALTIME_ENTITLEMENT_V638" in entitlement
           assert "EODHD_WEBSOCKET_NOT_INCLUDED" in readiness
-          assert "EODHD_ENTITLEMENT_UNVERIFIED" in readiness
+          assert "EODHD_WEBSOCKET_ENTITLEMENT_UNVERIFIED" in readiness
           assert "live_trading_enabled" in readiness and "live_trading_enabled" in decision
           assert "live_trading_enabled" in adapter
           assert "PAPER_API_BASE = \"https://paper-api.alpaca.markets\"" in adapter
