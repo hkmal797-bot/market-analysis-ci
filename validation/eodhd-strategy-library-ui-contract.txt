@@ -1,0 +1,4 @@
+Exact private source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+Scope: verify the Strategy Library page visibly declares EODHD as the sole provider, does not expose retired-provider credential/import controls, and preserves explicit subscription, session-completeness, and dataset-admission boundaries.
+Platforms: Windows and Ubuntu.
+Safety: no provider credentials are used; no paper orders or live orders are enabled.

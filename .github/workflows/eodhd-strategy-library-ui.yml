@@ -1,0 +1,76 @@
+name: EODHD-only Strategy Library UI contract
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/eodhd-strategy-library-ui-contract.txt"
+      - "validation/test_eodhd_strategy_library_ui.py"
+      - ".github/workflows/eodhd-strategy-library-ui.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/eodhd-strategy-library-ui-contract.txt"
+      - "validation/test_eodhd_strategy_library_ui.py"
+      - ".github/workflows/eodhd-strategy-library-ui.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-ui-contract:
+    name: Ubuntu — exact-source Strategy Library UI contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout public validation repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Run Strategy Library UI contract
+        run: python validation/test_eodhd_strategy_library_ui.py --source-root private-source
+
+  windows-ui-contract:
+    name: Windows — exact-source Strategy Library UI contract
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout public validation repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Run Strategy Library UI contract
+        run: python validation/test_eodhd_strategy_library_ui.py --source-root private-source
