@@ -71,7 +71,7 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
-          if (!(Test-Path "packaging\windows\MarketAnalysis_AI_V648_Setup.exe")) { throw "Compiled V204 installer output missing" }
+          if (!(Test-Path "packaging\windows\Output\MarketAnalysis_AI_V648_Setup.exe")) { throw "Compiled V648 installer output missing" }
           Write-Host "INSTALLER_BUILD=PASS"
 
   local-runtime:
