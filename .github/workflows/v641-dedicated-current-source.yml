@@ -91,13 +91,15 @@ jobs:
           import re
           for name in ("index.html", "system-center.html"):
               html = (Path("apps/research-command-center") / name).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
-              if len(scripts) != 1:
-                  raise SystemExit(f"{name}: expected one inline script, found {len(scripts)}")
-              Path(f"dashboard-{name}.js").write_text(scripts[0], encoding="utf-8")
+              scripts = re.findall(r"<script\\b[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline scripts found")
+              for index, script in enumerate(scripts, start=1):
+                  output = Path(f"dashboard-{Path(name).stem}-{index}.js")
+                  output.write_text(script, encoding="utf-8")
+                  print(f"Validating {name} inline script {index}/{len(scripts)}")
           PY
-          node --check dashboard-index.html.js
-          node --check dashboard-system-center.html.js
+          for script in dashboard-*.js; do node --check "$script"; done
 
   v641-windows:
     name: V641 current private main — Windows contracts and installer
