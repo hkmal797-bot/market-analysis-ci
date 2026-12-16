@@ -150,6 +150,14 @@ jobs:
             sha: 2ee0f14e2fe14a906672d909f5346ad608d073cd
           - name: research-command-center-v2
             sha: e642dc7716cfeb8bb700fe8357ca3ff27c2bc1fb
+          - name: v680-portfolio-warmup-and-strategy-families
+            sha: 80bd5aaa0c1e34a83138d82cf52b0bca296ba5cb
+          - name: v681-bounded-multi-family-candidate-grid
+            sha: 6d5af668d99324b0a8075745740bbaf851752561
+          - name: v680-portfolio-warmup-and-strategy-families
+            sha: 80bd5aaa0c1e34a83138d82cf52b0bca296ba5cb
+          - name: v681-bounded-multi-family-candidate-grid
+            sha: 6d5af668d99324b0a8075745740bbaf851752561
           # Explicit PR trigger for exact-source command-center validation.
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -515,7 +523,9 @@ jobs:
             "test_data_layer_evidence_pipeline_v3.py",
             "test_research_admission_envelope_v1.py",
             "test_strategy_robustness_matrix_v1.py",
-            "test_tigris_raw_content_probe.py"
+            "test_tigris_raw_content_probe.py",
+            "test_portfolio_warmup_and_strategy_families_v680.py",
+            "test_strategy_candidate_grid_v681.py"
           )
           $groupIndex = 0
           $skippedGroups = 0
