@@ -114,3 +114,17 @@ V673_NEW_YORK_DST_SESSION_REGRESSIONS=Added a dedicated deterministic test suite
 V673_TESTS=tests/test_eodhd_session_timezone_v673.py
 V673_DOCUMENTATION=docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md
 V673_PRIVATE_SOURCE_SHA=49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+
+V673_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute the pinned V673 private source on this review event, including DST transition contracts on Windows and Ubuntu.
+
+
+V674_EXPANDED_STRATEGY_FAMILIES=Introduces three distinct deterministic close-based strategy implementations: BollingerBandStrategy (prior-window volatility bands), DonchianBreakoutStrategy (prior-close-channel breakout), and RsiReversionStrategy (simple-average RSI oversold/recovery). These implementations are integrated into the immutable reviewed catalogue, signal dispatch, backtest, train/holdout research, multi-symbol replay history gates, candidate reconstruction, and conservative regime-family gate.
+V674_CATALOGUE=First-party internal catalogue grows from 9 to 27 unique reviewed candidates across 6 implemented strategy classes: Momentum, Moving Average Cross, Mean Reversion, Bollinger Bands, Donchian Breakout and RSI Reversion. Candidate count is not proof of profitability or promotion.
+V674_TESTS=tests/test_expanded_strategy_families_v674.py plus expanded tests/test_paper_trial_eligibility_v629.py; covers signal rules, backtest integration, history guards, catalogue fingerprint round-trip, regime compatibility, invalid parameters, 27-entry catalogue and provider-boundary rejection.
+V674_PROVIDER_BOUNDARY=Paper-trial eligibility accepts only EODHD V634 live-feed schema with provider identity EODHD. The legacy V627 provider schema is rejected; Twelve Data is not restored to the runtime path.
+V674_DOCUMENTATION=docs/V674_EXPANDED_STRATEGY_FAMILIES.md
+V674_PRIVATE_SOURCE_SHA=d676983b990e62b3a88d2a2cc928093db30f94de
+V674_EXECUTION_BOUNDARY=Research only. No dataset admission, strategy approval, Paper-order authorization, broker submission, or live trading is enabled or inferred.
+V674_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V674 family regressions, legacy-provider rejection, installer staging, compile and silent-install smoke.
+
+V674_FIXTURE_ALIGNMENT=Updated the autonomous Paper-cycle synthetic feed fixture from the retired V627 schema to EODHD V634 with explicit provider identity EODHD; the V627 rejection test remains in place.

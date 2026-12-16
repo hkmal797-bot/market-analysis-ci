@@ -1,4 +1,4 @@
-name: V673 New York DST session regressions, V672 session-window integrity and cross-platform regression
+name: V674 expanded strategy families, V673 DST integrity and cross-platform regression
 
 on:
   push:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   ubuntu-full-regression:
-    name: V673 exact source — Ubuntu full regression
+    name: V674 exact source — Ubuntu full regression
     continue-on-error: true # Linux is diagnostic-only; Windows contracts and installer remain the release gate.
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+          ref: d676983b990e62b3a88d2a2cc928093db30f94de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -36,7 +36,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db"
+          test "$actual" = "d676983b990e62b3a88d2a2cc928093db30f94de"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -47,12 +47,12 @@ jobs:
           node-version: "22"
       - name: Install pinned runtime dependencies
         run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
-      - name: Compile autonomous runtime and policy
+      - name: Compile V674 strategy engine, autonomous runtime and policy
         working-directory: private-source
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/alpaca_paper_execution_v626.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/paper_order_receipt_reconciliation_v655.py tools/paper_order_lifecycle_guard_v656.py tools/decision_feed_sanity_guard_v657.py tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/eodhd_session_completeness_v666.py tools/nasdaq_calendar_adapter_v667.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_trader_v632.py tools/paper_submission_authorization_v659.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py tools/paper_portfolio_containment_v653.py tools/paper_order_receipt_reconciliation_v655.py
+          python -m py_compile src/ma_engine/strategies.py src/ma_engine/backtest.py src/ma_engine/strategy_catalog.py src/ma_engine/strategy_signal.py src/ma_engine/strategy_research.py src/ma_engine/__init__.py tools/multi_symbol_portfolio_replay_v621.py tools/paper_trial_eligibility_v629.py tools/alpaca_paper_execution_v626.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/paper_order_receipt_reconciliation_v655.py tools/paper_order_lifecycle_guard_v656.py tools/decision_feed_sanity_guard_v657.py tools/regime_constrained_strategy_gate_v651.py tools/regime_protective_exit_v652.py tools/local_server.py tools/autonomous_paper_health_v648.py tools/eodhd_feed_quality_v647.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_supervisor_v642.py tools/autonomous_decision_policy_v643.py tools/autonomous_strategy_router_v644.py tools/adaptive_multi_symbol_strategy_selector_v624.py tools/adaptive_selection_cost_stress_v625.py tools/eodhd_decision_feed_contract_v649.py tools/eodhd_session_completeness_v666.py tools/nasdaq_calendar_adapter_v667.py tools/autonomous_paper_decision_cycle_v644.py tools/autonomous_paper_readiness_v640.py tools/paper_risk_contract_v645.py tools/autonomous_runtime_resilience_v646.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_trader_v632.py tools/paper_submission_authorization_v659.py tools/autonomous_paper_scheduler_v628.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py tools/paper_portfolio_containment_v653.py tools/paper_order_receipt_reconciliation_v655.py
       - name: Run focused V655 broker receipt, V654 health, and V653 portfolio regression suite
         working-directory: private-source
         env:
@@ -104,6 +104,7 @@ jobs:
               "test_autonomous_paper_decision_cycle_v631.py",
               "test_paper_submission_authorization_v659.py",
               "test_paper_submission_authorization_wiring_v660.py",
+              "test_expanded_strategy_families_v674.py",
           ]
           for pattern in patterns:
               print(f"\n=== {pattern} ===", flush=True)
@@ -132,7 +133,7 @@ jobs:
           node --check dashboard-system-center.html.js
 
   windows-installer:
-    name: V673 exact source — Windows contracts and installer smoke
+    name: V674 exact source — Windows contracts and installer smoke
     runs-on: windows-latest
     timeout-minutes: 35
     steps:
@@ -140,7 +141,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+          ref: d676983b990e62b3a88d2a2cc928093db30f94de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -150,7 +151,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "d676983b990e62b3a88d2a2cc928093db30f94de") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -209,7 +210,8 @@ jobs:
             "test_decision_feed_sanity_guard_v657.py",
             "test_autonomous_paper_decision_cycle_v631.py",
             "test_paper_submission_authorization_v659.py",
-            "test_paper_submission_authorization_wiring_v660.py"
+            "test_paper_submission_authorization_wiring_v660.py",
+            "test_expanded_strategy_families_v674.py"
           )
           foreach ($pattern in $patterns) {
             python -m unittest discover -s tests -p $pattern -v
@@ -218,7 +220,7 @@ jobs:
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
-      - name: Stage exact tracked V673 source
+      - name: Stage exact tracked V674 source
         working-directory: private-source
         shell: pwsh
         run: |
@@ -253,6 +255,7 @@ jobs:
             "package/docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md",
             "package/docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md",
             "package/docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md",
+            "package/docs/V674_EXPANDED_STRATEGY_FAMILIES.md",
             "package/docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "package/tools/autonomous_paper_decision_cycle_v644.py",
             "package/tools/paper_portfolio_containment_v653.py",
@@ -270,7 +273,19 @@ jobs:
             "package/tests/test_decision_feed_sanity_guard_v657.py",
             "package/tests/test_paper_order_receipt_reconciliation_v655.py",
             "package/tests/test_eodhd_decision_feed_contract_v649.py",
-              "test_eodhd_session_timezone_v673.py",
+            "package/tests/test_eodhd_session_timezone_v673.py",
+            "package/tests/test_expanded_strategy_families_v674.py",
+            "package/src/ma_engine/__init__.py",
+            "package/src/ma_engine/strategies.py",
+            "package/src/ma_engine/backtest.py",
+            "package/src/ma_engine/strategy_catalog.py",
+            "package/src/ma_engine/strategy_signal.py",
+            "package/src/ma_engine/strategy_research.py",
+            "package/tools/adaptive_multi_symbol_strategy_selector_v624.py",
+            "package/tools/multi_symbol_portfolio_replay_v621.py",
+            "package/tools/paper_trial_eligibility_v629.py",
+            "package/tools/regime_constrained_strategy_gate_v651.py",
+            "package/tests/test_paper_trial_eligibility_v629.py",
             "package/tools/autonomous_paper_readiness_v640.py",
             "package/tools/paper_risk_contract_v645.py",
             "package/tools/autonomous_runtime_resilience_v646.py",
@@ -281,28 +296,28 @@ jobs:
           foreach ($item in $required) {
             if (!(Test-Path $item)) { throw "Required V657 package file missing: $item" }
           }
-      - name: Compile Windows installer
+      - name: Compile V674 Windows installer
         working-directory: private-source
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
-          if ($LASTEXITCODE -ne 0) { throw "V658 installer compilation failed" }
+          if ($LASTEXITCODE -ne 0) { throw "V674 installer compilation failed" }
           $outputDir = "packaging\\windows\\Output"
           $builtInstallers = @(Get-ChildItem -Path $outputDir -Filter "*_Setup.exe" -File)
           if ($builtInstallers.Count -ne 1) { throw "Expected exactly one compiled installer, found $($builtInstallers.Count)" }
-          $targetInstaller = Join-Path (Get-Location) "MarketAnalysis_AI_V673_Setup.exe"
+          $targetInstaller = Join-Path (Get-Location) "MarketAnalysis_AI_V674_Setup.exe"
           Copy-Item -LiteralPath $builtInstallers[0].FullName -Destination $targetInstaller -Force
-          if (!(Test-Path -LiteralPath $targetInstaller)) { throw "V656 installer copy missing" }
+          if (!(Test-Path -LiteralPath $targetInstaller)) { throw "V674 installer copy missing" }
           $hash = (Get-FileHash -LiteralPath $targetInstaller -Algorithm SHA256).Hash
-          "$hash  MarketAnalysis_AI_V673_Setup.exe" | Set-Content "MarketAnalysis_AI_V673_Setup.exe.sha256"
+          "$hash  MarketAnalysis_AI_V674_Setup.exe" | Set-Content "MarketAnalysis_AI_V674_Setup.exe.sha256"
       - name: Silent install smoke test
         working-directory: private-source
         shell: pwsh
         run: |
-          $installer = (Resolve-Path "MarketAnalysis_AI_V673_Setup.exe").Path
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V671_Smoke"
+          $installer = (Resolve-Path "MarketAnalysis_AI_V674_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V674_Smoke"
           $install = Start-Process -FilePath $installer -ArgumentList @(
             "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
             "/DIR=$installRoot"
@@ -334,6 +349,7 @@ jobs:
             "docs/V671_CALENDAR_EVIDENCE_PAYLOAD_DIGEST.md",
             "docs/V672_NASDAQ_SESSION_WINDOW_INTEGRITY.md",
             "docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md",
+            "docs/V674_EXPANDED_STRATEGY_FAMILIES.md",
             "docs/V666_EODHD_SESSION_COMPLETENESS.md",
             "tools/autonomous_paper_decision_cycle_v644.py",
             "tools/paper_portfolio_containment_v653.py",
@@ -348,16 +364,28 @@ jobs:
             "tools/autonomous_runtime_resilience_v646.py",
             "apps/research-command-center/index.html",
             "apps/research-command-center/system-center.html",
+            "src/ma_engine/__init__.py",
+            "src/ma_engine/strategies.py",
+            "src/ma_engine/backtest.py",
+            "src/ma_engine/strategy_catalog.py",
+            "src/ma_engine/strategy_signal.py",
+            "src/ma_engine/strategy_research.py",
+            "tools/adaptive_multi_symbol_strategy_selector_v624.py",
+            "tools/multi_symbol_portfolio_replay_v621.py",
+            "tools/paper_trial_eligibility_v629.py",
+            "tools/regime_constrained_strategy_gate_v651.py",
+            "tests/test_expanded_strategy_families_v674.py",
+            "tests/test_paper_trial_eligibility_v629.py",
             "START_MARKETANALYSIS_AI_HIDDEN.vbs"
           )
           foreach ($relative in $required) {
             if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V657 file missing: $relative" }
           }
-      - name: Upload V673 Windows release artifact
+      - name: Upload V674 Windows release artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketAnalysis_AI_V673_Windows_Installer
+          name: MarketAnalysis_AI_V674_Windows_Installer
           path: |
-            private-source/MarketAnalysis_AI_V673_Setup.exe
-            private-source/MarketAnalysis_AI_V673_Setup.exe.sha256
+            private-source/MarketAnalysis_AI_V674_Setup.exe
+            private-source/MarketAnalysis_AI_V674_Setup.exe.sha256
           if-no-files-found: error
