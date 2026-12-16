@@ -1,6 +1,9 @@
 name: V616 transparent strategy diagnostics — exact private source
 
 on:
+  push:
+    branches:
+      - test/v616-diagnostics-exact-source-trigger
   pull_request:
     branches: [main]
 
@@ -13,7 +16,7 @@ concurrency:
 
 jobs:
   ubuntu-full-regression:
-    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V616_TRANSPARENT_DIAGNOSTICS]')
+    if: github.repository == 'hkmal797-bot/market-analysis-ci' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V616_TRANSPARENT_DIAGNOSTICS]')) || (github.event_name == 'push' && github.ref_name == 'test/v616-diagnostics-exact-source-trigger'))
     runs-on: ubuntu-latest
     timeout-minutes: 50
     steps:
@@ -52,7 +55,7 @@ jobs:
         run: python -m unittest discover -s tests -v
 
   windows-evaluator-contract:
-    if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V616_TRANSPARENT_DIAGNOSTICS]')
+    if: github.repository == 'hkmal797-bot/market-analysis-ci' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V616_TRANSPARENT_DIAGNOSTICS]')) || (github.event_name == 'push' && github.ref_name == 'test/v616-diagnostics-exact-source-trigger'))
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
