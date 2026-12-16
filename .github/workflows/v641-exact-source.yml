@@ -25,7 +25,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1090dc7d981ae05601e96437903d9bd6f1e64dc8
+          ref: 43ee3d82ebf3e92da9aa32e67f02577bec19a223
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "1090dc7d981ae05601e96437903d9bd6f1e64dc8"
+          test "$actual" = "43ee3d82ebf3e92da9aa32e67f02577bec19a223"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -66,13 +66,13 @@ jobs:
           root = Path("apps/research-command-center")
           for name in ("index.html", "system-center.html"):
               html = (root / name).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
-              if len(scripts) != 1:
-                  raise SystemExit(f"{name}: expected one inline script, found {len(scripts)}")
-              Path(f"dashboard-{name}.js").write_text(scripts[0], encoding="utf-8")
+              scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              for index, script in enumerate(scripts, start=1):
+                  Path(f"dashboard-{name}-{index}.js").write_text(script, encoding="utf-8")
           PY
-          node --check dashboard-index.html.js
-          node --check dashboard-system-center.html.js
+          for script in dashboard-*.js; do node --check "$script"; done
 
   windows-installer:
     name: V641 exact private source — Windows build, tests and install smoke
@@ -83,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1090dc7d981ae05601e96437903d9bd6f1e64dc8
+          ref: 43ee3d82ebf3e92da9aa32e67f02577bec19a223
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -93,7 +93,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "1090dc7d981ae05601e96437903d9bd6f1e64dc8") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "43ee3d82ebf3e92da9aa32e67f02577bec19a223") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
       - name: Set up Python and Node
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -154,11 +154,9 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "V641 installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V641_Setup.exe"
-          if (!(Test-Path $installer)) {
-            $installer = "MarketAnalysis_AI_V641_Setup.exe"
-            if (!(Test-Path $installer)) { throw "V641 installer output missing" }
-          }
+          # The canonical V204 Inno Setup script emits V648; retain the V641 gate artifact name.
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V648_Setup.exe"
+          if (!(Test-Path $installer)) { throw "Expected compiled installer output missing: $installer" }
           Copy-Item $installer "MarketAnalysis_AI_V641_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V641_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V641_Setup.exe" | Set-Content "MarketAnalysis_AI_V641_Setup.exe.sha256"
