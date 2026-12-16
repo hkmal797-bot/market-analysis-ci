@@ -1,4 +1,5 @@
 name: V616 transparent strategy diagnostics — exact private source
+# Trigger registered in public main; validates immutable private SHA 78fe518d4f374542dedb70252965810af7e6fd96.
 
 on:
   pull_request:
