@@ -25,10 +25,10 @@ jobs:
         include:
           - os: ubuntu-latest
             source_label: PR-791-head
-            source_sha: 3f1d876aea81fa925765c41ea1f9b232fec3477e
+            source_sha: 3074fa16e09b1d31047d09ca7c42e10f1b8f6c51
           - os: windows-latest
             source_label: PR-791-head
-            source_sha: 3f1d876aea81fa925765c41ea1f9b232fec3477e
+            source_sha: 3074fa16e09b1d31047d09ca7c42e10f1b8f6c51
           - os: ubuntu-latest
             source_label: main-base
             source_sha: 395a9edfdfbd764aa1be14c27e35318e6fb2d5c7
