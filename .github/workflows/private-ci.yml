@@ -1932,7 +1932,7 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import re
-          for name in ("index.html", "system-center.html"):
+          for name in ("index.html", "system-center.html", "strategy-library.html", "research-intelligence.html"):
               path = Path("apps/research-command-center") / name
               html = path.read_text(encoding="utf-8")
               scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
