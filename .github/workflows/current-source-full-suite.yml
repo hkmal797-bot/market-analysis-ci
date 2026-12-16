@@ -97,3 +97,97 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -v
+
+  windows-full-regression:
+    name: Windows — all repository tests against exact private source
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify immutable private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+
+      - name: Compile complete production source
+        working-directory: private-source
+        run: python -m compileall -q src tools scripts
+
+      - name: Verify EODHD-only and paper-only safety boundaries
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          server = Path("tools/local_server.py").read_text(encoding="utf-8")
+          entitlement = Path("tools/eodhd_realtime_entitlement_v638.py").read_text(encoding="utf-8")
+          readiness = Path("tools/autonomous_paper_readiness_v640.py").read_text(encoding="utf-8")
+          decision = Path("tools/autonomous_paper_decision_cycle_v644.py").read_text(encoding="utf-8")
+          adapter = Path("tools/alpaca_paper_execution_v626.py").read_text(encoding="utf-8")
+          assert 'selected_market_data_provider_v636 = "EODHD"' in server
+          assert "PROVIDER_RETIRED_EODHD_ONLY" in server
+          assert "TwelveDataResearchPipelineV611" not in server
+          assert "EODHD_REALTIME_ENTITLEMENT_V638" in entitlement
+          assert "EODHD_WEBSOCKET_NOT_INCLUDED" in readiness
+          assert "EODHD_WEBSOCKET_ENTITLEMENT_UNVERIFIED" in readiness
+          assert "live_trading_enabled" in readiness and "live_trading_enabled" in decision
+          assert 'PAPER_API_BASE = "https://paper-api.alpaca.markets"' in adapter
+          assert "https://api.alpaca.markets" not in adapter
+          print("PASS: EODHD-only runtime, fail-closed entitlement and Alpaca paper-only endpoint")
+          '@ | Set-Content -Encoding utf8 verify_boundaries.py
+          python verify_boundaries.py
+
+      - name: Count discovered test modules
+        working-directory: private-source
+        run: |
+          python -c "from pathlib import Path; files=list(Path('tests').glob('test*.py')); print(f'DISCOVERED_TEST_MODULES={len(files)}'); assert files"
+
+      - name: Confirm isolated Windows regression runner
+        if: runner.os == 'Windows'
+        run: python -c "import subprocess; assert hasattr(subprocess, 'CREATE_NEW_PROCESS_GROUP'); print('WINDOWS_PROCESS_GROUP_ISOLATION=AVAILABLE')"
+
+      - name: Run the complete repository regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        # Run the suite in a dedicated Windows process group to isolate
+        # runner console control events without skipping any tests.
+        shell: pwsh
+        run: |
+          @'
+          import subprocess
+          import sys
+
+          command = [
+              sys.executable, "-m", "unittest",
+              "discover", "-s", "tests", "-v",
+          ]
+          process = subprocess.Popen(
+              command,
+              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+          )
+          raise SystemExit(process.wait())
+          '@ | Set-Content -Encoding utf8 run_full_suite.py
+          python run_full_suite.py
+
