@@ -91,6 +91,10 @@ jobs:
               raise SystemExit("No test modules discovered")
           PY
 
+      - name: Confirm isolated Windows regression runner
+        if: runner.os == 'Windows'
+        run: python -c "import subprocess; assert hasattr(subprocess, 'CREATE_NEW_PROCESS_GROUP'); print('WINDOWS_PROCESS_GROUP_ISOLATION=AVAILABLE')"
+
       - name: Run the complete repository regression suite
         working-directory: private-source
         env:
