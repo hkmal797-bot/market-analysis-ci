@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 64ce0ea36df7a7c9bb7498127b8f6b93f18cf814
+          ref: 85e06ff4171bdda6e69708999a8f14933ac207e9
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "64ce0ea36df7a7c9bb7498127b8f6b93f18cf814") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "85e06ff4171bdda6e69708999a8f14933ac207e9") { throw "Private source SHA mismatch: $actual" }
           Write-Host "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -61,8 +61,32 @@ jobs:
           $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v204-source.tar"
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
+          foreach ($directory in @("docs", "tests", ".github")) {
+            $target = Join-Path "package" $directory
+            if (Test-Path -LiteralPath $target) {
+              Remove-Item -LiteralPath $target -Recurse -Force
+            }
+          }
+          Get-ChildItem -LiteralPath "package" -Recurse -File |
+            Where-Object { $_.Name -like "twelve*.py" } |
+            Remove-Item -Force
+          $retiredOrDevelopmentFiles = @(
+            Get-ChildItem -LiteralPath "package" -Recurse -File |
+              Where-Object {
+                $_.Name -like "twelve*.py" -or
+                $_.FullName -match "[\\/](docs|tests|\\.github)[\\/]"
+              }
+          )
+          if ($retiredOrDevelopmentFiles.Count -gt 0) {
+            throw "Package contains excluded development or retired-provider files: $($retiredOrDevelopmentFiles.FullName -join ', ')"
+          }
           if (!(Test-Path "package/START_MARKETANALYSIS_AI_HIDDEN.vbs")) { throw "Hidden launcher missing" }
           if (!(Test-Path "package/tools/local_server.py")) { throw "Local runtime missing" }
+          if (!(Test-Path "package/tools/eodhd_connection_check_v637.py")) { throw "EODHD runtime adapter missing" }
+          if (!(Test-Path "package/apps/research-command-center/index.html")) { throw "Research dashboard missing" }
+          Write-Host "PACKAGE_SCOPE=RUNTIME_ONLY"
+          Write-Host "RETIRED_TWELVE_DATA_ADAPTERS=EXCLUDED"
+          Write-Host "DEVELOPMENT_DOCS_TESTS_CI=EXCLUDED"
       - name: Compile Windows installer
         working-directory: private-source
         shell: pwsh
@@ -88,7 +112,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 64ce0ea36df7a7c9bb7498127b8f6b93f18cf814
+          ref: 85e06ff4171bdda6e69708999a8f14933ac207e9
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -98,7 +122,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "64ce0ea36df7a7c9bb7498127b8f6b93f18cf814"
+          test "$actual" = "85e06ff4171bdda6e69708999a8f14933ac207e9"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -146,7 +170,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 64ce0ea36df7a7c9bb7498127b8f6b93f18cf814
+          ref: 85e06ff4171bdda6e69708999a8f14933ac207e9
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -156,7 +180,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "64ce0ea36df7a7c9bb7498127b8f6b93f18cf814"
+          test "$actual" = "85e06ff4171bdda6e69708999a8f14933ac207e9"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
