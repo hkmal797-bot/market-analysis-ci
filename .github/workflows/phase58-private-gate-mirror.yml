@@ -7,7 +7,6 @@ on:
     paths:
       - ".github/workflows/phase58-private-gate-mirror.yml"
   push:
-    branches: [main]
     paths:
       - ".github/workflows/phase58-private-gate-mirror.yml"
 
