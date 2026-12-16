@@ -66,7 +66,7 @@ jobs:
           root = Path("apps/research-command-center")
           for name in ("index.html", "system-center.html"):
               html = (root / name).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
               if not scripts:
                   raise SystemExit(f"{name}: no inline JavaScript found")
               for index, script in enumerate(scripts, start=1):
