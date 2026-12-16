@@ -1,5 +1,5 @@
-name: Phase 57 full-suite failure fingerprint
-# Re-run marker: validates the latest private PR head and tightened unittest-only diagnostics.
+name: Phase 57 exact-source full-suite gate and baseline diagnostic
+# The candidate source is a blocking cross-platform gate; the old main base is a non-blocking diagnostic comparator.
 
 on:
   workflow_dispatch:
@@ -20,6 +20,8 @@ jobs:
     name: Full repository suite — ${{ matrix.source_label }} — ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
+    # Historical main-base failures are reported for context, but only the exact PR head blocks acceptance.
+    continue-on-error: ${{ matrix.source_label == 'main-base' }}
     strategy:
       fail-fast: false
       matrix:
@@ -149,6 +151,7 @@ jobs:
               "",
               f"- Runner: {os.environ.get('RUNNER_OS', 'unknown')}",
               f"- Source: {os.environ['SOURCE_LABEL']} ({os.environ['SOURCE_SHA']})",
+              f"- Validation role: {'non-blocking historical baseline (diagnostic only)' if os.environ['SOURCE_LABEL'] == 'main-base' else 'blocking PR candidate gate'}",
               f"- Test summary: {run_summary}",
               f"- Failed/error test cases: {len(failures)}",
               f"- Exception classes: {', '.join(unique_types) if unique_types else 'none captured'}",
