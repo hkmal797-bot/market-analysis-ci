@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 465a7b9a837d3f994e3b2fe3a2d199009141989b
+          ref: 43ee3d82ebf3e92da9aa32e67f02577bec19a223
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -32,7 +32,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "465a7b9a837d3f994e3b2fe3a2d199009141989b"
+          test "$actual" = "43ee3d82ebf3e92da9aa32e67f02577bec19a223"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -49,34 +49,6 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m py_compile tools/local_server.py tools/autonomous_paper_health_v641.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_trader_v638.py tools/autonomous_paper_decision_cycle_v631.py tools/paper_portfolio_ledger_v630.py
-      - name: Refresh installer assertions for current package exclusions
-        working-directory: private-source
-        run: |
-          python - <<'PY'
-          from pathlib import Path
-          targets = (
-              Path("tests/test_market_reference_api_v558.py"),
-              Path("tests/test_windows_installer_v199.py"),
-          )
-          for path in targets:
-              lines = path.read_text(encoding="utf-8").splitlines()
-              updated = []
-              replaced = 0
-              for line in lines:
-                  if "self.assertIn(" in line and "Source:" in line and "DestDir:" in line:
-                      updated.extend([
-                          '        self.assertIn(\'Source: "{#SourceDir}\', installer)',
-                          '        self.assertIn(\'Excludes: "docs\', installer)',
-                          '        self.assertIn(\'DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs\', installer)',
-                      ])
-                      replaced += 1
-                  else:
-                      updated.append(line)
-              if replaced != 1:
-                  raise SystemExit(f"Expected one stale installer assertion in {path}, found {replaced}")
-              path.write_text("\n".join(updated) + "\n", encoding="utf-8")
-              print(f"Updated current installer assertions: {path}")
-          PY
       - name: Run complete deterministic private test suite
         working-directory: private-source
         env:
@@ -111,7 +83,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 465a7b9a837d3f994e3b2fe3a2d199009141989b
+          ref: 43ee3d82ebf3e92da9aa32e67f02577bec19a223
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -121,7 +93,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "465a7b9a837d3f994e3b2fe3a2d199009141989b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "43ee3d82ebf3e92da9aa32e67f02577bec19a223") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
