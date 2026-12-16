@@ -1,0 +1,214 @@
+name: Phase 58 private PR integration gate mirror
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase58-private-gate-mirror.yml"
+  push:
+    paths:
+      - ".github/workflows/phase58-private-gate-mirror.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-installer:
+    name: Windows installer V204 — exact private source
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact private PR source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 64ce0ea36df7a7c9bb7498127b8f6b93f18cf814
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source pin
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "64ce0ea36df7a7c9bb7498127b8f6b93f18cf814") { throw "Private source SHA mismatch: $actual" }
+          Write-Host "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Validate installer and current dashboard contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_windows_installer_v204.py" -v
+          python -m unittest discover -s tests -p "test_v591_emerald_market_motion.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py" -v
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact tracked source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v204-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          if (!(Test-Path "package/START_MARKETANALYSIS_AI_HIDDEN.vbs")) { throw "Hidden launcher missing" }
+          if (!(Test-Path "package/tools/local_server.py")) { throw "Local runtime missing" }
+      - name: Compile Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed: $LASTEXITCODE" }
+          if (!(Test-Path "packaging\windows\MarketAnalysis_AI_V648_Setup.exe")) { throw "Compiled V204 installer output missing" }
+          Write-Host "INSTALLER_BUILD=PASS"
+
+  local-runtime:
+    name: Local runtime integration — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact private PR source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 64ce0ea36df7a7c9bb7498127b8f6b93f18cf814
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source pin
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "64ce0ea36df7a7c9bb7498127b8f6b93f18cf814"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile local runtime modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/launch_local.py tools/local_server.py tools/local_server_payloads.py tools/local_server_provider_checks.py tools/local_server_resources.py tools/local_server_diagnostics.py tools/local_persistence.py tools/research_archive.py tools/research_sessions.py tools/automatic_strategy_supervisor_v177.py tools/autonomous_paper_trader_v632.py src/ma_engine/runtime.py src/ma_engine/strategies.py src/ma_engine/strategy_catalog.py
+      - name: Run current local runtime and safety contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: bash
+        run: |
+          set -e
+          python -m unittest discover -s tests -p "test_local_launcher_v1.py" -v
+          python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
+          python -m unittest discover -s tests -p "test_local_server_provider_checks.py" -v
+          python -m unittest discover -s tests -p "test_local_server_diagnostics.py" -v
+          python -m unittest discover -s tests -p "test_local_server_resources.py" -v
+          python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_connection_check_v637.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
+          python -m unittest discover -s tests -p "test_alpaca_paper_probe_cache_v813_v820.py" -v
+          python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v644.py" -v
+          python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py" -v
+          python -m unittest discover -s tests -p "test_paper_submission_authorization_v659.py" -v
+          python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+
+  strategy-lab:
+    name: Strategy Lab and dashboard integration — Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout exact private PR source
+        uses: actions/checkout@v4
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 64ce0ea36df7a7c9bb7498127b8f6b93f18cf814
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source pin
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "64ce0ea36df7a7c9bb7498127b8f6b93f18cf814"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile strategy research modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/marketanalysis_ai/strategy_language_v1.py src/marketanalysis_ai/strategy_intelligence_lab_v1.py src/marketanalysis_ai/strategy_robustness_audit_v1.py src/marketanalysis_ai/strategy_walk_forward_audit_v1.py src/marketanalysis_ai/strategy_research_evidence_scorecard_v1.py scripts/run_strategy_intelligence_lab_v1.py tools/strategy_lab_runtime_v1.py tools/automatic_strategy_supervisor_v177.py src/ma_engine/regime.py src/ma_engine/strategies.py src/ma_engine/strategy_catalog.py
+      - name: Run strategy lab, selection and dashboard tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: bash
+        run: |
+          set -e
+          python -m unittest discover -s tests -p "test_strategy_intelligence_lab_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_lab_runtime_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_robustness_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_walk_forward_audit_v1.py" -v
+          python -m unittest discover -s tests -p "test_strategy_research_evidence_scorecard_v1.py" -v
+          python -m unittest discover -s tests -p "test_research_dashboard_visual_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_credential_vault_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_data_service_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_review_v1.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_supervisor_service_v180.py" -v
+          python -m unittest discover -s tests -p "test_synthetic_research_dashboard_v1.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_data_quality_dashboard_v341.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_freshness_dashboard_v343.py" -v
+          python -m unittest discover -s tests -p "test_regime_evidence_v331.py" -v
+          python -m unittest discover -s tests -p "test_regime_conditioned_strategy_selection_v332.py" -v
+      - name: Parse dashboard JavaScript and verify research-only boundary
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("apps/research-command-center/automatic-supervisor-v177.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.DOTALL)
+          assert len(scripts) == 1
+          Path("/tmp/marketanalysis-dashboard.js").write_text(scripts[0], encoding="utf-8")
+          assert 'id="strategy-lab"' in html
+          assert "Synthetic research only" in html
+          print("STRATEGY_LAB_DASHBOARD_BOUNDARY=PASS")
+          PY
+          node --check /tmp/marketanalysis-dashboard.js
