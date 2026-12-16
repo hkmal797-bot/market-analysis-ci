@@ -1,6 +1,11 @@
 name: Current private source — strategy health and research governance
 
 on:
+  push:
+    branches: [validation/current-source-strategy-health-governance]
+    paths:
+      - "validation/current-source-strategy-health-governance.txt"
+      - ".github/workflows/current-source-strategy-health-governance.yml"
   pull_request:
     branches: [main]
     paths:
