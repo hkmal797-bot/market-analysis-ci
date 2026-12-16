@@ -1,0 +1,3 @@
+Exact private source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+Scope: enforce EODHD-only runtime policy, retired legacy provider routes, explicit account entitlement semantics, and no inferred WebSocket access.
+No live orders or paper-order submission are enabled by this validation.
