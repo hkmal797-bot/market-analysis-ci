@@ -72,7 +72,7 @@ jobs:
               for index, script in enumerate(scripts, start=1):
                   Path(f"dashboard-{name}-{index}.js").write_text(script, encoding="utf-8")
           PY
-          Get-ChildItem dashboard-*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          for script in dashboard-*.js; do node --check "$script"; done
 
   windows-installer:
     name: V641 exact private source — Windows build, tests and install smoke
