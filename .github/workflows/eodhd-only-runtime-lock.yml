@@ -1,0 +1,123 @@
+name: EODHD-only runtime lock — retired-provider and entitlement contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/eodhd-only-runtime-lock.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/eodhd-only-runtime-lock.txt"
+      - ".github/workflows/eodhd-only-runtime-lock.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-eodhd-runtime-contracts:
+    name: Ubuntu — EODHD-only runtime and retired-provider contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile EODHD-only policy and entitlement modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m py_compile tools/local_server.py tools/provider_runtime_policy_v740.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_account_capability_v764.py tools/eodhd_account_probe_cache_v772.py
+      - name: Verify EODHD-only provider lock and retired route hard-off
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_provider_runtime_policy_v733_v740.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_retirement_http_v773_v780.py" -v
+          python -m unittest discover -s tests -p "test_legacy_twelvedata_read_source_v789_v796.py" -v
+      - name: Verify EODHD account, entitlement and probe-cache boundaries
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_eodhd_realtime_entitlement_v638.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_capability_http_v757_v764.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_probe_cache_v765_v772.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_account_probe_http_v765_v772.py" -v
+
+  windows-eodhd-runtime-contracts:
+    name: Windows — EODHD-only runtime and retired-provider contracts
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile EODHD-only policy and entitlement modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m py_compile tools/local_server.py tools/provider_runtime_policy_v740.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_account_capability_v764.py tools/eodhd_account_probe_cache_v772.py
+      - name: Run provider retirement and EODHD entitlement contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $tests = @(
+            "test_provider_runtime_policy_v733_v740.py",
+            "test_twelvedata_retirement_http_v773_v780.py",
+            "test_legacy_twelvedata_read_source_v789_v796.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_eodhd_account_capability_v757_v764.py",
+            "test_eodhd_account_capability_http_v757_v764.py",
+            "test_eodhd_account_probe_cache_v765_v772.py",
+            "test_eodhd_account_probe_http_v765_v772.py"
+          )
+          foreach ($pattern in $tests) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
