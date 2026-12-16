@@ -108,7 +108,7 @@ jobs:
               match = re.match(r"^(FAIL|ERROR):\s+(.+?)\s+\(([^()]+)\)(?:\s+\(.*\))?$", line)
               if not match:
                   continue
-              kind, name = match.groups()
+              kind, name, _test_class = match.groups()
               next_trace = next(
                   (i for i in range(index + 1, min(len(lines), index + 60))
                    if "Traceback (most recent call last)" in lines[i]),
