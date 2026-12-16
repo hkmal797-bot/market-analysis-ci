@@ -55,6 +55,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_provider_runtime_policy_v733_v740.py" -v
           python -m unittest discover -s tests -p "test_twelvedata_retirement_http_v773_v780.py" -v
+          python -m unittest discover -s tests -p "test_twelvedata_readiness_ui_v609.py" -v
           python -m unittest discover -s tests -p "test_legacy_twelvedata_read_source_v789_v796.py" -v
       - name: Verify EODHD account, entitlement and probe-cache boundaries
         working-directory: private-source
@@ -110,6 +111,7 @@ jobs:
           $tests = @(
             "test_provider_runtime_policy_v733_v740.py",
             "test_twelvedata_retirement_http_v773_v780.py",
+            "test_twelvedata_readiness_ui_v609.py",
             "test_legacy_twelvedata_read_source_v789_v796.py",
             "test_eodhd_realtime_entitlement_v638.py",
             "test_eodhd_account_capability_v757_v764.py",
