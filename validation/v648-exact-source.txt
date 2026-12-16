@@ -114,3 +114,75 @@ V673_NEW_YORK_DST_SESSION_REGRESSIONS=Added a dedicated deterministic test suite
 V673_TESTS=tests/test_eodhd_session_timezone_v673.py
 V673_DOCUMENTATION=docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md
 V673_PRIVATE_SOURCE_SHA=49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+
+V673_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute the pinned V673 private source on this review event, including DST transition contracts on Windows and Ubuntu.
+
+
+V674_EXPANDED_STRATEGY_FAMILIES=Introduces three distinct deterministic close-based strategy implementations: BollingerBandStrategy (prior-window volatility bands), DonchianBreakoutStrategy (prior-close-channel breakout), and RsiReversionStrategy (simple-average RSI oversold/recovery). These implementations are integrated into the immutable reviewed catalogue, signal dispatch, backtest, train/holdout research, multi-symbol replay history gates, candidate reconstruction, and conservative regime-family gate.
+V674_CATALOGUE=First-party internal catalogue grows from 9 to 27 unique reviewed candidates across 6 implemented strategy classes: Momentum, Moving Average Cross, Mean Reversion, Bollinger Bands, Donchian Breakout and RSI Reversion. Candidate count is not proof of profitability or promotion.
+V674_TESTS=tests/test_expanded_strategy_families_v674.py plus expanded tests/test_paper_trial_eligibility_v629.py; covers signal rules, backtest integration, history guards, catalogue fingerprint round-trip, regime compatibility, invalid parameters, 27-entry catalogue and provider-boundary rejection.
+V674_PROVIDER_BOUNDARY=Paper-trial eligibility accepts only EODHD V634 live-feed schema with provider identity EODHD. The legacy V627 provider schema is rejected; Twelve Data is not restored to the runtime path.
+V674_DOCUMENTATION=docs/V674_EXPANDED_STRATEGY_FAMILIES.md
+V674_PRIVATE_SOURCE_SHA=d676983b990e62b3a88d2a2cc928093db30f94de
+V674_EXECUTION_BOUNDARY=Research only. No dataset admission, strategy approval, Paper-order authorization, broker submission, or live trading is enabled or inferred.
+V674_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V674 family regressions, legacy-provider rejection, installer staging, compile and silent-install smoke.
+
+V674_FIXTURE_ALIGNMENT=Updated the autonomous Paper-cycle synthetic feed fixture from the retired V627 schema to EODHD V634 with explicit provider identity EODHD; the V627 rejection test remains in place.
+
+
+V675_RESEARCH_BOUNDARY=Strategy research now supplies a read-only training-tail warm-up to the holdout so indicator windows do not reset at the split. Warm-up observations cannot produce holdout orders, fills, or performance observations.
+V675_PARTITION_LIQUIDATION=Training and holdout research backtests explicitly liquidate any remaining long position at the final observed close, passing the exit through the same fee/slippage simulator. Direct run_backtest callers retain liquidate_at_end=False by default.
+V675_VALIDATION=tests/test_research_boundary_and_liquidation_v675.py verifies causal warm-up, no warm-up trading, holdout lookback continuity, closed positions, round-trip accounting, and exit costs.
+V675_DOCUMENTATION=docs/V675_RESEARCH_BOUNDARY_AND_LIQUIDATION.md
+V675_PRIVATE_SOURCE_SHA=c52ed997b60d94e49e5ae5af24c284fa7ff834d5
+V675_EXECUTION_BOUNDARY=Research-only accounting improvement. No live data entitlement, dataset admission, Paper authorization, broker submission, or live trading is enabled.
+V675_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V675 research boundary regressions and Windows installer/silent-install validation.
+
+
+V676_EXECUTION_TIMING=Adds explicit same_close and next_close execution timing modes. A next_close order generated from one completed observation can only fill at the following observation close; a final-observation signal is discarded when no subsequent observation exists.
+V676_RESEARCH_DEFAULT=Strategy research uses next_close for both training and holdout, while retaining V675 causal warm-up and forced end-of-partition liquidation. Direct run_backtest remains backward-compatible with same_close by default.
+V676_TESTS=tests/test_next_observation_execution_v676.py verifies next-observation fills, terminal signal discard, research timing, holdout warm-up continuity, and invalid execution timing rejection.
+V676_DOCUMENTATION=docs/V676_NEXT_OBSERVATION_EXECUTION.md
+V676_PRIVATE_SOURCE_SHA=97712715f9d2148a1d91c0af8d6f36d00aac24e8
+V676_EXECUTION_LIMITS=Next-close simulation is not a broker emulator and does not model spreads, liquidity, partial fills, queues, market impact, or venue latency. Paper and live trading permissions remain unchanged.
+V676_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute immutable V676 source on Ubuntu and Windows, including V675 and V676 regression tests and Windows installer/silent-install validation.
+
+
+V677_SPREAD_AWARE_COSTS=Added explicit half_spread_rate assumptions applied adversely to buys and sells, combined with slippage before fees. This is a configurable cost scenario, not a measured bid/ask spread.
+V677_HOLDOUT_CAUSALITY=Fixed a V676 integration gap: strategy-research holdout now explicitly uses next_close, matching training.
+V677_TESTS=tests/test_spread_aware_causal_validation_v677.py verifies adverse two-sided spread, fees, zero-spread compatibility, research propagation, next-close holdout parity, and invalid-rate rejection.
+V677_DOCUMENTATION=docs/V677_SPREAD_AWARE_CAUSAL_VALIDATION.md
+V677_PRIVATE_SOURCE_SHA=6ae4d752a760ee30d40e323a5f41676c14f628c0
+V677_EXACT_SOURCE_CROSS_PLATFORM_TRIGGER=Execute this immutable private source on Ubuntu and Windows, including V675/V676/V677 regression tests, Windows installer staging, compilation and silent-install smoke.
+V677_SAFETY=EODHD only; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading disabled.
+
+V677_PREFLIGHT_FIX=Validate the global slippage and half-spread assumptions before per-candidate exception isolation, preventing invalid configuration from being swallowed as candidate-level rejection.
+
+
+V678_PORTFOLIO_SPREAD_COSTS=Extends the adverse half_spread_rate scenario to multi-asset portfolio BUY/SELL ledger fills and share affordability.
+V678_WALK_FORWARD_AND_HOLDOUT=Propagates the same spread assumption through portfolio walk-forward training/validation and independent final holdout; validates global cost settings before candidate-level error isolation.
+V678_AUDIT=Audited runtime entry points store the half_spread_rate assumption in audit receipts.
+V678_TESTS=tests/test_portfolio_spread_aware_v678.py plus existing portfolio backtest, walk-forward and final-holdout regressions.
+V678_DOCUMENTATION=docs/V678_PORTFOLIO_SPREAD_COST_PARITY.md
+V678_PRIVATE_SOURCE_SHA=d5228dcbd981220bbeef22b37954de52066f8c4b
+V678_SAFETY=Spread is a scenario assumption, not an observed quote. EODHD only; no entitlement inferred; Paper-order authorization and live trading remain disabled.
+
+
+V679_NEXT_FRAME_EXECUTION=Adds same_frame/next_frame modes to the multi-asset portfolio backtest. Direct calls retain same_frame compatibility; walk-forward and final holdout default to next_frame.
+V679_FINAL_SIGNAL=Signals from the final observed frame are explicitly rejected as NO_NEXT_FRAME_TO_EXECUTE rather than filled at their signal price.
+V679_SPREAD_PARITY=Existing V678 adverse half_spread_rate assumptions are charged at the actual next-frame fill price.
+V679_TESTS=tests/test_next_frame_portfolio_execution_v679.py validates next-frame buy/sell prices, spread at fill, final-frame signal discard, same-frame compatibility and research defaults.
+V679_DOCUMENTATION=docs/V679_NEXT_FRAME_PORTFOLIO_EXECUTION.md
+V679_PRIVATE_SOURCE_SHA=e833f479f8a5a3175edd78896460858a0bf136b0
+V679_SAFETY=Close-based research simulation only. EODHD sole provider; no subscription or WebSocket entitlement inferred; Paper-order authorization and live trading remain disabled.
+
+V679_V678_COMPATIBILITY_FIX=V678 spread-only regression explicitly selects same_frame when validating the legacy cost scenario; V679 next_frame behavior remains covered separately by the new causal portfolio tests.
+
+
+V680_PORTFOLIO_HISTORY=Adds optional warmup_frames to portfolio backtests. Warm-up frames seed only each strategy's lookback state and never produce signals, fills, equity points or performance.
+V680_BOUNDARY_CONTINUITY=Walk-forward training and validation and the independent final holdout receive the appropriate prior bars; reports and audit receipts expose actual warm-up frame counts.
+V680_FAMILY_COVERAGE=Portfolio history gating now supports Threshold, Moving Average Cross, Momentum, Mean Reversion, Bollinger Bands, Donchian Breakout and RSI Reversion.
+V680_TESTS=tests/test_portfolio_warmup_and_strategy_families_v680.py validates indicator-only warm-up, strict IDs/time/universe, family coverage, walk-forward/final-holdout continuity and runtime audit.
+V680_DOCUMENTATION=docs/V680_PORTFOLIO_WARMUP_AND_STRATEGY_FAMILIES.md
+V680_PRIVATE_SOURCE_SHA=80bd5aaa0c1e34a83138d82cf52b0bca296ba5cb
+V680_SAFETY=EODHD sole provider; no subscription or WebSocket entitlement assumed; Paper-order authorization and live trading disabled.
