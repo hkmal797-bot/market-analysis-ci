@@ -1,0 +1,9 @@
+Exact private source under test: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+
+Purpose: cross-platform validation of the integrated strategy-health, observed-outcome, strategy-diversity, V178 competition, V179 decay-monitor, multi-symbol supervisor, portfolio-research, and import-boundary contracts.
+
+Platforms: Ubuntu and Windows, Python 3.13.
+
+Provider boundary: EODHD is the sole accepted market-data provider. Test fixtures and mocked data only; no credentials or external provider calls.
+
+Execution boundary: research and review only. No broker submission, paper-order authorization, live order authorization, or automatic strategy promotion.
