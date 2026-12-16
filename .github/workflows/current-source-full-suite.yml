@@ -96,7 +96,26 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -v
+        # Run the suite in a dedicated Windows process group. This prevents
+        # console control events from the runner shell from interrupting the
+        # lock-recovery tests or their child processes; every test still runs.
+        shell: pwsh
+        run: |
+          @'
+          import subprocess
+          import sys
+
+          command = [
+              sys.executable, "-m", "unittest",
+              "discover", "-s", "tests", "-v",
+          ]
+          process = subprocess.Popen(
+              command,
+              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+          )
+          raise SystemExit(process.wait())
+          '@ | Set-Content -Encoding utf8 run_full_suite.py
+          python run_full_suite.py
 
   windows-full-regression:
     name: Windows — all repository tests against exact private source
