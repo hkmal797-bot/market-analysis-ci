@@ -1,5 +1,5 @@
 Exact-source validation request for private PR #753.
-Private source SHA: 64a8930f872bd444becd7f2b275601c0700f12be
+Private source SHA: cf19e59283033c34bd955276d1eee0b68bf2fd60
 This file exists only to trigger the read-only public CI workflow.
 No paper orders or live trading are authorized.
 Re-run V641 against the restored current-main integration tree.
