@@ -1,0 +1,3 @@
+Exact private source: hkmal797-bot/market-analysis-system@5c9df38ca9fb3695546beaf4ddcf99e3a9c26650
+Required base ancestry: fd9e740155640ff7b013feaefd614a996501e553
+Scope: V861–V868 family-level shadow coverage integrity, descriptive only.
