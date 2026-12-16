@@ -1,0 +1,95 @@
+name: Phase 52 effective behavioural diversity and redundancy index
+
+on:
+  pull_request:
+    branches: [architecture-review-phase51-cross-dataset-diversity-ci]
+  push:
+    branches: [architecture-review-phase52-effective-behavioral-diversity-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  focused-regression:
+    name: Phase 52 — ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout exact private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: bd0dfeeb2803c56f780664c8d00afb86293ac2b1
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "bd0dfeeb2803c56f780664c8d00afb86293ac2b1"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile effective diversity, archive projection, server and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/strategy_diversity_v1.py tools/approved_library_evaluation_v56.py tools/strategy_diversity_observatory_v50.py tools/automatic_strategy_competition_v178.py tools/local_server.py tests/test_strategy_diversity_v1.py tests/test_approved_library_evaluation_v56.py tests/test_strategy_diversity_observatory_v50.py tests/test_strategy_diversity_competition_v49.py tests/test_automatic_strategy_competition_v178.py tests/test_multi_symbol_research_supervisor_v1.py tests/test_local_server_payloads.py tests/test_local_server_history_runs_payloads.py tests/test_approved_strategy_library_http_v55.py
+      - name: Run phase 52 exact-distinct and evidence-coverage contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_diversity_v1.py" -v
+      - name: Run V56 full and multi-family effective diversity archive tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_approved_library_evaluation_v56.py" -v
+      - name: Run phase 50 and 51 archive observatory integrity and metrics
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_strategy_diversity_observatory_v50.py" -v
+      - name: Run competition passthrough and V178 archive regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_diversity_competition_v49.py" -v
+          python -m unittest discover -s tests -p "test_automatic_strategy_competition_v178.py" -v
+          python -m unittest discover -s tests -p "test_multi_symbol_research_supervisor_v1.py" -v
+      - name: Run local server, Strategy Library and archive HTTP contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_approved_strategy_library_http_v55.py" -v
+          python -m unittest discover -s tests -p "test_local_server_payloads.py" -v
+          python -m unittest discover -s tests -p "test_local_server_history_runs_payloads.py" -v
+      - name: Run strategy family, approval governance and performance regressions
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_strategy_library_v7.py" -v
+          python -m unittest discover -s tests -p "test_approved_strategy_library_v55.py" -v
+          python -m unittest discover -s tests -p "test_strategy_candidate_grid_v681.py" -v
+          python -m unittest discover -s tests -p "test_strategy_performance_monitor_v179.py" -v
