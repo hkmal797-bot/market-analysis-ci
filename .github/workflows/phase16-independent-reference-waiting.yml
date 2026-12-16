@@ -1,0 +1,96 @@
+name: Phase 16 — independent reference waiting payload (exact private source)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "validation/phase16-independent-reference-waiting.txt"
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/phase16-independent-reference-waiting.txt"
+      - ".github/workflows/phase16-independent-reference-waiting.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-full-regression:
+    name: Ubuntu — exact private source full regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout exact private phase 16 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9c3663a151de62973f791ad5cd649f3b4d0e28b3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact source and phase stack ancestry
+        working-directory: private-source
+        shell: bash
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "9c3663a151de62973f791ad5cd649f3b4d0e28b3"
+          git merge-base --is-ancestor c27ea490a3b8ea7f1b9d3582d1ed6a40ebe3a88a HEAD
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+          echo "PHASE15_BASE_ANCESTRY=VERIFIED"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile changed runtime modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m py_compile tools/local_server.py tools/local_server_payloads.py
+      - name: Run complete deterministic regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  windows-focused-regression:
+    name: Windows — exact source focused contracts
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private phase 16 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9c3663a151de62973f791ad5cd649f3b4d0e28b3
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact source and phase stack ancestry
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "9c3663a151de62973f791ad5cd649f3b4d0e28b3") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          git merge-base --is-ancestor c27ea490a3b8ea7f1b9d3582d1ed6a40ebe3a88a HEAD
+          if ($LASTEXITCODE -ne 0) { throw "PHASE15_BASE_ANCESTRY_MISMATCH" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run V558 runtime fingerprint and independent-reference payload contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m unittest discover -s tests -p "test_market_reference_runtime_fingerprint_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_independent_reference_*_payload_v558.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

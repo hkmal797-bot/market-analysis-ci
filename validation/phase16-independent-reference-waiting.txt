@@ -1,0 +1,3 @@
+Exact private source under validation: hkmal797-bot/market-analysis-system@9c3663a151de62973f791ad5cd649f3b4d0e28b3
+Phase 15 base ancestry: c27ea490a3b8ea7f1b9d3582d1ed6a40ebe3a88a
+Scope: Phase 16 independent-reference waiting payload; read-only and fail-closed.
