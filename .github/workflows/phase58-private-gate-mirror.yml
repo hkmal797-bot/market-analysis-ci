@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0cde674f03b7ce1c8e5d9a0a56fe331e0277cb02
+          ref: 465a7b9a837d3f994e3b2fe3a2d199009141989b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -34,7 +34,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "0cde674f03b7ce1c8e5d9a0a56fe331e0277cb02") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "465a7b9a837d3f994e3b2fe3a2d199009141989b") { throw "Private source SHA mismatch: $actual" }
           Write-Host "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -125,7 +125,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0cde674f03b7ce1c8e5d9a0a56fe331e0277cb02
+          ref: 465a7b9a837d3f994e3b2fe3a2d199009141989b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -135,7 +135,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "0cde674f03b7ce1c8e5d9a0a56fe331e0277cb02"
+          test "$actual" = "465a7b9a837d3f994e3b2fe3a2d199009141989b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
@@ -183,7 +183,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 0cde674f03b7ce1c8e5d9a0a56fe331e0277cb02
+          ref: 465a7b9a837d3f994e3b2fe3a2d199009141989b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -193,7 +193,7 @@ jobs:
         shell: bash
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "0cde674f03b7ce1c8e5d9a0a56fe331e0277cb02"
+          test "$actual" = "465a7b9a837d3f994e3b2fe3a2d199009141989b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@v5
         with:
