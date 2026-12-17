@@ -145,9 +145,10 @@ server_replacements = [
 ]
 for old, new, label in server_replacements:
     count = server.count(old)
-    if count != 1:
-        raise SystemExit(f"V674_PATCH_EXPECTED_ONE_{label}_FOUND_{count}")
-    server = server.replace(old, new, 1)
+    expected_count = 2 if label == "READINESS_ACCOUNT_CHECK" else 1
+    if count != expected_count:
+        raise SystemExit(f"V674_PATCH_EXPECTED_{expected_count}_{label}_FOUND_{count}")
+    server = server.replace(old, new)
 server_path.write_text(server, encoding="utf-8")
 
 candidate_root = Path(__file__).resolve().parent
