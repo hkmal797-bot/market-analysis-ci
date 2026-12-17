@@ -1,2 +1,2 @@
-# Exact private source under validation: 6424da072b43993d03c034ad924b3a710e7e47e4
-# V765 live EODHD WebSocket authorization, dependency-injected contract coverage, and full current-source regression.
+# Exact private source under validation: 1718783f64eaba19b43688ca062fcb689eb8a93f
+# V765: WebSocket authorization, read-only probe, deterministic dependency injection, and full current-source regression.
