@@ -35,9 +35,7 @@ def main() -> None:
             "    def start(self):\n        entitlement = self.check_market_data_entitlement()\n",
             """    def _mock_sample(self):
         \"\"\"Return an in-memory synthetic preview; never represents provider data.\"\"\"
-        now = self._now()
-        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
-            now = datetime.now(timezone.utc)
+        now = datetime.now(timezone.utc)
         latest = now.astimezone(timezone.utc).replace(second=0, microsecond=0)
         latest = latest.replace(minute=(latest.minute // 5) * 5) - timedelta(minutes=5)
         rows = []
