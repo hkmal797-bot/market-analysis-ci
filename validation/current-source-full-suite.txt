@@ -1,2 +1,2 @@
-# Exact private source under validation: 0c1dcd7f794e74b00c6f9ee8480be186da632dad
-# V766: same-source EODHD REST history gap recovery + visible fail-closed reconciliation in feed health.
+# Exact private source under validation: c7f2c6a0da5affddec6570f3145532ad97aa32f3
+# V766: read-only /history restore, no redirect token forwarding, V649 re-admission, and feed-health quarantine.
