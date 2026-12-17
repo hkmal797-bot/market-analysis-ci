@@ -114,3 +114,6 @@ V673_NEW_YORK_DST_SESSION_REGRESSIONS=Added a dedicated deterministic test suite
 V673_TESTS=tests/test_eodhd_session_timezone_v673.py
 V673_DOCUMENTATION=docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md
 V673_PRIVATE_SOURCE_SHA=49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+
+
+V673_EXACT_SOURCE_ACCEPTANCE=Run the complete V673-era EODHD-only and autonomous Paper focused regression matrix against immutable private source 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db. Include the V673 New York DST transition suite, V647/V648 feed-health checks, V649/V666 session completeness, V659/V660 explicit Paper authorization, V655/V656 receipt and lifecycle controls, and Windows installer build plus silent-install smoke. No provider credentials or live orders are used; subscription and WebSocket entitlement remain unassumed.
