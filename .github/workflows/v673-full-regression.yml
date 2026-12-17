@@ -1,0 +1,220 @@
+name: V673 exact-source full regression — Ubuntu and Windows
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v673-full-regression.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v673-full-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v673-full-regression-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-full-suite:
+    name: V673 exact private source — Ubuntu full suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout CI harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source identity
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile complete application and test tree
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m compileall -q tools tests
+      - name: Run complete deterministic test suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("apps/research-command-center")
+          for name in ("index.html", "system-center.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              Path(f"dashboard-{name}.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check dashboard-index.html.js
+          node --check dashboard-system-center.html.js
+
+  windows-full-suite-and-installer:
+    name: V673 exact private source — Windows full suite and installer
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout CI harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source identity
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile complete application and test tree
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m compileall -q tools tests
+      - name: Run complete deterministic suite in isolated process group
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          @'
+          import subprocess
+          import sys
+
+          command = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+          process = subprocess.Popen(
+              command,
+              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+          )
+          try:
+              exit_code = process.wait(timeout=2700)
+          except subprocess.TimeoutExpired:
+              subprocess.run(
+                  ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                  check=False,
+                  capture_output=True,
+              )
+              raise SystemExit("WINDOWS_FULL_SUITE_TIMEOUT")
+          if exit_code != 0:
+              subprocess.run(
+                  ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                  check=False,
+                  capture_output=True,
+              )
+              raise SystemExit(exit_code)
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact tracked V673 source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v673-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/eodhd_session_completeness_v666.py",
+            "tools/nasdaq_calendar_adapter_v667.py",
+            "tools/autonomous_paper_health_v648.py",
+            "tools/paper_submission_authorization_v659.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "docs/V673_NEW_YORK_DST_SESSION_REGRESSIONS.md",
+            "tests/test_eodhd_session_timezone_v673.py",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            if (!(Test-Path (Join-Path "package" $relative))) { throw "V673_PACKAGE_FILE_MISSING: $relative" }
+          }
+      - name: Compile V673 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "INNO_SETUP_COMPILER_MISSING" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\\windows\\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V673_INSTALLER_COMPILE_FAILED" }
+          $built = @(Get-ChildItem "packaging\\windows\\Output" -Filter "*_Setup.exe" -File)
+          if ($built.Count -ne 1) { throw "EXPECTED_ONE_INSTALLER_FOUND_$($built.Count)" }
+          Copy-Item -LiteralPath $built[0].FullName -Destination "MarketAnalysis_AI_V673_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V673_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V673_Setup.exe" | Set-Content "MarketAnalysis_AI_V673_Setup.exe.sha256"
+      - name: Silent installer smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V673_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V673_Smoke"
+          $result = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "V673_SILENT_INSTALL_FAILED: $($result.ExitCode)" }
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/eodhd_session_completeness_v666.py",
+            "tools/nasdaq_calendar_adapter_v667.py",
+            "tools/autonomous_paper_health_v648.py",
+            "tools/paper_submission_authorization_v659.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "V673_INSTALLED_FILE_MISSING: $relative" }
+          }
+      - name: Upload V673 Windows installer and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V673_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V673_Setup.exe
+            private-source/MarketAnalysis_AI_V673_Setup.exe.sha256
+          if-no-files-found: error
