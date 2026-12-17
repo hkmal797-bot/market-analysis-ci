@@ -300,6 +300,10 @@ jobs:
           if ($result.ExitCode -ne 0) { throw "V673_SILENT_INSTALL_FAILED: $($result.ExitCode)" }
           foreach ($relative in @(
             "tools/local_server.py",
+            "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "docs/V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
+            "src/ma_engine/eodhd_websocket_transport_v1.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
             "tools/eodhd_session_completeness_v666.py",
             "tools/nasdaq_calendar_adapter_v667.py",
             "tools/autonomous_paper_health_v648.py",
