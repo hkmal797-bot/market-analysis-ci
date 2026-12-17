@@ -251,8 +251,8 @@ def main() -> None:
 
     patch_file(root, "tools/autonomous_paper_decision_cycle_v631.py", [
         (
-            "import csv,hashlib,io\nfrom decimal import Decimal, InvalidOperation\n",
-            "import csv,hashlib,io,json,os\nfrom decimal import Decimal, InvalidOperation\n",
+            "import csv,hashlib,io\nfrom datetime import datetime,timezone\nfrom decimal import Decimal\n",
+            "import csv,hashlib,io,json,os\nfrom datetime import datetime,timezone\nfrom decimal import Decimal, InvalidOperation\n",
             "V631 imports",
         ),
         (
