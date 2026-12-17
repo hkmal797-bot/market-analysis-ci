@@ -104,6 +104,7 @@ jobs:
             "test_autonomous_paper_decision_cycle_v631.py",
             "test_paper_submission_authorization_v659.py",
             "test_paper_submission_authorization_wiring_v660.py",
+            "test_eodhd_websocket_transport_v1.py",
             "test_eodhd_websocket_entitlement_probe_v674.py"
           ]
           for pattern in patterns:
@@ -216,6 +217,7 @@ jobs:
             "test_autonomous_paper_decision_cycle_v631.py",
             "test_paper_submission_authorization_v659.py",
             "test_paper_submission_authorization_wiring_v660.py",
+            "test_eodhd_websocket_transport_v1.py",
             "test_eodhd_websocket_entitlement_probe_v674.py",
             "test_windows_installer_v204.py"
           )
