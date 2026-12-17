@@ -11,10 +11,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: v766-eodhd-history-reconciliation
-  cancel-in-progress: false
-
 env:
   PRIVATE_SOURCE_SHA: 459197e19d3be3b10934b9deed3dd3f72fc8ffe2
 
