@@ -70,10 +70,10 @@ jobs:
           root = Path("apps/research-command-center")
           for name in ("index.html", "system-center.html"):
               html = (root / name).read_text(encoding="utf-8")
-              scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
               if not scripts:
                   raise SystemExit(f"{name}: no inline JavaScript found")
-              Path(f"dashboard-{name}.js").write_text("\\n".join(scripts), encoding="utf-8")
+              Path(f"dashboard-{name}.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check dashboard-index.html.js
           node --check dashboard-system-center.html.js
@@ -178,11 +178,11 @@ jobs:
         working-directory: private-source
         shell: pwsh
         run: |
-          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\\ISCC.exe"
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "INNO_SETUP_COMPILER_MISSING" }
-          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\\windows\\MarketAnalysis_AI_V204.iss"
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "V673_INSTALLER_COMPILE_FAILED" }
-          $built = @(Get-ChildItem "packaging\\windows\\Output" -Filter "*_Setup.exe" -File)
+          $built = @(Get-ChildItem "packaging\windows\Output" -Filter "*_Setup.exe" -File)
           if ($built.Count -ne 1) { throw "EXPECTED_ONE_INSTALLER_FOUND_$($built.Count)" }
           Copy-Item -LiteralPath $built[0].FullName -Destination "MarketAnalysis_AI_V673_Setup.exe" -Force
           $hash = (Get-FileHash "MarketAnalysis_AI_V673_Setup.exe" -Algorithm SHA256).Hash
