@@ -31,7 +31,7 @@ class EODHDWebSocketHandshakeRejected(EODHDWebSocketTransportError):
         if type(status_code) is not int or not 100 <= status_code <= 599:
             raise ValueError("EODHD_WS_HANDSHAKE_STATUS_INVALID")
         self.status_code = status_code
-        super().__init__("EODHD_WS_HANDSHAKE_HTTP_" + str(status_code))
+        super().__init__("EODHD_WS_HANDSHAKE_REJECTED_HTTP_" + str(status_code))
 
 
 class EODHDWebSocketClientV1:'''
