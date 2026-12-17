@@ -11,7 +11,7 @@ on:
       - ".github/workflows/v756-current-source-release.yml"
   workflow_dispatch:
 
-# V756 release gate includes aligned V648/V644 historical health-contract assertions.
+# V756 full release gate now covers all legacy version assertions and current safety contracts.
 permissions:
   contents: read
 
