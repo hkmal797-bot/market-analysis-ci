@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRIVATE_SOURCE_SHA: 7c6a79dc9118b3dc4f7b5c7deda945058fd20f8d
+  PRIVATE_SOURCE_SHA: 459197e19d3be3b10934b9deed3dd3f72fc8ffe2
 
 jobs:
   focused-ubuntu:
