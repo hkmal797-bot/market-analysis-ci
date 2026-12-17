@@ -41,25 +41,42 @@ def main() -> None:
         latest = now.astimezone(timezone.utc).replace(second=0, microsecond=0)
         latest = latest.replace(minute=(latest.minute // 5) * 5) - timedelta(minutes=5)
         rows = []
+        bars_by_symbol = {}
         for index, symbol in enumerate(self._symbols):
             base = 85.0 + (index * 31.0)
-            latest_price = base + (math.sin((latest.timestamp() / 300.0 + index) / 8.0) * 1.5)
+            bars = []
+            for bar_index in range(120):
+                stamp = latest - timedelta(minutes=5 * (119 - bar_index))
+                wave = math.sin((stamp.timestamp() / 300.0 + index) / 8.0) * 1.5
+                drift = bar_index * 0.012
+                close = base + wave + drift
+                prior = base + math.sin(((stamp.timestamp() / 300.0) - 1 + index) / 8.0) * 1.5 + max(0, bar_index - 1) * 0.012
+                bars.append({
+                    "timestamp_utc": stamp.isoformat().replace("+00:00", "Z"),
+                    "open": f"{prior:.4f}",
+                    "high": f"{max(prior, close) + 0.035:.4f}",
+                    "low": f"{min(prior, close) - 0.035:.4f}",
+                    "close": f"{close:.4f}",
+                    "volume": 100000 + (bar_index * 137) + (index * 911),
+                })
+            bars_by_symbol[symbol] = bars
             rows.append({
-                \"symbol\": symbol,
-                \"bar_count\": 120,
-                \"latest_price\": f\"{latest_price:.4f}\",
-                \"latest_timestamp_utc\": latest.isoformat().replace(\"+00:00\", \"Z\"),
+                "symbol": symbol,
+                "bar_count": len(bars),
+                "latest_price": bars[-1]["close"],
+                "latest_timestamp_utc": bars[-1]["timestamp_utc"],
             })
         return {
-            \"schema\": \"MOCK_MARKET_DATA_V638\",
-            \"provider\": \"MOCK\",
-            \"status\": \"MOCK_DATA_READY\",
-            \"data_is_synthetic\": True,
-            \"interval\": \"5m\",
-            \"bar_count_per_symbol\": 120,
-            \"latest_timestamp_utc\": latest.isoformat().replace(\"+00:00\", \"Z\"),
-            \"symbols\": rows,
-            \"raw_bars_persisted\": False,
+            "schema": "MOCK_MARKET_DATA_V638",
+            "provider": "MOCK",
+            "status": "MOCK_DATA_READY",
+            "data_is_synthetic": True,
+            "interval": "5m",
+            "bar_count_per_symbol": 120,
+            "latest_timestamp_utc": latest.isoformat().replace("+00:00", "Z"),
+            "symbols": rows,
+            "bars_by_symbol": bars_by_symbol,
+            "raw_bars_persisted": False,
             \"source_verified\": False,
             \"dataset_admitted\": False,
             \"paper_order_submission_enabled\": False,
@@ -234,8 +251,8 @@ def main() -> None:
 
     patch_file(root, "tools/autonomous_paper_decision_cycle_v631.py", [
         (
-            "import csv,hashlib,io\n",
-            "import csv,hashlib,io,json,os\n",
+            "import csv,hashlib,io\nfrom decimal import Decimal, InvalidOperation\n",
+            "import csv,hashlib,io,json,os\nfrom decimal import Decimal, InvalidOperation\n",
             "V631 imports",
         ),
         (
