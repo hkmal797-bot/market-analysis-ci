@@ -32,8 +32,12 @@ class FakeReader:
 
 
 class FakeSocket:
-    def __init__(self):
+    def __init__(self, frame='{"status_code":200,"message":"Authorized"}'):
         self.closed = False
+        self.frame = frame
+
+    async def recv(self):
+        return self.frame
 
     async def close(self):
         self.closed = True
@@ -95,7 +99,8 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
         self.assertEqual(result["live_websocket_entitlement"], "INCLUDED")
         self.assertEqual(result["websocket_entitlement_source"], "EODHD_WEBSOCKET_HANDSHAKE")
         self.assertEqual(result["websocket_handshake_status_code"], 101)
-        self.assertEqual(result["websocket_handshake_endpoint"], ENDPOINT)
+        self.assertEqual(result["websocket_authorization_status_code"], 200)
+        self.assertEqual(result["websocket_authorization_endpoint"], ENDPOINT)
         self.assertFalse(result["websocket_probe_subscribed_symbols"])
         self.assertFalse(result["websocket_probe_market_data_received"])
         self.assertFalse(result["websocket_probe_market_data_persisted"])
@@ -106,9 +111,10 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
         self.assertIn("wss://ws.eodhistoricaldata.com/ws/us-candles?", calls[0])
         self.assertNotIn("private-token", str(result))
 
-    def test_recognized_api_token_with_http_403_means_no_realtime_entitlement(self):
+    def test_recognized_api_token_with_authorization_403_means_no_realtime_entitlement(self):
+        socket = FakeSocket('{"status_code":403,"message":"Not entitled"}')
         async def factory(_url):
-            raise EODHDWebSocketHandshakeRejected(403)
+            return socket
 
         result = enrich_eodhd_account_check_v674(
             account_check=self.account(),
@@ -118,6 +124,7 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
         )
         self.assertEqual(result["websocket_probe_status"], "NOT_INCLUDED")
         self.assertEqual(result["live_websocket_entitlement"], "NOT_INCLUDED")
+        self.assertEqual(result["websocket_authorization_status_code"], 403)
         self.assertFalse(result["websocket_entitlement_verified"])
         self.assertFalse(result["paper_order_submission_enabled"])
         self.assertFalse(result["live_trading_enabled"])
