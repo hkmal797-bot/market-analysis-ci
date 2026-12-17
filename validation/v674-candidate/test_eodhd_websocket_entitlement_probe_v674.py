@@ -2,13 +2,33 @@ import asyncio
 import unittest
 from datetime import datetime, timezone
 
-from ma_engine.eodhd_websocket_transport_v1 import EODHDWebSocketHandshakeRejected
+from ma_engine.eodhd_websocket_transport_v1 import (
+    EODHDWebSocketClientV1,
+    EODHDWebSocketHandshakeRejected,
+)
+from tools.eodhd_realtime_entitlement_v638 import evaluate_eodhd_websocket_entitlement_v638
 from tools.eodhd_websocket_entitlement_probe_v674 import (
     ENDPOINT,
     enrich_eodhd_account_check_v674,
 )
 
 NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+
+
+class FakeWriter:
+    def write(self, _value): pass
+    async def drain(self): pass
+    def is_closing(self): return False
+    def close(self): pass
+    async def wait_closed(self): pass
+
+
+class FakeReader:
+    def __init__(self, header):
+        self.header = header
+
+    async def readuntil(self, _marker):
+        return self.header
 
 
 class FakeSocket:
@@ -28,6 +48,33 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
             "subscription_type": "EOD + Intraday All-World Extended",
             "live_websocket_entitlement": "NOT_TESTED",
         }
+
+    def test_transport_preserves_numeric_http_handshake_rejection(self):
+        async def scenario():
+            client = EODHDWebSocketClientV1(
+                FakeReader(b"HTTP/1.1 403 Forbidden\\r\\nContent-Length: 0\\r\\n\\r\\n"),
+                FakeWriter(),
+            )
+            with self.assertRaises(EODHDWebSocketHandshakeRejected) as caught:
+                await client._handshake("/ws/us-candles?api_token=redacted")
+            self.assertEqual(caught.exception.status_code, 403)
+            self.assertNotIn("redacted", str(caught.exception))
+        asyncio.run(scenario())
+
+    def test_handshake_evidence_is_accepted_by_existing_fail_closed_entitlement_gate(self):
+        socket = FakeSocket()
+        async def factory(_url):
+            return socket
+        account = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: "private-token",
+            socket_factory=factory,
+            now=NOW,
+        )
+        result = evaluate_eodhd_websocket_entitlement_v638(account)
+        self.assertEqual(result["status"], "INCLUDED")
+        self.assertTrue(result["websocket_included"])
+        self.assertEqual(result["entitlement_source"], "EODHD_WEBSOCKET_HANDSHAKE")
 
     def test_successful_handshake_proves_entitlement_without_subscribing(self):
         calls = []
