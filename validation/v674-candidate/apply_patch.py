@@ -179,4 +179,8 @@ shutil.copyfile(
     candidate_root / "test_eodhd_websocket_entitlement_probe_v674.py",
     root / "tests/test_eodhd_websocket_entitlement_probe_v674.py",
 )
+shutil.copyfile(
+    candidate_root / "V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
+    root / "docs/V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
+)
 print("V674_PATCH_APPLIED: websocket handshake entitlement probe, fail-closed 403 handling, no subscription/no market data")
