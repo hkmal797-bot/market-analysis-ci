@@ -131,6 +131,22 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
         evaluated = evaluate_eodhd_websocket_entitlement_v638(result)
         self.assertEqual(evaluated["status"], "NOT_INCLUDED")
 
+    def test_http_handshake_403_without_socket_open_is_not_included(self):
+        async def factory(_url):
+            raise EODHDWebSocketHandshakeRejected(403)
+        result = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: "private-token",
+            socket_factory=factory,
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_probe_status"], "NOT_INCLUDED")
+        self.assertEqual(result["websocket_handshake_status_code"], 403)
+        self.assertEqual(
+            evaluate_eodhd_websocket_entitlement_v638(result)["status"],
+            "NOT_INCLUDED",
+        )
+
     def test_other_handshake_rejections_remain_unknown(self):
         async def factory(_url):
             raise EODHDWebSocketHandshakeRejected(429)
