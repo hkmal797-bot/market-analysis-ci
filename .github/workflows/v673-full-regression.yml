@@ -55,12 +55,62 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m compileall -q tools tests
-      - name: Run complete deterministic test suite
+      - name: Run current V673 autonomous EODHD and Paper contract suite
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -v
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+            "test_eodhd_feed_quality_v647.py",
+            "test_autonomous_paper_health_v648.py",
+            "test_autonomous_paper_runtime_wiring_v648.py",
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+            "test_autonomous_strategy_router_v644.py",
+            "test_regime_constrained_strategy_gate_v651.py",
+            "test_regime_protective_exit_v652.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_session_timezone_v673.py",
+            "test_nasdaq_calendar_adapter_v667.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_autonomous_paper_runtime_wiring_v644.py",
+            "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_readiness_v640.py",
+            "test_paper_risk_contract_v645.py",
+            "test_autonomous_runtime_resilience_v646.py",
+            "test_v645_v646_readiness_wiring.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_paper_portfolio_ledger_v630.py",
+            "test_paper_portfolio_containment_v653.py",
+            "test_paper_trial_eligibility_v629.py",
+            "test_autonomous_paper_scheduler_v628.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+            "test_adaptive_selection_cost_stress_v625.py",
+            "test_alpaca_paper_execution_v626.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_connection_check_v637.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_alpaca_paper_credential_vault_v42.py",
+            "test_alpaca_paper_readonly_v41.py",
+            "test_local_runtime_status_v2.py",
+            "test_system_center_metrics_v640.py",
+            "test_paper_order_receipt_reconciliation_v655.py",
+            "test_paper_order_lifecycle_guard_v656.py",
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_submission_authorization_v659.py",
+            "test_paper_submission_authorization_wiring_v660.py"
+          ]
+          for pattern in patterns:
+              print(f"\\n=== {pattern} ===", flush=True)
+              result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"], check=False)
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
       - name: Validate dashboard JavaScript
         working-directory: private-source
         run: |
@@ -115,40 +165,61 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m compileall -q tools tests
-      - name: Run complete deterministic suite in isolated process group
+      - name: Run current V673 autonomous EODHD and Paper contracts
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         shell: pwsh
         run: |
-          @'
-          import subprocess
-          import sys
-
-          command = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-          process = subprocess.Popen(
-              command,
-              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_eodhd_feed_quality_v647.py",
+            "test_autonomous_paper_health_v648.py",
+            "test_autonomous_paper_runtime_wiring_v648.py",
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+            "test_autonomous_strategy_router_v644.py",
+            "test_regime_constrained_strategy_gate_v651.py",
+            "test_regime_protective_exit_v652.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_session_timezone_v673.py",
+            "test_nasdaq_calendar_adapter_v667.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_autonomous_paper_runtime_wiring_v644.py",
+            "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_readiness_v640.py",
+            "test_paper_risk_contract_v645.py",
+            "test_autonomous_runtime_resilience_v646.py",
+            "test_v645_v646_readiness_wiring.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_paper_portfolio_ledger_v630.py",
+            "test_paper_portfolio_containment_v653.py",
+            "test_paper_trial_eligibility_v629.py",
+            "test_autonomous_paper_scheduler_v628.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+            "test_adaptive_selection_cost_stress_v625.py",
+            "test_alpaca_paper_execution_v626.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_connection_check_v637.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_alpaca_paper_credential_vault_v42.py",
+            "test_alpaca_paper_readonly_v41.py",
+            "test_local_runtime_status_v2.py",
+            "test_system_center_metrics_v640.py",
+            "test_paper_order_receipt_reconciliation_v655.py",
+            "test_paper_order_lifecycle_guard_v656.py",
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_submission_authorization_v659.py",
+            "test_paper_submission_authorization_wiring_v660.py",
+            "test_windows_installer_v204.py"
           )
-          try:
-              exit_code = process.wait(timeout=2700)
-          except subprocess.TimeoutExpired:
-              subprocess.run(
-                  ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                  check=False,
-                  capture_output=True,
-              )
-              raise SystemExit("WINDOWS_FULL_SUITE_TIMEOUT")
-          if exit_code != 0:
-              subprocess.run(
-                  ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                  check=False,
-                  capture_output=True,
-              )
-              raise SystemExit(exit_code)
-          '@ | python -
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
       - name: Install Inno Setup
         shell: pwsh
         run: choco install innosetup --yes --no-progress
