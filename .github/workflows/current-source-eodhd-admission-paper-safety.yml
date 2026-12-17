@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRIVATE_SOURCE_SHA: 3ac9fb1ee05d9040696df8523c834a8122ad52d2
+  PRIVATE_SOURCE_SHA: 34ea35c1b06a6cc2cee99741beb432c33ffadb8d
 
 jobs:
   ubuntu:
