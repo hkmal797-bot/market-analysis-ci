@@ -1,6 +1,7 @@
 import asyncio
 import unittest
 from datetime import datetime, timezone
+from unittest.mock import patch
 
 from ma_engine.eodhd_websocket_transport_v1 import (
     EODHDWebSocketClientV1,
@@ -65,6 +66,29 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
             self.assertNotIn("redacted", str(caught.exception))
         asyncio.run(scenario())
 
+    def test_failed_http_upgrade_closes_tcp_without_websocket_close_frame(self):
+        async def scenario():
+            reader = FakeReader(b"HTTP/1.1 403 Forbidden\\r\\nContent-Length: 0\\r\\n\\r\\n")
+            writer = FakeWriter()
+
+            async def fake_open_connection(*_args, **_kwargs):
+                return reader, writer
+
+            with patch(
+                "ma_engine.eodhd_websocket_transport_v1.asyncio.open_connection",
+                side_effect=fake_open_connection,
+            ):
+                with self.assertRaises(EODHDWebSocketHandshakeRejected) as caught:
+                    await EODHDWebSocketClientV1.connect(
+                        "wss://ws.eodhistoricaldata.com/ws/us-candles?api_token=redacted"
+                    )
+
+            self.assertEqual(caught.exception.status_code, 403)
+            self.assertTrue(writer.closed)
+            self.assertIn("GET /ws/us-candles?api_token=redacted HTTP/1.1", writer.data.decode("ascii"))
+            self.assertNotIn(bytes((0x88, 0x80)), bytes(writer.data))
+
+        asyncio.run(scenario())
     def test_handshake_evidence_is_accepted_by_existing_fail_closed_entitlement_gate(self):
         socket = FakeSocket()
         async def factory(_url):
