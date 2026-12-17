@@ -1,2 +1,2 @@
-# Exact private source under validation: 1718783f64eaba19b43688ca062fcb689eb8a93f
-# V765: WebSocket authorization, read-only probe, deterministic dependency injection, and full current-source regression.
+# Exact private source under validation: 92fd8214f1573e739678876247dd59df89bf3064
+# V765: live WS 403 classification, current-probe dominance, secret redaction, and complete regression.
