@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from datetime import datetime, timezone
 from urllib.parse import urlencode
 
@@ -12,6 +13,14 @@ from ma_engine.eodhd_websocket_transport_v1 import (
 
 SCHEMA = "EODHD_WEBSOCKET_ENTITLEMENT_PROBE_V674"
 ENDPOINT = "/ws/us-candles"
+
+
+class EODHDWebSocketAuthorizationRejected(ConnectionError):
+    def __init__(self, status_code):
+        if type(status_code) is not int or not 100 <= status_code <= 599:
+            raise ValueError("EODHD_WS_AUTHORIZATION_STATUS_INVALID")
+        self.status_code = status_code
+        super().__init__("EODHD_WS_AUTHORIZATION_REJECTED_" + str(status_code))
 
 
 def enrich_eodhd_account_check_v674(
@@ -54,29 +63,52 @@ def enrich_eodhd_account_check_v674(
     )
     factory = socket_factory or EODHDWebSocketClientV1.connect
 
-    async def open_and_close():
+    async def open_and_authorize():
         socket = await factory(url)
         try:
+            # EODHD sends an authorization control frame immediately after
+            # opening the socket. Read only that first frame; do not subscribe.
+            frame = await asyncio.wait_for(socket.recv(), timeout=12)
+            if isinstance(frame, bytes):
+                frame = frame.decode("utf-8", errors="strict")
+            payload = json.loads(frame)
+            if not isinstance(payload, dict):
+                raise ValueError("EODHD_WS_AUTHORIZATION_FRAME_INVALID")
+            status_code = payload.get("status", payload.get("status_code"))
+            if type(status_code) is not int or not 100 <= status_code <= 599:
+                raise ValueError("EODHD_WS_AUTHORIZATION_FRAME_INVALID")
+            if status_code != 200:
+                raise EODHDWebSocketAuthorizationRejected(status_code)
             return True
         finally:
             await socket.close()
 
     try:
-        asyncio.run(open_and_close())
-    except EODHDWebSocketHandshakeRejected as exc:
-        # EODHD documents HTTP 403 for an unrecognized token or missing
-        # real-time entitlement. The preceding /api/user success proves that
-        # this token is recognized, so 403 means no WebSocket entitlement.
-        included = False
+        asyncio.run(open_and_authorize())
+    except EODHDWebSocketAuthorizationRejected as exc:
+        # The preceding /api/user success proves that the token is recognized.
+        # A 403 authorization frame therefore means real-time access is absent.
         probe_status = "NOT_INCLUDED" if exc.status_code == 403 else "UNKNOWN"
         return {
             **account,
             "websocket_entitlement_verified": False,
-            "live_websocket_entitlement": "NOT_INCLUDED" if included else probe_status,
+            "live_websocket_entitlement": probe_status,
+            "websocket_entitlement_source": None,
+            "websocket_probe_status": probe_status,
+            "websocket_handshake_status_code": 101,
+            "websocket_authorization_status_code": exc.status_code,
+            "websocket_authorization_endpoint": ENDPOINT,
+        }
+    except EODHDWebSocketHandshakeRejected as exc:
+        probe_status = "NOT_INCLUDED" if exc.status_code == 403 else "UNKNOWN"
+        return {
+            **account,
+            "websocket_entitlement_verified": False,
+            "live_websocket_entitlement": probe_status,
             "websocket_entitlement_source": None,
             "websocket_probe_status": probe_status,
             "websocket_handshake_status_code": exc.status_code,
-            "websocket_handshake_endpoint": ENDPOINT,
+            "websocket_authorization_endpoint": ENDPOINT,
         }
     except Exception:
         return {
