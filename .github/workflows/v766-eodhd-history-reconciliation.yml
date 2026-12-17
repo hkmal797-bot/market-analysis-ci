@@ -1,0 +1,225 @@
+name: V766 exact-source — EODHD real-time history reconciliation
+
+on:
+  push:
+    branches: [validation/v766-eodhd-history-reconciliation-20261217]
+    paths:
+      - ".github/workflows/v766-eodhd-history-reconciliation.yml"
+      - "validation/v766-eodhd-history-reconciliation.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v766-eodhd-history-reconciliation
+  cancel-in-progress: false
+
+env:
+  PRIVATE_SOURCE_SHA: 11c8a2dc8cfb8e8b67889b6a6d77e7a83f113db9
+
+jobs:
+  focused-ubuntu:
+    name: Ubuntu — V766 backfill and feed contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source identity
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$PRIVATE_SOURCE_SHA"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V766 production modules and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/eodhd_live_history_backfill_v1.py tools/eodhd_live_market_feed_v634.py tools/eodhd_decision_feed_contract_v649.py src/ma_engine/eodhd_websocket_stream_v1.py
+      - name: Verify EODHD-only and no-order reconciliation safeguards
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          adapter = Path("tools/eodhd_live_history_backfill_v1.py").read_text(encoding="utf-8")
+          feed = Path("tools/eodhd_live_market_feed_v634.py").read_text(encoding="utf-8")
+          server = Path("tools/local_server.py").read_text(encoding="utf-8")
+          assert 'https://ws.eodhistoricaldata.com/history' in adapter
+          assert 'validate_eodhd_decision_feed_v649' in feed
+          assert 'EODHD_RECONCILIATION_WITHHELD' in feed
+          assert 'bars_are_sparse_trade_minutes' in adapter
+          assert 'raw_bars_persisted":False' in adapter
+          assert 'paper_order_submission_enabled":False' in adapter
+          assert 'live_trading_enabled":False' in adapter
+          assert 'selected_market_data_provider_v636 = "EODHD"' in server
+          assert 'PROVIDER_RETIRED_EODHD_ONLY' in server
+          print("PASS: EODHD-only, same-source backfill, V649 quarantine, no persistence/orders/live")
+          PY
+      - name: Run V766 REST backfill contract tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p test_eodhd_live_history_backfill_v1.py -v
+      - name: Run V634 feed, reconnect, and V649 readiness contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p test_eodhd_live_market_feed_v634.py -v
+      - name: Run V649 decision-feed contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p test_eodhd_decision_feed_contract_v649.py -v
+
+  focused-windows:
+    name: Windows — V766 backfill and feed contracts
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source identity
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile V766 production modules and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m py_compile tools/eodhd_live_history_backfill_v1.py tools/eodhd_live_market_feed_v634.py tools/eodhd_decision_feed_contract_v649.py src/ma_engine/eodhd_websocket_stream_v1.py
+      - name: Run V766 REST backfill contract tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p test_eodhd_live_history_backfill_v1.py -v
+      - name: Run V634 feed, reconnect, and V649 readiness contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p test_eodhd_live_market_feed_v634.py -v
+      - name: Run V649 decision-feed contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p test_eodhd_decision_feed_contract_v649.py -v
+
+  full-ubuntu:
+    name: Ubuntu — complete repository regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source identity
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$PRIVATE_SOURCE_SHA"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile all production and test modules
+        working-directory: private-source
+        run: python -m compileall -q src tools scripts tests
+      - name: Run complete unittest regression suite
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -v
+
+  full-windows:
+    name: Windows — complete repository regression
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ env.PRIVATE_SOURCE_SHA }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify immutable source identity
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne $env:PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+      - name: Set up Python 3.13
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile all production and test modules
+        working-directory: private-source
+        run: python -m compileall -q src tools scripts tests
+      - name: Run complete unittest regression suite in isolated process group
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          @'
+          import subprocess
+          import sys
+          process = subprocess.Popen(
+              [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"],
+              creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+          )
+          raise SystemExit(process.wait())
+          '@ | Set-Content -Encoding utf8 run_full_suite.py
+          python run_full_suite.py

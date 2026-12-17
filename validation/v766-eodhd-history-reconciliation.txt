@@ -1,0 +1,2 @@
+# V766 source under test: 11c8a2dc8cfb8e8b67889b6a6d77e7a83f113db9
+# Exact-source test: EODHD real-time /history gap reconciliation on Ubuntu and Windows.
