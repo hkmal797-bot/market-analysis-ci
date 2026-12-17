@@ -59,6 +59,7 @@ jobs:
         run: python -m py_compile tools/autonomous_paper_trader_v638.py tools/alpaca_paper_execution_v626.py tools/autonomous_paper_decision_cycle_v631.py tools/local_server.py
       - name: Check dashboard JavaScript syntax only
         working-directory: private-source
+        shell: bash
         run: |
           python - <<'PY'
           from pathlib import Path
