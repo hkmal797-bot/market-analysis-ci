@@ -1,2 +1,2 @@
-# Exact private source under validation: 05b4caf3332f365edd1c5c97dbf43a1ac534550c
-# V765: overall timeout covers DNS/TLS/upgrade/ACK; cancelled TLS writers are closed.
+# Exact private source under validation: 8124bf4c6ca24e7394c79c3ffe35ba862f7307c6
+# V765: current WebSocket entitlement, bounded authorization probe, deterministic runtime wiring and current installer contracts.
