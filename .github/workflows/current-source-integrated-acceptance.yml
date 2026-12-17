@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRIVATE_SOURCE_SHA: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+  PRIVATE_SOURCE_SHA: be41ae33884813434eef7ff505a4d588d563897d
 
 jobs:
   ubuntu:
@@ -56,7 +56,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/automatic_strategy_competition_v178.py tools/strategy_performance_monitor_v179.py tools/strategy_diversity_observatory_v50.py tools/multi_symbol_research_supervisor_v1.py tools/eodhd_connection_check_v637.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_feed_quality_v647.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/alpaca_paper_execution_v626.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_admission_bridge_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_intraday_research_pipeline_v1.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_websocket_session_v1.py
+          python -m py_compile tools/local_server.py tools/automatic_strategy_competition_v178.py tools/strategy_performance_monitor_v179.py tools/strategy_diversity_observatory_v50.py tools/multi_symbol_research_supervisor_v1.py tools/eodhd_connection_check_v637.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_feed_quality_v647.py tools/eodhd_live_market_feed_v634.py tools/eodhd_live_history_backfill_v1.py tools/eodhd_universe_selector_v634.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/alpaca_paper_execution_v626.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_admission_bridge_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_intraday_research_pipeline_v1.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_websocket_session_v1.py
       - name: Verify provider and execution safety boundaries
         working-directory: private-source
         run: |
@@ -114,6 +114,7 @@ jobs:
               "test_eodhd_connection_check_v637.py",
               "test_eodhd_credentials_dashboard_v637.py",
               "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_live_history_backfill_v1.py",
               "test_eodhd_universe_selector_v634.py",
               "test_eodhd_websocket_session_v1.py",
               "test_eodhd_websocket_stream_v1.py",
@@ -168,7 +169,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/local_server.py tools/automatic_strategy_competition_v178.py tools/strategy_performance_monitor_v179.py tools/strategy_diversity_observatory_v50.py tools/multi_symbol_research_supervisor_v1.py tools/eodhd_connection_check_v637.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_feed_quality_v647.py tools/eodhd_live_market_feed_v634.py tools/eodhd_universe_selector_v634.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/alpaca_paper_execution_v626.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_admission_bridge_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_intraday_research_pipeline_v1.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_websocket_session_v1.py
+          python -m py_compile tools/local_server.py tools/automatic_strategy_competition_v178.py tools/strategy_performance_monitor_v179.py tools/strategy_diversity_observatory_v50.py tools/multi_symbol_research_supervisor_v1.py tools/eodhd_connection_check_v637.py tools/eodhd_realtime_entitlement_v638.py tools/eodhd_feed_quality_v647.py tools/eodhd_live_market_feed_v634.py tools/eodhd_live_history_backfill_v1.py tools/eodhd_universe_selector_v634.py tools/eodhd_session_completeness_v666.py tools/autonomous_paper_readiness_v640.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_decision_cycle_v644.py tools/alpaca_paper_execution_v626.py src/ma_engine/strategy_health_v689.py src/ma_engine/strategy_health_integration_v690.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/eodhd_dataset_admission_v1.py src/ma_engine/eodhd_independent_evidence_pack_v1.py src/ma_engine/eodhd_historical_revision_replay_v1.py src/ma_engine/eodhd_evidence_receipts_v1.py src/ma_engine/eodhd_rights_admission_readiness_v1.py src/ma_engine/eodhd_intraday_adapter_v1.py src/ma_engine/eodhd_intraday_admission_bridge_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_intraday_research_pipeline_v1.py src/ma_engine/eodhd_exchange_calendar_v1.py src/ma_engine/eodhd_snapshot_session_gate_v694.py src/ma_engine/eodhd_websocket_session_v1.py
       - name: Verify provider and execution safety boundaries
         working-directory: private-source
         shell: pwsh
@@ -227,6 +228,7 @@ jobs:
             "test_eodhd_connection_check_v637.py",
             "test_eodhd_credentials_dashboard_v637.py",
             "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_live_history_backfill_v1.py",
             "test_eodhd_universe_selector_v634.py",
             "test_eodhd_websocket_session_v1.py",
             "test_eodhd_websocket_stream_v1.py",
