@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/v673-full-regression.yml"
+      - "validation/v674-candidate/**"
   push:
     branches: [main]
     paths:
       - ".github/workflows/v673-full-regression.yml"
+      - "validation/v674-candidate/**"
   workflow_dispatch:
 
 permissions:
@@ -41,6 +43,9 @@ jobs:
           actual="$(git rev-parse HEAD)"
           test "$actual" = "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Apply V674 candidate patch (no provider call)
+        working-directory: private-source
+        run: python ../validation/v674-candidate/apply_patch.py .
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
@@ -54,7 +59,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m compileall -q tools tests
+        run: python -m compileall -q tools tests src
       - name: Run current V673 autonomous EODHD and Paper contract suite
         working-directory: private-source
         env:
@@ -103,7 +108,9 @@ jobs:
             "test_decision_feed_sanity_guard_v657.py",
             "test_autonomous_paper_decision_cycle_v631.py",
             "test_paper_submission_authorization_v659.py",
-            "test_paper_submission_authorization_wiring_v660.py"
+            "test_paper_submission_authorization_wiring_v660.py",
+            "test_eodhd_websocket_transport_v1.py",
+            "test_eodhd_websocket_entitlement_probe_v674.py"
           ]
           for pattern in patterns:
               print(f"\\n=== {pattern} ===", flush=True)
@@ -151,6 +158,12 @@ jobs:
           $actual = (git rev-parse HEAD).Trim()
           if ($actual -ne "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Apply V674 candidate patch (no provider call)
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          python ..\validation\v674-candidate\apply_patch.py .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
@@ -164,7 +177,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m compileall -q tools tests
+        run: python -m compileall -q tools tests src
       - name: Run current V673 autonomous EODHD and Paper contracts
         working-directory: private-source
         env:
@@ -214,6 +227,8 @@ jobs:
             "test_autonomous_paper_decision_cycle_v631.py",
             "test_paper_submission_authorization_v659.py",
             "test_paper_submission_authorization_wiring_v660.py",
+            "test_eodhd_websocket_transport_v1.py",
+            "test_eodhd_websocket_entitlement_probe_v674.py",
             "test_windows_installer_v204.py"
           )
           foreach ($pattern in $patterns) {
@@ -233,6 +248,18 @@ jobs:
           tar -xf "$archive" -C package
           foreach ($relative in @(
             "tools/local_server.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
+            "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "src/ma_engine/eodhd_websocket_transport_v1.py"
+          )) {
+            Copy-Item -LiteralPath $relative -Destination (Join-Path "package" $relative) -Force
+            if (!(Test-Path (Join-Path "package" $relative))) { throw "V674_PACKAGE_FILE_MISSING: $relative" }
+          }
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "src/ma_engine/eodhd_websocket_transport_v1.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
             "tools/eodhd_session_completeness_v666.py",
             "tools/nasdaq_calendar_adapter_v667.py",
             "tools/autonomous_paper_health_v648.py",
