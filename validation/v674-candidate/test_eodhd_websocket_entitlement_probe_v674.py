@@ -57,7 +57,7 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
     def test_transport_preserves_numeric_http_handshake_rejection(self):
         async def scenario():
             client = EODHDWebSocketClientV1(
-                FakeReader(b"HTTP/1.1 403 Forbidden\\r\\nContent-Length: 0\\r\\n\\r\\n"),
+                FakeReader(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\n\r\n"),
                 FakeWriter(),
             )
             with self.assertRaises(EODHDWebSocketHandshakeRejected) as caught:
@@ -89,6 +89,7 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
             self.assertNotIn(bytes((0x88, 0x80)), bytes(writer.data))
 
         asyncio.run(scenario())
+
     def test_handshake_evidence_is_accepted_by_existing_fail_closed_entitlement_gate(self):
         socket = FakeSocket()
         async def factory(_url):
