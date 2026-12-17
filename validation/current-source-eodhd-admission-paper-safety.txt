@@ -1,4 +1,4 @@
-Exact private source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+Exact private source: hkmal797-bot/market-analysis-system@089108185199a123f3a57223914e59dbcdc0c8c4
 
 Scope: current-source validation of EODHD dataset admission, independent evidence, revision replay, evidence receipts, rights review, exchange calendar, intraday archive/research pipeline, session-completeness gate, realtime WebSocket entitlement, EODHD account checks, feed/universe selection, and the Alpaca paper-only execution boundary.
 
