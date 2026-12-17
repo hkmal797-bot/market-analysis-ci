@@ -1,2 +1,2 @@
-# Exact private source under validation: 454ec236102bed1a9dc39705bf7b39cb00abd9bd
-# V766: independently verify anchor row, sparse minute backfill, 5m gaps, V649 and feed-health fail-closed gate.
+# Exact private source under validation: bdd7e62c0868b997e068c4841d79962c27e11b23
+# V766: short reconnect retry, anchor continuity, overlapping bar checks, V649 release gate, EODHD-only and Paper-only safety.
