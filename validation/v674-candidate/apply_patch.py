@@ -93,7 +93,26 @@ new = '''    source = account_check.get("websocket_entitlement_source")
     verified = dashboard_or_support_verified or handshake_verified'''
 if entitlement.count(old) != 1:
     raise SystemExit("V674_PATCH_ENTITLEMENT_ANCHOR_INVALID")
-entitlement_path.write_text(entitlement.replace(old, new, 1), encoding="utf-8")
+entitlement = entitlement.replace(old, new, 1)
+old_not_included = '''    if verified:
+        return {'''
+new_not_included = '''    if (
+        account_check.get("websocket_probe_status") == "NOT_INCLUDED"
+        and account_check.get("websocket_handshake_status_code") == 403
+    ):
+        return {
+            **base,
+            "status": "NOT_INCLUDED",
+            "reason": "EODHD_WEBSOCKET_HANDSHAKE_REJECTED",
+            "subscription_type": subscription_type.strip()[:100],
+        }
+
+    if verified:
+        return {'''
+if entitlement.count(old_not_included) != 1:
+    raise SystemExit("V674_PATCH_NOT_INCLUDED_BRANCH_ANCHOR_INVALID")
+entitlement = entitlement.replace(old_not_included, new_not_included, 1)
+entitlement_path.write_text(entitlement, encoding="utf-8")
 
 server = server_path.read_text(encoding="utf-8")
 anchor = '''def build_status_payload(runtime, *, broker_connection=None, market_data_entitlement=None, market_data_account_check=None) -> dict:'''
