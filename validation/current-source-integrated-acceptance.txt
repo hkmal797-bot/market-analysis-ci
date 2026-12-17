@@ -1,2 +1,2 @@
-# Exact private source under validation: be41ae33884813434eef7ff505a4d588d563897d
-# V766: same-source EODHD /history backfill, gap-safe 5m aggregation, V649 re-admission, and V765 regression fixes.
+# Exact private source under validation: 0c1dcd7f794e74b00c6f9ee8480be186da632dad
+# V766: same-source EODHD REST history gap recovery + visible fail-closed reconciliation in feed health.
