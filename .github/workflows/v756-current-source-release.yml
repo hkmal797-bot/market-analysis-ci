@@ -1,0 +1,387 @@
+name: V756 exact current private source — cross-platform acceptance and Windows installer
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v756-current-source-release.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/v756-current-source-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v756-current-source-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-contracts:
+    name: V756 exact source — Ubuntu contract regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout public CI harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout immutable current private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 6523d1457f6ee7e4a8d7bc3372cd3d15baab4258
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source identity
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "6523d1457f6ee7e4a8d7bc3372cd3d15baab4258"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile complete application and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m compileall -q tools tests
+      - name: Run current EODHD, V756 readiness, Paper and Mock provenance contract matrix
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+              "test_eodhd_feed_quality_v647.py",
+              "test_autonomous_paper_health_v648.py",
+              "test_autonomous_paper_runtime_wiring_v648.py",
+              "test_autonomous_decision_policy_v643.py",
+              "test_autonomous_decision_policy_http_v643.py",
+              "test_autonomous_strategy_router_v644.py",
+              "test_regime_constrained_strategy_gate_v651.py",
+              "test_regime_protective_exit_v652.py",
+              "test_eodhd_decision_feed_contract_v649.py",
+              "test_eodhd_session_timezone_v673.py",
+              "test_nasdaq_calendar_adapter_v667.py",
+              "test_autonomous_paper_decision_cycle_v644.py",
+              "test_autonomous_paper_runtime_wiring_v644.py",
+              "test_autonomous_paper_supervisor_v642.py",
+              "test_autonomous_paper_health_v641.py",
+              "test_autonomous_paper_readiness_v640.py",
+              "test_paper_risk_contract_v645.py",
+              "test_autonomous_runtime_resilience_v646.py",
+              "test_v645_v646_readiness_wiring.py",
+              "test_autonomous_paper_trader_local_server_v632.py",
+              "test_paper_portfolio_ledger_v630.py",
+              "test_paper_portfolio_containment_v653.py",
+              "test_paper_trial_eligibility_v629.py",
+              "test_autonomous_paper_scheduler_v628.py",
+              "test_adaptive_multi_symbol_strategy_selector_v624.py",
+              "test_adaptive_selection_cost_stress_v625.py",
+              "test_alpaca_paper_execution_v626.py",
+              "test_eodhd_live_market_feed_v634.py",
+              "test_eodhd_connection_check_v637.py",
+              "test_eodhd_realtime_entitlement_v638.py",
+              "test_eodhd_entitlement_dashboard_v638.py",
+              "test_alpaca_paper_credential_vault_v42.py",
+              "test_alpaca_paper_readonly_v41.py",
+              "test_local_runtime_status_v2.py",
+              "test_system_center_metrics_v640.py",
+              "test_paper_order_receipt_reconciliation_v655.py",
+              "test_paper_order_lifecycle_guard_v656.py",
+              "test_decision_feed_sanity_guard_v657.py",
+              "test_autonomous_paper_decision_cycle_v631.py",
+              "test_paper_submission_authorization_v659.py",
+              "test_paper_submission_authorization_wiring_v660.py",
+            "test_paper_readiness_evidence_v749_v756.py",
+            "test_v756_mock_provenance.py",
+              "test_paper_readiness_evidence_v749_v756.py",
+              "test_v756_mock_provenance.py",
+              "test_windows_installer_v204.py",
+          ]
+          for pattern in patterns:
+              print(f"\n=== {pattern} ===", flush=True)
+              result = subprocess.run(
+                  [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+                  check=False,
+              )
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
+      - name: Verify V675 Mock, V756 readiness and execution-comparison safety invariants
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          trader = Path("tools/autonomous_paper_trader_v638.py").read_text(encoding="utf-8")
+          server = Path("tools/local_server.py").read_text(encoding="utf-8")
+          cycle = Path("tools/autonomous_paper_decision_cycle_v631.py").read_text(encoding="utf-8")
+          dashboard = Path("apps/research-command-center/index.html").read_text(encoding="utf-8")
+          required = [
+              '"MOCK_DATA_READY"',
+              '"data_is_synthetic": True',
+              '"paper_order_submission_enabled": False',
+              '"live_trading_enabled": False',
+              '"raw_bars_persisted": False',
+          ]
+          for marker in required:
+              assert marker in trader, marker
+          for marker in (
+              "execution_comparison_logged",
+              "price_difference_percent",
+              "ALPACA_FILLED_AT",
+              "NOT_REPORTED_BY_ALPACA",
+          ):
+              assert marker in cycle, marker
+          for marker in ("execution-comparison-v1-card", "/api/autonomous-paper/execution-comparison"):
+              assert marker in dashboard, marker
+          assert 'BUILD_VERSION = "V756"' in server
+          assert "Market Analysis AI V756" in dashboard
+          assert 'id="paper-readiness-v756-card"' in dashboard
+          assert 'قائمة اصطناعية للمعاينة فقط' in dashboard
+          print("V756_RELEASE_IDENTITY_AND_MOCK_PROVENANCE_OK")
+          print("V675_MOCK_AND_EXECUTION_COMPARISON_INVARIANTS_OK")
+          PY
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("apps/research-command-center")
+          for name in ("index.html", "system-center.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              Path(f"dashboard-{name}.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check dashboard-index.html.js
+          node --check dashboard-system-center.html.js
+
+  windows-installer:
+    name: V756 exact source — Windows contracts, install smoke and artifact
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout public CI harness
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout immutable current private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 6523d1457f6ee7e4a8d7bc3372cd3d15baab4258
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source identity
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "6523d1457f6ee7e4a8d7bc3372cd3d15baab4258") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile complete application and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m compileall -q tools tests
+      - name: Run current EODHD, Mock, Paper, lifecycle and readiness contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_eodhd_feed_quality_v647.py",
+            "test_autonomous_paper_health_v648.py",
+            "test_autonomous_paper_runtime_wiring_v648.py",
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+            "test_autonomous_strategy_router_v644.py",
+            "test_regime_constrained_strategy_gate_v651.py",
+            "test_regime_protective_exit_v652.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_session_timezone_v673.py",
+            "test_nasdaq_calendar_adapter_v667.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_autonomous_paper_runtime_wiring_v644.py",
+            "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_readiness_v640.py",
+            "test_paper_risk_contract_v645.py",
+            "test_autonomous_runtime_resilience_v646.py",
+            "test_v645_v646_readiness_wiring.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_paper_portfolio_ledger_v630.py",
+            "test_paper_portfolio_containment_v653.py",
+            "test_paper_trial_eligibility_v629.py",
+            "test_autonomous_paper_scheduler_v628.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+            "test_adaptive_selection_cost_stress_v625.py",
+            "test_alpaca_paper_execution_v626.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_connection_check_v637.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_eodhd_entitlement_dashboard_v638.py",
+            "test_alpaca_paper_credential_vault_v42.py",
+            "test_alpaca_paper_readonly_v41.py",
+            "test_local_runtime_status_v2.py",
+            "test_system_center_metrics_v640.py",
+            "test_paper_order_receipt_reconciliation_v655.py",
+            "test_paper_order_lifecycle_guard_v656.py",
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_submission_authorization_v659.py",
+            "test_paper_submission_authorization_wiring_v660.py",
+            "test_windows_installer_v204.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Verify V675 behavior and V756 installer metadata
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $trader = Get-Content "tools/autonomous_paper_trader_v638.py" -Raw
+          $cycle = Get-Content "tools/autonomous_paper_decision_cycle_v631.py" -Raw
+          $dashboard = Get-Content "apps/research-command-center/index.html" -Raw
+          $server = Get-Content "tools/local_server.py" -Raw
+          $iss = Get-Content "packaging/windows/MarketAnalysis_AI_V204.iss" -Raw
+          foreach ($marker in @('"MOCK_DATA_READY"', '"data_is_synthetic": True', '"paper_order_submission_enabled": False', '"live_trading_enabled": False', '"raw_bars_persisted": False')) {
+            if (!$trader.Contains($marker)) { throw "V675 Mock safety invariant missing: $marker" }
+          }
+          foreach ($marker in @("execution_comparison_logged", "price_difference_percent", "ALPACA_FILLED_AT", "NOT_REPORTED_BY_ALPACA")) {
+            if (!$cycle.Contains($marker)) { throw "Execution comparison invariant missing: $marker" }
+          }
+          foreach ($marker in @("execution-comparison-v1-card", "/api/autonomous-paper/execution-comparison")) {
+            if (!$dashboard.Contains($marker)) { throw "Execution comparison dashboard contract missing: $marker" }
+          }
+          foreach ($marker in @('#define AppVersion "756.0.0"', "VersionInfoVersion=756.0.0.0", "OutputBaseFilename=MarketAnalysis_AI_V756_Setup")) {
+            if (!$iss.Contains($marker)) { throw "V756 installer metadata mismatch: $marker" }
+          }
+          if (!$server.Contains('BUILD_VERSION = "V756"')) { throw "V756 runtime identity missing" }
+          if (!$dashboard.Contains("Market Analysis AI V756")) { throw "V756 dashboard identity missing" }
+          if (!$dashboard.Contains('id="paper-readiness-v756-card"')) { throw "V756 readiness card missing" }
+          if (!$dashboard.Contains("قائمة اصطناعية للمعاينة فقط")) { throw "Mock provenance label missing" }
+          if ($iss -match '(?i)uninsdelete(dir|file|all)') { throw "Unsafe uninstall deletion directive found" }
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import re
+          root = Path("apps/research-command-center")
+          for name in ("index.html", "system-center.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              Path(f"dashboard-{name}.js").write_text("\n".join(scripts), encoding="utf-8")
+          '@ | python -
+          node --check dashboard-index.html.js
+          node --check dashboard-system-center.html.js
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact current private source for installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v756-current-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          $retired = @(Get-ChildItem -Path package -Recurse -File | Where-Object { $_.Name -match "(?i)twelve.?data" })
+          foreach ($file in $retired) { Remove-Item -LiteralPath $file.FullName -Force }
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/autonomous_paper_trader_v638.py",
+            "tools/autonomous_paper_decision_cycle_v631.py",
+            "tools/alpaca_paper_execution_v626.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "packaging/windows/MarketAnalysis_AI_V204.iss",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            if (!(Test-Path (Join-Path package $relative))) { throw "Required V648 package file missing: $relative" }
+          }
+          if (@(Get-ChildItem -Path package -Recurse -File | Where-Object { $_.Name -match "(?i)twelve.?data" }).Count -ne 0) {
+            throw "Retired Twelve Data files remain in installer staging"
+          }
+      - name: Compile V756 Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler not found" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "package\\packaging\\windows\\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V756 installer compilation failed" }
+          $installer = "package\\packaging\\windows\\Output\\MarketAnalysis_AI_V756_Setup.exe"
+          if (!(Test-Path $installer)) { throw "V756 installer output was not created" }
+          Copy-Item -LiteralPath $installer -Destination "MarketAnalysis_AI_V756_Setup.exe" -Force
+          $file = Get-Item "MarketAnalysis_AI_V756_Setup.exe"
+          if ($file.Length -lt 1000000) { throw "V756 installer unexpectedly small: $($file.Length) bytes" }
+          $hash = (Get-FileHash "MarketAnalysis_AI_V756_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V756_Setup.exe" | Set-Content "MarketAnalysis_AI_V756_Setup.exe.sha256"
+          "Installer bytes: $($file.Length)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "Installer SHA256: $hash" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+      - name: Silent install smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V756_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V756_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-", "/DIR=$installRoot") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V756 silent install failed: $($install.ExitCode)" }
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/autonomous_paper_trader_v638.py",
+            "tools/autonomous_paper_decision_cycle_v631.py",
+            "tools/alpaca_paper_execution_v626.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed V756 file missing: $relative" }
+          }
+          $env:PYTHONPATH = "$installRoot;$installRoot/src"
+          python -c "from tools.autonomous_paper_trader_v638 import AutonomousPaperTraderV638; from tools.autonomous_paper_decision_cycle_v631 import run_autonomous_paper_decision_cycle_v631; print('V756_INSTALLED_RUNTIME_IMPORT_OK')"
+          if ($LASTEXITCODE -ne 0) { throw "Installed V756 runtime import failed" }
+      - name: Upload V756 installer and SHA-256
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V756_Current_Source_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V756_Setup.exe
+            private-source/MarketAnalysis_AI_V756_Setup.exe.sha256
+          if-no-files-found: error
+          retention-days: 30
