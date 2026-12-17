@@ -161,6 +161,23 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
         self.assertEqual(result["live_websocket_entitlement"], "UNKNOWN")
         self.assertFalse(result["websocket_entitlement_verified"])
 
+    def test_non_authorization_first_frame_fails_closed(self):
+        socket = FakeSocket('{"s":"AAPL","p":123.45,"t":1797508800000}')
+        async def factory(_url):
+            return socket
+        result = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: "private-token",
+            socket_factory=factory,
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_probe_status"], "PROBE_UNAVAILABLE")
+        self.assertEqual(result["live_websocket_entitlement"], "UNKNOWN")
+        self.assertFalse(result["websocket_entitlement_verified"])
+        self.assertFalse(result["paper_order_submission_enabled"])
+        self.assertFalse(result["live_trading_enabled"])
+        self.assertTrue(socket.closed)
+
     def test_unavailable_account_never_attempts_websocket(self):
         calls = []
         result = enrich_eodhd_account_check_v674(
