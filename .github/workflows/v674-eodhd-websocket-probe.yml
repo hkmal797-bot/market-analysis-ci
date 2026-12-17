@@ -1,0 +1,291 @@
+name: V674 EODHD WebSocket entitlement handshake probe candidate
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "validation/v674-candidate/**"
+      - ".github/workflows/v674-eodhd-websocket-probe.yml"
+  push:
+    branches: [main]
+    paths:
+      - "validation/v674-candidate/**"
+      - ".github/workflows/v674-eodhd-websocket-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v674-websocket-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ubuntu-contracts:
+    name: V674 exact-source EODHD/Paper contracts — Ubuntu
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout public CI harness and candidate patch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source and apply V674 candidate overlay
+        run: |
+          test "$(git -C private-source rev-parse HEAD)" = "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db"
+          python validation/v674-candidate/apply_patch.py private-source
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile patched runtime and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m compileall -q tools tests src
+      - name: Run current V673 plus V674 handshake contract matrix
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          import subprocess, sys
+          patterns = [
+            "test_eodhd_feed_quality_v647.py",
+            "test_autonomous_paper_health_v648.py",
+            "test_autonomous_paper_runtime_wiring_v648.py",
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+            "test_autonomous_strategy_router_v644.py",
+            "test_regime_constrained_strategy_gate_v651.py",
+            "test_regime_protective_exit_v652.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_session_timezone_v673.py",
+            "test_nasdaq_calendar_adapter_v667.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_autonomous_paper_runtime_wiring_v644.py",
+            "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_readiness_v640.py",
+            "test_paper_risk_contract_v645.py",
+            "test_autonomous_runtime_resilience_v646.py",
+            "test_v645_v646_readiness_wiring.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_paper_portfolio_ledger_v630.py",
+            "test_paper_portfolio_containment_v653.py",
+            "test_paper_trial_eligibility_v629.py",
+            "test_autonomous_paper_scheduler_v628.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+            "test_adaptive_selection_cost_stress_v625.py",
+            "test_alpaca_paper_execution_v626.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_connection_check_v637.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_alpaca_paper_credential_vault_v42.py",
+            "test_alpaca_paper_readonly_v41.py",
+            "test_local_runtime_status_v2.py",
+            "test_system_center_metrics_v640.py",
+            "test_paper_order_receipt_reconciliation_v655.py",
+            "test_paper_order_lifecycle_guard_v656.py",
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_submission_authorization_v659.py",
+            "test_paper_submission_authorization_wiring_v660.py",
+            "test_eodhd_websocket_entitlement_probe_v674.py"
+          ]
+          for pattern in patterns:
+              print(f"\\n=== {pattern} ===", flush=True)
+              result = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"], check=False)
+              if result.returncode:
+                  raise SystemExit(result.returncode)
+          PY
+      - name: Validate dashboard JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("apps/research-command-center")
+          for name in ("index.html", "system-center.html"):
+              html = (root / name).read_text(encoding="utf-8")
+              scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+              if not scripts:
+                  raise SystemExit(f"{name}: no inline JavaScript found")
+              Path(f"dashboard-{name}.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check dashboard-index.html.js
+          node --check dashboard-system-center.html.js
+
+  windows-contracts-installer:
+    name: V674 exact-source EODHD/Paper contracts and installer — Windows
+    runs-on: windows-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout public CI harness and candidate patch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Checkout immutable private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 49edf8e6c971ae041b05263b2bd3e8ad2f5f23db
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source and apply V674 candidate overlay
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "49edf8e6c971ae041b05263b2bd3e8ad2f5f23db") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          python ..\\validation\\v674-candidate\\apply_patch.py .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Install pinned runtime dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile patched runtime and tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m compileall -q tools tests src
+      - name: Run current V673 plus V674 handshake contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $patterns = @(
+            "test_eodhd_feed_quality_v647.py",
+            "test_autonomous_paper_health_v648.py",
+            "test_autonomous_paper_runtime_wiring_v648.py",
+            "test_autonomous_decision_policy_v643.py",
+            "test_autonomous_decision_policy_http_v643.py",
+            "test_autonomous_strategy_router_v644.py",
+            "test_regime_constrained_strategy_gate_v651.py",
+            "test_regime_protective_exit_v652.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_session_timezone_v673.py",
+            "test_nasdaq_calendar_adapter_v667.py",
+            "test_autonomous_paper_decision_cycle_v644.py",
+            "test_autonomous_paper_runtime_wiring_v644.py",
+            "test_autonomous_paper_supervisor_v642.py",
+            "test_autonomous_paper_health_v641.py",
+            "test_autonomous_paper_readiness_v640.py",
+            "test_paper_risk_contract_v645.py",
+            "test_autonomous_runtime_resilience_v646.py",
+            "test_v645_v646_readiness_wiring.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_paper_portfolio_ledger_v630.py",
+            "test_paper_portfolio_containment_v653.py",
+            "test_paper_trial_eligibility_v629.py",
+            "test_autonomous_paper_scheduler_v628.py",
+            "test_adaptive_multi_symbol_strategy_selector_v624.py",
+            "test_adaptive_selection_cost_stress_v625.py",
+            "test_alpaca_paper_execution_v626.py",
+            "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_connection_check_v637.py",
+            "test_eodhd_realtime_entitlement_v638.py",
+            "test_alpaca_paper_credential_vault_v42.py",
+            "test_alpaca_paper_readonly_v41.py",
+            "test_local_runtime_status_v2.py",
+            "test_system_center_metrics_v640.py",
+            "test_paper_order_receipt_reconciliation_v655.py",
+            "test_paper_order_lifecycle_guard_v656.py",
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_submission_authorization_v659.py",
+            "test_paper_submission_authorization_wiring_v660.py",
+            "test_eodhd_websocket_entitlement_probe_v674.py",
+            "test_windows_installer_v204.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact source plus V674 overlay
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-v674-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
+            "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "src/ma_engine/eodhd_websocket_transport_v1.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            Copy-Item -LiteralPath $relative -Destination (Join-Path "package" $relative) -Force
+            if (!(Test-Path (Join-Path "package" $relative))) { throw "V674_PACKAGE_FILE_MISSING: $relative" }
+          }
+      - name: Compile Windows installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "INNO_SETUP_COMPILER_MISSING" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\\windows\\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "V674_INSTALLER_COMPILE_FAILED" }
+          $built = @(Get-ChildItem "packaging\\windows\\Output" -Filter "*_Setup.exe" -File)
+          if ($built.Count -ne 1) { throw "EXPECTED_ONE_INSTALLER_FOUND_$($built.Count)" }
+          Copy-Item -LiteralPath $built[0].FullName -Destination "MarketAnalysis_AI_V674_Setup.exe" -Force
+          $hash = (Get-FileHash "MarketAnalysis_AI_V674_Setup.exe" -Algorithm SHA256).Hash
+          "$hash  MarketAnalysis_AI_V674_Setup.exe" | Set-Content "MarketAnalysis_AI_V674_Setup.exe.sha256"
+      - name: Silent install smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V674_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V674_Smoke"
+          $result = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "V674_SILENT_INSTALL_FAILED: $($result.ExitCode)" }
+          foreach ($relative in @(
+            "tools/local_server.py",
+            "tools/eodhd_realtime_entitlement_v638.py",
+            "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "src/ma_engine/eodhd_websocket_transport_v1.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "V674_INSTALLED_FILE_MISSING: $relative" }
+          }
+      - name: Upload V674 Windows installer and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V674_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V674_Setup.exe
+            private-source/MarketAnalysis_AI_V674_Setup.exe.sha256
+          if-no-files-found: error
