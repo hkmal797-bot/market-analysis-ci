@@ -198,7 +198,7 @@ old_test_setup = '''        paper_patch.start();entitlement_patch.start();clock_
 new_test_setup = '''        paper_patch.start();entitlement_patch.start();clock_patch.start()
         self.addCleanup(paper_patch.stop);self.addCleanup(entitlement_patch.stop);self.addCleanup(clock_patch.stop)
         if not websocket_evidence:
-          from tools.eodhd_websocket_transport_v1 import EODHDWebSocketHandshakeRejected
+          from ma_engine.eodhd_websocket_transport_v1 import EODHDWebSocketHandshakeRejected
           async def rejected_websocket_probe(_url):
             raise EODHDWebSocketHandshakeRejected(403)
           websocket_probe_patch = patch(
