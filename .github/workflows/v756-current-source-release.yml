@@ -11,7 +11,7 @@ on:
       - ".github/workflows/v756-current-source-release.yml"
   workflow_dispatch:
 
-# V756 release validation is pinned to the immutable private application candidate SHA.
+# V756 release acceptance is pinned to the immutable private application candidate SHA and must pass on Ubuntu and Windows.
 permissions:
   contents: read
 
