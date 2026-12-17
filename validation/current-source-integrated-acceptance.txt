@@ -1,4 +1,4 @@
-Exact private application source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+Exact private application source: hkmal797-bot/market-analysis-system@089108185199a123f3a57223914e59dbcdc0c8c4
 
 Scope: one integrated acceptance matrix combining strategy health V689–V691, V178 competition, V179 performance/decay monitoring, V49–V50 strategy diversity, multi-symbol supervision, portfolio research APIs, import boundaries, EODHD evidence/admission/session/entitlement/feed/universe contracts, autonomous paper readiness and decision cycle, Alpaca paper execution, and market-data trust.
 
