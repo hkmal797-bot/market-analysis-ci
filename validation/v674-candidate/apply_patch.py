@@ -187,4 +187,33 @@ shutil.copyfile(
     candidate_root / "V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
     root / "docs/V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
 )
-print("V674_PATCH_APPLIED: websocket handshake entitlement probe, fail-closed 403 handling, no subscription/no market data")
+
+# Existing local-server integration tests must not depend on a live provider.
+# When no dashboard/support evidence is supplied, simulate EODHD's documented
+# 403 rejection deterministically rather than opening a real network socket.
+local_test_path = root / "tests/test_autonomous_paper_trader_local_server_v632.py"
+local_test = local_test_path.read_text(encoding="utf-8")
+old_test_setup = '''        paper_patch.start();entitlement_patch.start();clock_patch.start()
+        self.addCleanup(paper_patch.stop);self.addCleanup(entitlement_patch.stop);self.addCleanup(clock_patch.stop)'''
+new_test_setup = '''        paper_patch.start();entitlement_patch.start();clock_patch.start()
+        self.addCleanup(paper_patch.stop);self.addCleanup(entitlement_patch.stop);self.addCleanup(clock_patch.stop)
+        if not websocket_evidence:
+          from tools.eodhd_websocket_transport_v1 import EODHDWebSocketHandshakeRejected
+          async def rejected_websocket_probe(_url):
+            raise EODHDWebSocketHandshakeRejected(403)
+          websocket_probe_patch = patch(
+            "tools.eodhd_websocket_entitlement_probe_v674.EODHDWebSocketClientV1.connect",
+            side_effect=rejected_websocket_probe,
+          )
+          websocket_probe_patch.start()
+          self.addCleanup(websocket_probe_patch.stop)'''
+if local_test.count(old_test_setup) != 1:
+    raise SystemExit("V674_PATCH_LOCAL_TEST_SETUP_ANCHOR_INVALID")
+local_test = local_test.replace(old_test_setup, new_test_setup, 1)
+old_error = '"EODHD_ENTITLEMENT_UNVERIFIED"'
+if local_test.count(old_error) != 2:
+    raise SystemExit("V674_PATCH_EXPECTED_TWO_LOCAL_TEST_ENTITLEMENT_ERRORS")
+local_test = local_test.replace(old_error, '"EODHD_WEBSOCKET_NOT_INCLUDED"')
+local_test_path.write_text(local_test, encoding="utf-8")
+
+print("V674_PATCH_APPLIED: websocket handshake + authorization probe, deterministic 403 test, no subscription/no market data")
