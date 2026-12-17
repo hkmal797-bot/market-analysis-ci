@@ -1,0 +1,134 @@
+import asyncio
+import unittest
+from datetime import datetime, timezone
+
+from ma_engine.eodhd_websocket_transport_v1 import EODHDWebSocketHandshakeRejected
+from tools.eodhd_websocket_entitlement_probe_v674 import (
+    ENDPOINT,
+    enrich_eodhd_account_check_v674,
+)
+
+NOW = datetime(2026, 12, 17, 12, 0, tzinfo=timezone.utc)
+
+
+class FakeSocket:
+    def __init__(self):
+        self.closed = False
+
+    async def close(self):
+        self.closed = True
+
+
+class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
+    def account(self):
+        return {
+            "schema": "EODHD_ACCOUNT_CONNECTION_CHECK_V637",
+            "status": "CONNECTED",
+            "provider": "EODHD",
+            "subscription_type": "EOD + Intraday All-World Extended",
+            "live_websocket_entitlement": "NOT_TESTED",
+        }
+
+    def test_successful_handshake_proves_entitlement_without_subscribing(self):
+        calls = []
+        socket = FakeSocket()
+
+        async def factory(url):
+            calls.append(url)
+            return socket
+
+        result = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: "private-token",
+            socket_factory=factory,
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_probe_status"], "INCLUDED")
+        self.assertTrue(result["websocket_entitlement_verified"])
+        self.assertEqual(result["live_websocket_entitlement"], "INCLUDED")
+        self.assertEqual(result["websocket_entitlement_source"], "EODHD_WEBSOCKET_HANDSHAKE")
+        self.assertEqual(result["websocket_handshake_status_code"], 101)
+        self.assertEqual(result["websocket_handshake_endpoint"], ENDPOINT)
+        self.assertFalse(result["websocket_probe_subscribed_symbols"])
+        self.assertFalse(result["websocket_probe_market_data_received"])
+        self.assertFalse(result["websocket_probe_market_data_persisted"])
+        self.assertFalse(result["paper_order_submission_enabled"])
+        self.assertFalse(result["live_trading_enabled"])
+        self.assertTrue(socket.closed)
+        self.assertEqual(len(calls), 1)
+        self.assertIn("wss://ws.eodhistoricaldata.com/ws/us-candles?", calls[0])
+        self.assertNotIn("private-token", str(result))
+
+    def test_recognized_api_token_with_http_403_means_no_realtime_entitlement(self):
+        async def factory(_url):
+            raise EODHDWebSocketHandshakeRejected(403)
+
+        result = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: "private-token",
+            socket_factory=factory,
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_probe_status"], "NOT_INCLUDED")
+        self.assertEqual(result["live_websocket_entitlement"], "NOT_INCLUDED")
+        self.assertFalse(result["websocket_entitlement_verified"])
+        self.assertFalse(result["paper_order_submission_enabled"])
+        self.assertFalse(result["live_trading_enabled"])
+
+    def test_other_handshake_rejections_remain_unknown(self):
+        async def factory(_url):
+            raise EODHDWebSocketHandshakeRejected(429)
+
+        result = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: "private-token",
+            socket_factory=factory,
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_probe_status"], "UNKNOWN")
+        self.assertEqual(result["live_websocket_entitlement"], "UNKNOWN")
+        self.assertFalse(result["websocket_entitlement_verified"])
+
+    def test_unavailable_account_never_attempts_websocket(self):
+        calls = []
+        result = enrich_eodhd_account_check_v674(
+            account_check={"status": "NETWORK_UNAVAILABLE"},
+            token_loader=lambda: calls.append("token"),
+            socket_factory=lambda _url: calls.append("socket"),
+            now=NOW,
+        )
+        self.assertEqual(result["status"], "NETWORK_UNAVAILABLE")
+        self.assertEqual(calls, [])
+
+    def test_existing_independent_manual_evidence_is_preserved_without_probe(self):
+        calls = []
+        account = {
+            **self.account(),
+            "websocket_entitlement_verified": True,
+            "live_websocket_entitlement": "INCLUDED",
+            "websocket_entitlement_source": "EODHD_SUPPORT_CONFIRMATION",
+        }
+        result = enrich_eodhd_account_check_v674(
+            account_check=account,
+            token_loader=lambda: calls.append("token"),
+            socket_factory=lambda _url: calls.append("socket"),
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_entitlement_source"], "EODHD_SUPPORT_CONFIRMATION")
+        self.assertEqual(calls, [])
+
+    def test_missing_token_fails_closed_without_network(self):
+        calls = []
+        result = enrich_eodhd_account_check_v674(
+            account_check=self.account(),
+            token_loader=lambda: None,
+            socket_factory=lambda _url: calls.append("socket"),
+            now=NOW,
+        )
+        self.assertEqual(result["websocket_probe_status"], "CREDENTIALS_REQUIRED")
+        self.assertFalse(result["websocket_entitlement_verified"])
+        self.assertEqual(calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
