@@ -1,2 +1,2 @@
-# Exact private source under validation: 691b1c7b56901ea0a4b062678d7d50af52a01650
-# V766: reject .US on real-time US symbol input; no redirects; complete reconnect reconciliation tests.
+# Exact private source under validation: 4bf2760ffe7c5710295c788c6e8c4f4b51beb75a
+# V766 is rebased on merged V765 main; validate live EODHD /history recovery and V765 entitlement safety together.
