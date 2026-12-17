@@ -1,2 +1,2 @@
-# Exact private source under validation: 8124bf4c6ca24e7394c79c3ffe35ba862f7307c6
-# V765: current WebSocket entitlement, bounded authorization probe, deterministic runtime wiring and current installer contracts.
+# Exact private source under validation: eb3e1ead1da459e0ec144432e8cef4357653358b
+# V765 fixed timeout test import and stable HTTP error contract; run all gates on both platforms.
