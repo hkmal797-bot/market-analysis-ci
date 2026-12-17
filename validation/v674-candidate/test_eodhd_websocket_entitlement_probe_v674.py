@@ -121,6 +121,8 @@ class WebSocketEntitlementProbeV674Tests(unittest.TestCase):
         self.assertFalse(result["websocket_entitlement_verified"])
         self.assertFalse(result["paper_order_submission_enabled"])
         self.assertFalse(result["live_trading_enabled"])
+        evaluated = evaluate_eodhd_websocket_entitlement_v638(result)
+        self.assertEqual(evaluated["status"], "NOT_INCLUDED")
 
     def test_other_handshake_rejections_remain_unknown(self):
         async def factory(_url):
