@@ -1,2 +1,2 @@
-# Exact private source under validation: 4bf2760ffe7c5710295c788c6e8c4f4b51beb75a
-# V766 is rebased on merged V765 main; validate live EODHD /history recovery and V765 entitlement safety together.
+# Exact private source under validation: 454ec236102bed1a9dc39705bf7b39cb00abd9bd
+# V766: independently verify anchor row, sparse minute backfill, 5m gaps, V649 and feed-health fail-closed gate.
