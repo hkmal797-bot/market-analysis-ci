@@ -99,7 +99,10 @@ old_not_included = '''    if verified:
         return {'''
 new_not_included = '''    if (
         account_check.get("websocket_probe_status") == "NOT_INCLUDED"
-        and account_check.get("websocket_authorization_status_code") == 403
+        and (
+            account_check.get("websocket_authorization_status_code") == 403
+            or account_check.get("websocket_handshake_status_code") == 403
+        )
     ):
         return {
             **base,
