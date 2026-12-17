@@ -1,9 +1,2 @@
-Exact private source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
-
-Scope: current-source validation of EODHD dataset admission, independent evidence, revision replay, evidence receipts, rights review, exchange calendar, intraday archive/research pipeline, session-completeness gate, realtime WebSocket entitlement, EODHD account checks, feed/universe selection, and the Alpaca paper-only execution boundary.
-
-Platforms: Windows and Ubuntu, Python 3.13.
-
-Provider contract: EODHD only in the operational market-data path. Historical Twelve Data test artifacts are not activated or accepted as runtime providers. Unknown subscription/WebSocket entitlement must fail closed; no plan entitlement is inferred.
-
-Execution contract: no live trading, no live Alpaca endpoint, no automatic strategy promotion. Paper execution tests use isolated fixtures/mocks only. No real provider credentials or orders are used.
+# Exact private source under validation: c0d3bd8f18fa0f49e444b533b15da6670cadc9a7
+# V765 live EODHD WebSocket entitlement probe; cross-platform acceptance requested.
