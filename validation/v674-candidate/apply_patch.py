@@ -64,29 +64,29 @@ if transport.count(old) != 1:
     raise SystemExit("V674_PATCH_TRANSPORT_CATCH_ANCHOR_INVALID")
 transport = transport.replace(old, new, 1)
 
-old = ''''
-            try:
-                await client._handshake(parsed.path + "?" + parsed.query)
-            except Exception:
-                await client.close()
-                raise
-            return client
-'''''
-new = ''''
-            try:
-                await client._handshake(parsed.path + "?" + parsed.query)
-            except Exception:
-                # Failed upgrade: close TCP directly without a WebSocket frame.
-                client._closed = True
-                try:
-                    if not writer.is_closing():
-                        writer.close()
-                        await writer.wait_closed()
-                except Exception:
-                    pass
-                raise
-            return client
-'''''
+old = "\n".join([
+    '            try:',
+    '                await client._handshake(parsed.path + "?" + parsed.query)',
+    '            except Exception:',
+    '                await client.close()',
+    '                raise',
+    '            return client',
+]) + "\n"
+new = "\n".join([
+    '            try:',
+    '                await client._handshake(parsed.path + "?" + parsed.query)',
+    '            except Exception:',
+    '                # Failed upgrade: close TCP directly without a WebSocket frame.',
+    '                client._closed = True',
+    '                try:',
+    '                    if not writer.is_closing():',
+    '                        writer.close()',
+    '                        await writer.wait_closed()',
+    '                except Exception:',
+    '                    pass',
+    '                raise',
+    '            return client',
+]) + "\n"
 if transport.count(old) != 1:
     raise SystemExit("V674_PATCH_CONNECT_CLEANUP_ANCHOR_INVALID")
 transport = transport.replace(old, new, 1)
