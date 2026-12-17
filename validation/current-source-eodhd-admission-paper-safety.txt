@@ -1,2 +1,2 @@
-# Exact private source under validation: c0d3bd8f18fa0f49e444b533b15da6670cadc9a7
-# V765 live EODHD WebSocket entitlement probe; cross-platform acceptance requested.
+# Exact private source under validation: 9a225b53b50187dbb87ba42d847e226ad3874d45
+# V765 live EODHD WebSocket authorization and current-source regression acceptance.
