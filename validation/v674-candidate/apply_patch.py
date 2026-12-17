@@ -88,7 +88,8 @@ new = '''    source = account_check.get("websocket_entitlement_source")
         and account_check.get("live_websocket_entitlement") == "INCLUDED"
         and source == "EODHD_WEBSOCKET_HANDSHAKE"
         and account_check.get("websocket_handshake_status_code") == 101
-        and account_check.get("websocket_handshake_endpoint") == "/ws/us-candles"
+        and account_check.get("websocket_authorization_status_code") == 200
+        and account_check.get("websocket_authorization_endpoint") == "/ws/us-candles"
     )
     verified = dashboard_or_support_verified or handshake_verified'''
 if entitlement.count(old) != 1:
@@ -98,7 +99,7 @@ old_not_included = '''    if verified:
         return {'''
 new_not_included = '''    if (
         account_check.get("websocket_probe_status") == "NOT_INCLUDED"
-        and account_check.get("websocket_handshake_status_code") == 403
+        and account_check.get("websocket_authorization_status_code") == 403
     ):
         return {
             **base,
