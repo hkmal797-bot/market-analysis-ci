@@ -250,6 +250,7 @@ jobs:
             "tools/local_server.py",
             "tools/eodhd_realtime_entitlement_v638.py",
             "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "docs/V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
             "src/ma_engine/eodhd_websocket_transport_v1.py"
           )) {
             Copy-Item -LiteralPath $relative -Destination (Join-Path "package" $relative) -Force
@@ -258,6 +259,7 @@ jobs:
           foreach ($relative in @(
             "tools/local_server.py",
             "tools/eodhd_websocket_entitlement_probe_v674.py",
+            "docs/V674_EODHD_WEBSOCKET_HANDSHAKE_ENTITLEMENT.md",
             "src/ma_engine/eodhd_websocket_transport_v1.py",
             "tools/eodhd_realtime_entitlement_v638.py",
             "tools/eodhd_session_completeness_v666.py",
