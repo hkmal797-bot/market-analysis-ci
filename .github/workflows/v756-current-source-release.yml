@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 25c461c0135fdbb07e0a77bb6cdf5c5a8642bdf5
+          ref: 0ff904924a0dedb7bcaffd9ce56a27cc035bf308
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -40,7 +40,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "25c461c0135fdbb07e0a77bb6cdf5c5a8642bdf5"
+          test "$actual" = "0ff904924a0dedb7bcaffd9ce56a27cc035bf308"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -109,6 +109,8 @@ jobs:
               "test_autonomous_paper_decision_cycle_v631.py",
               "test_paper_submission_authorization_v659.py",
               "test_paper_submission_authorization_wiring_v660.py",
+              "test_local_launcher_v1.py",
+              "test_automatic_strategy_supervisor_v177.py",
             "test_paper_readiness_evidence_v749_v756.py",
             "test_v756_mock_provenance.py",
               "test_paper_readiness_evidence_v749_v756.py",
@@ -186,7 +188,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 25c461c0135fdbb07e0a77bb6cdf5c5a8642bdf5
+          ref: 0ff904924a0dedb7bcaffd9ce56a27cc035bf308
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -196,7 +198,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "25c461c0135fdbb07e0a77bb6cdf5c5a8642bdf5") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "0ff904924a0dedb7bcaffd9ce56a27cc035bf308") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -265,6 +267,8 @@ jobs:
             "test_autonomous_paper_decision_cycle_v631.py",
             "test_paper_submission_authorization_v659.py",
             "test_paper_submission_authorization_wiring_v660.py",
+              "test_local_launcher_v1.py",
+              "test_automatic_strategy_supervisor_v177.py",
             "test_windows_installer_v204.py"
           )
           foreach ($pattern in $patterns) {
