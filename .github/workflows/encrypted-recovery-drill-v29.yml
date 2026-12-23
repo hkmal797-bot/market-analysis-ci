@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: v839-paper-portfolio-backup-recovery
+  cancel-in-progress: true
+
 jobs:
   ubuntu-full-suite:
     if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_ENCRYPTED_RECOVERY_DRILL_V29]'))
