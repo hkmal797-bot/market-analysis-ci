@@ -32,6 +32,9 @@ jobs:
           PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
         run: |
           set -euo pipefail
+          api_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H "Authorization: Bearer $PRIVATE_REPO_READ_TOKEN" https://api.github.com/repos/hkmal797-bot/market-analysis-system)"
+          echo "PRIVATE_REPO_API_STATUS=$api_status"
+          test "$api_status" = "200"
           auth="$(printf 'x-access-token:%s' "$PRIVATE_REPO_READ_TOKEN" | base64 -w0)"
           mkdir -p private-source
           git -C private-source init
@@ -190,6 +193,9 @@ jobs:
         env:
           PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
         run: |
+          $apiStatus = & curl.exe --silent --show-error --output NUL --write-out "%{http_code}" -H "Authorization: Bearer $env:PRIVATE_REPO_READ_TOKEN" https://api.github.com/repos/hkmal797-bot/market-analysis-system
+          Write-Output "PRIVATE_REPO_API_STATUS=$apiStatus"
+          if ($apiStatus -ne "200") { throw "PRIVATE_REPO_API_STATUS_$apiStatus" }
           $authBytes = [System.Text.Encoding]::UTF8.GetBytes("x-access-token:$env:PRIVATE_REPO_READ_TOKEN")
           $auth = [Convert]::ToBase64String($authBytes)
           New-Item -ItemType Directory -Force -Path "private-source" | Out-Null
