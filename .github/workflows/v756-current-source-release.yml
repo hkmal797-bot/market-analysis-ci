@@ -27,15 +27,16 @@ jobs:
     steps:
       - name: Checkout public CI harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Checkout immutable current private application source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: hkmal797-bot/market-analysis-system
-          ref: feature/v768-explicit-intent-supervisor-resume-20261223
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
-          path: private-source
-          persist-credentials: false
-          fetch-depth: 1
+      - name: Fetch immutable private source (Ubuntu)
+        env:
+          PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          auth="$(printf 'x-access-token:%s' "$PRIVATE_REPO_READ_TOKEN" | base64 -w0)"
+          mkdir -p private-source
+          git -C private-source init
+          git -C private-source -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" fetch --no-tags --depth=1 https://github.com/hkmal797-bot/market-analysis-system refs/heads/feature/v768-explicit-intent-supervisor-resume-20261223
+          git -C private-source checkout --detach FETCH_HEAD
       - name: Verify exact private source identity
         working-directory: private-source
         run: |
@@ -184,15 +185,21 @@ jobs:
     steps:
       - name: Checkout public CI harness
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - name: Checkout immutable current private application source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: hkmal797-bot/market-analysis-system
-          ref: feature/v768-explicit-intent-supervisor-resume-20261223
-          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
-          path: private-source
-          persist-credentials: false
-          fetch-depth: 1
+      - name: Fetch immutable private source (Windows)
+        shell: pwsh
+        env:
+          PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+        run: |
+          $authBytes = [System.Text.Encoding]::UTF8.GetBytes("x-access-token:$env:PRIVATE_REPO_READ_TOKEN")
+          $auth = [Convert]::ToBase64String($authBytes)
+          New-Item -ItemType Directory -Force -Path "private-source" | Out-Null
+          git -C private-source init
+          if ($LASTEXITCODE -ne 0) { throw "PRIVATE_SOURCE_GIT_INIT_FAILED" }
+          $header = "AUTHORIZATION: basic $auth"
+          git -C private-source -c "http.https://github.com/.extraheader=$header" fetch --no-tags --depth=1 https://github.com/hkmal797-bot/market-analysis-system refs/heads/feature/v768-explicit-intent-supervisor-resume-20261223
+          if ($LASTEXITCODE -ne 0) { throw "PRIVATE_SOURCE_FETCH_FAILED" }
+          git -C private-source checkout --detach FETCH_HEAD
+          if ($LASTEXITCODE -ne 0) { throw "PRIVATE_SOURCE_CHECKOUT_FAILED" }
       - name: Verify exact private source identity
         working-directory: private-source
         shell: pwsh
