@@ -1,5 +1,5 @@
-# V837 validation: intent-storage failure blocks Paper submitter
-# Immutable private source: d3bb801f3b464825f54df9eb9eebb3e63087a6f9
+# V838 validation: detect loss of initialized Paper portfolio ledger
+# Immutable private source: b16d01249d47e8f29eeb4d6451ce7ac81f436f64
 name: V756 exact current private source — cross-platform acceptance and Windows installer
 
 on:
@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d3bb801f3b464825f54df9eb9eebb3e63087a6f9
+          ref: b16d01249d47e8f29eeb4d6451ce7ac81f436f64
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -50,7 +50,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d3bb801f3b464825f54df9eb9eebb3e63087a6f9"
+          test "$actual" = "b16d01249d47e8f29eeb4d6451ce7ac81f436f64"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -206,7 +206,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d3bb801f3b464825f54df9eb9eebb3e63087a6f9
+          ref: b16d01249d47e8f29eeb4d6451ce7ac81f436f64
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -216,7 +216,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "d3bb801f3b464825f54df9eb9eebb3e63087a6f9") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "b16d01249d47e8f29eeb4d6451ce7ac81f436f64") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
