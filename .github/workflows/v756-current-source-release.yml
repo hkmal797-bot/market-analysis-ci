@@ -44,7 +44,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "0ff904924a0dedb7bcaffd9ce56a27cc035bf308"
+          test "$actual" = "251a99bfbc40df29d405fc9ec1dd539a31219c3e"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -211,7 +211,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "0ff904924a0dedb7bcaffd9ce56a27cc035bf308") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "251a99bfbc40df29d405fc9ec1dd539a31219c3e") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           "PRIVATE_SOURCE_SHA_VERIFIED=$actual" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
