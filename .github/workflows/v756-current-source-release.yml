@@ -1,3 +1,4 @@
+# V831 validation: rolling per-symbol selection availability on V830-based source
 name: V756 exact current private source — cross-platform acceptance and Windows installer
 
 on:
