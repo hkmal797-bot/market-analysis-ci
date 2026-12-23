@@ -30,6 +30,7 @@ jobs:
       - name: Verify private-source read credential
         env:
           PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+        shell: bash
         run: |
           status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H "Authorization: Bearer $PRIVATE_REPO_READ_TOKEN" https://api.github.com/repos/hkmal797-bot/market-analysis-system)"
           echo "PRIVATE_REPO_API_STATUS=$status"
@@ -193,6 +194,7 @@ jobs:
       - name: Verify private-source read credential
         env:
           PRIVATE_REPO_READ_TOKEN: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+        shell: bash
         run: |
           status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H "Authorization: Bearer $PRIVATE_REPO_READ_TOKEN" https://api.github.com/repos/hkmal797-bot/market-analysis-system)"
           echo "PRIVATE_REPO_API_STATUS=$status"
