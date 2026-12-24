@@ -1,3 +1,4 @@
+# [RUN_V845_VALIDATOR] one-off exact-source validation for private branch fix/eodhd-session-aware-recovery-v865
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
