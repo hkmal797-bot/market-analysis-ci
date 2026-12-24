@@ -1,4 +1,4 @@
 Private source repository: hkmal797-bot/market-analysis-system
-Private source ref: validation/v874-start-order-windows
-Private source SHA: 4820abb1720b6f1e4ab4b0402aa386e52de00e31
-Purpose: exact-source V845 Windows validation for durable Paper START ordering. Existing tests only; no application code copied into this public CI repository.
+Private source ref: validation/v874-final-windows
+Private source SHA: a6527bae00608089338eb53eacdb431d8be9893e
+Purpose: exact-source V845 Windows validation for durable Paper start and recovery shutdown proof. Existing tests only; no application code copied into this public CI repository.
