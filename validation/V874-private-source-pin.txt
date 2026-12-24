@@ -1,4 +1,4 @@
 Private source repository: hkmal797-bot/market-analysis-system
-Private source ref: fix/durable-paper-start-intent-v874
+Private source ref: validation/durable-paper-start-intent-v874-windows
 Private source SHA: 1f8722b81e04066575f9ce5730617aba1cec26bf
-Purpose: exact-source V845 validation for durable Paper START ordering. Existing tests only; no application code copied into this public CI repository.
+Purpose: exact-source V845 Windows validation for durable Paper START ordering. Existing tests only; no application code copied into this public CI repository.
