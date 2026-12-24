@@ -1,4 +1,4 @@
-name: Encrypted Recovery Drill V29 exact-source validation
+name: V839 Paper portfolio backup recovery — V29 exact-source validation
 
 on:
   pull_request:
@@ -7,6 +7,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: v839-paper-portfolio-backup-recovery
+  cancel-in-progress: true
 
 jobs:
   ubuntu-full-suite:
@@ -18,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: aea2cc40ef53e1bab06ccdf4bf708838bf8e1820
+          ref: fef9af2b50110ebfd08f6c23134646c4b78ce1de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "aea2cc40ef53e1bab06ccdf4bf708838bf8e1820"
+          test "$actual" = "fef9af2b50110ebfd08f6c23134646c4b78ce1de"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -40,7 +44,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/local_server.py
+          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py
           python -m unittest discover -s tests
 
   windows-contracts:
@@ -52,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: aea2cc40ef53e1bab06ccdf4bf708838bf8e1820
+          ref: fef9af2b50110ebfd08f6c23134646c4b78ce1de
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -62,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "aea2cc40ef53e1bab06ccdf4bf708838bf8e1820") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "fef9af2b50110ebfd08f6c23134646c4b78ce1de") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -76,16 +80,31 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/encrypted_recovery_drill_v29.py tools/local_server.py
+          python -m py_compile tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29_contracts.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_backup_verification_v28.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_backup_verification_v28_contracts.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_backup_v25.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_backup_v25_contracts.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_portable_backup_v24.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_portable_backup_v24_contracts.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_backup_recovery_v23.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_backup_recovery_v23_contracts.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_system_center_v20.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_disaster_recovery_center_v30.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_research_run_archive_v1.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
