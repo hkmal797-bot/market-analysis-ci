@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: validation/v880-final-exact-source
+Private source SHA: 326edfb02ef8732b149c37a455780bc7c4cb4730
+Purpose: exact-source V880 validation using the existing EODHD live-feed and V649 readiness contracts. No application code copied into public CI; no tests added or modified.
