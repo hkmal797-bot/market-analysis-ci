@@ -1,4 +1,5 @@
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
+# V875 final source: existing Paper server and lifecycle suites run on frozen private SHA.
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
@@ -283,6 +284,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_autonomous_paper_runtime_wiring_v644.py' -v
           python -m unittest discover -s tests -p 'test_autonomous_paper_runtime_wiring_v648.py' -v
           python -m unittest discover -s tests -p 'test_paper_launch_readiness_matrix_v695.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_trader_local_server_v632.py' -v
+          python -m unittest discover -s tests -p 'test_runtime_lifecycle_v713_v716.py' -v
 
       - name: Existing five-gate order execution and authorization checks
         working-directory: private-source
