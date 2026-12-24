@@ -1,0 +1,106 @@
+name: V845 exact private source validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Private repository branch, tag, or commit SHA to validate"
+        required: true
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v845-exact-source-${{ inputs.source_ref }}
+  cancel-in-progress: false
+
+jobs:
+  decision-and-governance:
+    name: Decision engine and strategy governance
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record and verify source identity
+        working-directory: private-source
+        run: |
+          echo "PRIVATE_SOURCE_REF=${{ inputs.source_ref }}"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile engine modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src/ma_engine
+
+      - name: Existing portfolio decision gate checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_portfolio_decision_v1.py' -v
+
+      - name: Existing coherent offline decision cycle checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_coherent_offline_decision_cycle_v1.py' -v
+
+      - name: Existing strategy health governance checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_strategy_health_v689.py' -v
+
+  runtime-and-provider-guards:
+    name: Runtime resilience and provider boundaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record source identity
+        working-directory: private-source
+        run: |
+          echo "PRIVATE_SOURCE_REF=${{ inputs.source_ref }}"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Existing runtime resilience checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_autonomous_runtime_resilience_v646.py' -v
+
+      - name: Existing provider runtime policy checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_provider_runtime_policy_v733_v740.py' -v
