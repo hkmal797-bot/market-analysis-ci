@@ -1,4 +1,4 @@
-# [RUN_V845_VALIDATOR] V868 exact-source validation
+# [RUN_V845_VALIDATOR] V868 exact-source validation; rerun after journal delimiter correction
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
