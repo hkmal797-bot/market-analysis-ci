@@ -1,4 +1,4 @@
-name: V841 Read-only restore preflight — V29 exact-source validation
+name: V842 Preflight-bound restore fingerprint — V29 exact-source validation
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v841-read-only-restore-preflight
+  group: v842-preflight-bound-restore-fingerprint
   cancel-in-progress: true
 
 jobs:
@@ -19,10 +19,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout exact private source
-        uses: actions/checkout@eae6ac9638d2005e5c363c3bd3b75061724f7744
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: eb750dd910143834227616156ea7b3211c35f2d0
+          ref: 75e91ce6c324f94cb3291234dd1715c0b0fc30e7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "eb750dd910143834227616156ea7b3211c35f2d0"
+          test "$actual" = "75e91ce6c324f94cb3291234dd1715c0b0fc30e7"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -53,10 +53,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout exact private source
-        uses: actions/checkout@eae6ac9638d2005e5c363c3bd3b75061724f7744
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: eb750dd910143834227616156ea7b3211c35f2d0
+          ref: 75e91ce6c324f94cb3291234dd1715c0b0fc30e7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "eb750dd910143834227616156ea7b3211c35f2d0") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "75e91ce6c324f94cb3291234dd1715c0b0fc30e7") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
