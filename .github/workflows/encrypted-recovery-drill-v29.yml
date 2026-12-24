@@ -1,4 +1,4 @@
-name: V843 Durable restore transaction journal — V29 exact-source validation
+name: V844 shadow strategy health + V29 exact-source validation
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v843-durable-restore-transaction-journal
+  group: v844-shadow-strategy-health-gate
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1558931601a30f8963781aea4eb5ca14afb41925
+          ref: 5c291c394b3d269a7d5450ef8acc7505b6c40e2b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "1558931601a30f8963781aea4eb5ca14afb41925"
+          test "$actual" = "5c291c394b3d269a7d5450ef8acc7505b6c40e2b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -44,7 +44,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py
+          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py src/ma_engine/strategy_health_readiness_gate_v844.py src/ma_engine/paper_launch_readiness_matrix_v695.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_http_v699.py
           python -m unittest discover -s tests
 
   windows-contracts:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 1558931601a30f8963781aea4eb5ca14afb41925
+          ref: 5c291c394b3d269a7d5450ef8acc7505b6c40e2b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "1558931601a30f8963781aea4eb5ca14afb41925") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "5c291c394b3d269a7d5450ef8acc7505b6c40e2b") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -80,7 +80,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py
+          python -m py_compile tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py src/ma_engine/strategy_health_readiness_gate_v844.py src/ma_engine/paper_launch_readiness_matrix_v695.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_http_v699.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -101,6 +101,15 @@ jobs:
           python -m unittest discover -s tests -p "test_backup_recovery_v23.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_backup_recovery_v23_contracts.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_paper_launch_readiness_matrix_v695.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_report_v697.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_unified_operational_evidence_http_v699.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_system_center_v20.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
