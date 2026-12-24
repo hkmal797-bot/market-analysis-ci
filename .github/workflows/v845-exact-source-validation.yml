@@ -555,3 +555,57 @@ jobs:
           python -m unittest discover -s tests -p 'test_multi_symbol_walk_forward_v686.py' -v
           python -m unittest discover -s tests -p 'test_strategy_health_integration_v690.py' -v
           python -m unittest discover -s tests -p 'test_strategy_health_observed_outcomes_v691.py' -v
+
+  windows-paper-storage-compatibility:
+    name: Windows Paper storage and recovery compatibility
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact private source identity
+        working-directory: private-source
+        run: |
+          echo "PRIVATE_SOURCE_REF=${{ github.event.pull_request.head.ref }}"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile storage, recovery and execution modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+
+      - name: Existing Paper ledger and order reconciliation tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_paper_portfolio_ledger_v630.py' -v
+          python -m unittest discover -s tests -p 'test_paper_order_receipt_reconciliation_v655.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v631.py' -v
+
+      - name: Existing backup and restore tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
+          python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
