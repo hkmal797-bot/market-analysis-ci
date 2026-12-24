@@ -1,4 +1,4 @@
-name: V841 Read-only restore preflight — V29 exact-source validation
+name: V842 Preflight-bound restore fingerprint — V29 exact-source validation
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v841-read-only-restore-preflight
+  group: v842-preflight-bound-restore-fingerprint
   cancel-in-progress: true
 
 jobs:
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout exact private source
-        uses: actions/checkout@eae6ac9638d2005e5c363c3bd3b75061724f7744
+        uses: actions/checkout@c990c2ea0bc6bb79aa64a1beb5473b98f98747e6
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: eb750dd910143834227616156ea7b3211c35f2d0
@@ -53,7 +53,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout exact private source
-        uses: actions/checkout@eae6ac9638d2005e5c363c3bd3b75061724f7744
+        uses: actions/checkout@c990c2ea0bc6bb79aa64a1beb5473b98f98747e6
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: eb750dd910143834227616156ea7b3211c35f2d0
