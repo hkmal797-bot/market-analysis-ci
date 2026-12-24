@@ -262,3 +262,69 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_provider_runtime_policy_v733_v740.py' -v
+
+  portfolio-risk-and-capital-governance:
+    name: Portfolio risk, validation and capital governance
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile portfolio and risk modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src/ma_engine
+
+      - name: Existing allocation, walk-forward and final-holdout checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_allocation_risk_v123.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_walk_forward_v1.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_final_holdout_v1.py' -v
+
+      - name: Existing stress and portfolio diagnostics checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_portfolio_path_stress_v1.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_stress_v1.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_diagnostics_v1.py' -v
+
+      - name: Existing strategy risk and cross-symbol governance checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_portfolio_risk_evidence_v688.py' -v
+          python -m unittest discover -s tests -p 'test_multi_symbol_walk_forward_v686.py' -v
+          python -m unittest discover -s tests -p 'test_strategy_health_integration_v690.py' -v
+          python -m unittest discover -s tests -p 'test_strategy_health_observed_outcomes_v691.py' -v
