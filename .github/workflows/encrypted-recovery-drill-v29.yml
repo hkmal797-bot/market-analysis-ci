@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 51e221982a27c51745e9b9e5a47d13310c3111fa
+          ref: 76d3f34288efdf85baa1e8a1071a63f815288f36
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -33,7 +33,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "51e221982a27c51745e9b9e5a47d13310c3111fa"
+          test "$actual" = "76d3f34288efdf85baa1e8a1071a63f815288f36"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py src/ma_engine/strategy_health_readiness_gate_v844.py src/ma_engine/paper_launch_readiness_matrix_v695.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_http_v699.py tools/paper_strategy_health_readiness_v844.py tools/paper_readiness_evidence_v756.py
+          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py src/ma_engine/strategy_health_readiness_gate_v844.py src/ma_engine/paper_launch_readiness_matrix_v695.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_http_v699.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/strategy_health_readiness_gate_v844.py tools/paper_strategy_health_readiness_v844.py tools/paper_readiness_evidence_v756.py
           python -m unittest discover -s tests
 
   windows-contracts:
@@ -58,7 +58,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 51e221982a27c51745e9b9e5a47d13310c3111fa
+          ref: 76d3f34288efdf85baa1e8a1071a63f815288f36
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -68,7 +68,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "51e221982a27c51745e9b9e5a47d13310c3111fa") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "76d3f34288efdf85baa1e8a1071a63f815288f36") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -82,7 +82,7 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
-          python -m py_compile tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py src/ma_engine/strategy_health_readiness_gate_v844.py src/ma_engine/paper_launch_readiness_matrix_v695.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_http_v699.py tools/paper_strategy_health_readiness_v844.py tools/paper_readiness_evidence_v756.py
+          python -m py_compile tools/encrypted_recovery_drill_v29.py tools/disaster_recovery_center_v30.py tools/local_server.py src/ma_engine/strategy_health_readiness_gate_v844.py src/ma_engine/paper_launch_readiness_matrix_v695.py src/ma_engine/unified_operational_evidence_report_v697.py tools/unified_operational_evidence_sources_v700.py tools/unified_operational_evidence_http_v699.py src/ma_engine/strategy_health_observations_v691.py src/ma_engine/shadow_health_bridge_v692.py src/ma_engine/strategy_health_readiness_gate_v844.py tools/paper_strategy_health_readiness_v844.py tools/paper_readiness_evidence_v756.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -111,6 +111,10 @@ jobs:
           python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_unified_operational_evidence_http_v699.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_strategy_health_observed_outcomes_v691.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_shadow_health_bridge_v692.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_paper_readiness_evidence_v749_v756.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
