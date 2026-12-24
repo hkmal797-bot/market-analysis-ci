@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Record and verify source identity
+      - name: Record exact source identity
         working-directory: private-source
         env:
           SOURCE_REF: ${{ inputs.source_ref }}
