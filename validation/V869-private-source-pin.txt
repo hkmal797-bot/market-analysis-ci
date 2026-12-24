@@ -1,0 +1,5 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: fix/shutdown-worker-quiescence-v869
+Private source SHA: fe4d465c099c939b92cf665fa577ebdfe340d2f7
+Private pull request: https://github.com/hkmal797-bot/market-analysis-system/pull/840
+Purpose: trigger the existing V845 exact-source validator. This file contains no application code and is temporary validation metadata.
