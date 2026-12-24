@@ -74,6 +74,54 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_strategy_health_v689.py' -v
 
+  archive-restore-integrity:
+    name: Backup archive, restore lease and recovery integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile backup and local API modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m py_compile tools/backup_recovery_v23.py tools/local_server.py
+
+      - name: Existing backup recovery and exclusive lease checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
+
+      - name: Existing backup API and dashboard contract checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
   runtime-and-provider-guards:
     name: Runtime resilience and provider boundaries
     runs-on: ubuntu-latest
