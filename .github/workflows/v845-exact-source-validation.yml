@@ -1,4 +1,4 @@
-# [RUN_V845_VALIDATOR] V867 exact-source validation
+# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
@@ -485,6 +485,13 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_autonomous_runtime_resilience_v646.py' -v
 
+      - name: Existing single-instance runtime lock checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
+
       - name: Existing provider runtime policy checks
         working-directory: private-source
         env:
@@ -590,6 +597,15 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+
+      - name: Compile and validate Windows single-instance runtime lock
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/runtime_launcher_v181.py
+          python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
 
       - name: Existing Paper ledger and order reconciliation tests
         working-directory: private-source
