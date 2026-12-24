@@ -1,4 +1,5 @@
 # [RUN_V845_VALIDATOR] V867 exact-source validation
+# V869 temporary trigger: exact-source shutdown-quiescence validation
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
