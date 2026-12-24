@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: validation/v879-final-windows-eodhd
+Private source SHA: 74753a000ca8ee0792359dc08b98f4a00b654759
+Purpose: exact-source Windows validation of V879 plus existing EODHD WebSocket and live-feed recovery suites. Only existing tests are used; no application code copied into public CI and no tests added or modified.
