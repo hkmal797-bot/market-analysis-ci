@@ -1,4 +1,4 @@
-name: V839 Paper portfolio backup recovery — V29 exact-source validation
+name: V840 Paper portfolio loss detection — V29 exact-source validation
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v839-paper-portfolio-backup-recovery
+  group: v840-paper-portfolio-loss-detection
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fef9af2b50110ebfd08f6c23134646c4b78ce1de
+          ref: eb750dd910143834227616156ea7b3211c35f2d0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "fef9af2b50110ebfd08f6c23134646c4b78ce1de"
+          test "$actual" = "eb750dd910143834227616156ea7b3211c35f2d0"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: fef9af2b50110ebfd08f6c23134646c4b78ce1de
+          ref: eb750dd910143834227616156ea7b3211c35f2d0
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "fef9af2b50110ebfd08f6c23134646c4b78ce1de") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "eb750dd910143834227616156ea7b3211c35f2d0") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
