@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: validation/v875-exact-windows
+Private source SHA: 00f39546fe3e7443790a659252f131e73cfbe65e
+Purpose: exact-source V845 Windows validation for two-phase Paper START intent. Existing tests only; no application code copied into this public CI repository.
