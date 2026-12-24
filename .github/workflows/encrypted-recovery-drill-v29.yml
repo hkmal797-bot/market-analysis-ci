@@ -1,6 +1,8 @@
 name: V844 shadow strategy health + V29 exact-source validation
 
 on:
+  push:
+    branches: [validation/v844-shadow-strategy-health-gate-20261224]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -14,7 +16,7 @@ concurrency:
 
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_ENCRYPTED_RECOVERY_DRILL_V29]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/validation/v844-shadow-strategy-health-gate-20261224') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_ENCRYPTED_RECOVERY_DRILL_V29]'))
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -48,7 +50,7 @@ jobs:
           python -m unittest discover -s tests
 
   windows-contracts:
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_ENCRYPTED_RECOVERY_DRILL_V29]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/validation/v844-shadow-strategy-health-gate-20261224') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_ENCRYPTED_RECOVERY_DRILL_V29]'))
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
