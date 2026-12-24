@@ -39,7 +39,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -48,7 +48,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -92,7 +92,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -101,7 +101,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -141,7 +141,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -150,7 +150,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -236,7 +236,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -245,7 +245,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -313,7 +313,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -322,7 +322,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -384,7 +384,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -393,7 +393,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -460,7 +460,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -469,7 +469,7 @@ jobs:
       - name: Record source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -501,7 +501,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -510,7 +510,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'fix/paper-restart-order-reconciliation-v866-main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
