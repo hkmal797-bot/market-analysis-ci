@@ -1,4 +1,4 @@
-# V846 bootstrap trigger: trusted PRs run all four exact-source lanes against private main.
+# V848 validation trigger: trusted PRs run all six exact-source lanes against private main.
 name: V845 exact private source validation
 
 on:
@@ -221,6 +221,83 @@ jobs:
           assert not admission.get("live_trading_enabled", False)
           print("PASS: unknown entitlement remains unknown; data and execution admission stay blocked")
           PY
+
+
+  paper-readiness-and-independent-trust:
+    name: Paper readiness and independent data trust boundaries
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Compile readiness, trust and admission modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/local_server.py \
+            tools/paper_readiness_gate_v748.py \
+            tools/paper_readiness_evidence_v756.py \
+            tools/provider_readiness_proofs_v1.py \
+            tools/eodhd_admission_readiness_v496.py \
+            tools/eodhd_account_capability_v764.py \
+            tools/eodhd_realtime_entitlement_v638.py \
+            tools/alpaca_paper_probe_cache_v813.py \
+            tools/market_data_admission.py \
+            tools/market_data_verification.py \
+            tools/market_data_publisher_trust.py \
+            tools/market_data_evidence_artifacts.py
+
+      - name: Existing paper readiness and launch gate checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_paper_readiness_gate_v741_v748.py' -v
+          python -m unittest discover -s tests -p 'test_paper_readiness_evidence_v749_v756.py' -v
+          python -m unittest discover -s tests -p 'test_paper_readiness_http_v749_v756.py' -v
+
+      - name: Existing provider proof and entitlement checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_provider_readiness_proofs_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_account_capability_v757_v764.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_realtime_entitlement_v638.py' -v
+          python -m unittest discover -s tests -p 'test_alpaca_paper_probe_cache_v813_v820.py' -v
+
+      - name: Existing independent-admission and publisher-trust checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_admission_readiness_v496.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_independent_verification_v3.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_publisher_trust_v5.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_evidence_submission_v2.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_evidence_artifact_integrity_v4.py' -v
 
   runtime-and-provider-guards:
     name: Runtime resilience and provider boundaries
