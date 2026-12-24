@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: validation/v876-final-exact-source
+Private source SHA: 451605f15437f51d536d780962acb6d388c20bdd
+Purpose: exact-source V876 validation using only existing source modules and existing tests. No application code is copied into the public CI repository; no tests are added or modified.
