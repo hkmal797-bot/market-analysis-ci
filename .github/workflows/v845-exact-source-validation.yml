@@ -122,6 +122,97 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
 
+  market-data-evidence-admission:
+    name: EODHD data integrity, rights and session admission
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile offline market-data evidence modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            src/ma_engine/eodhd_dataset_admission_v1.py \
+            src/ma_engine/eodhd_evidence_receipts_v1.py \
+            src/ma_engine/eodhd_rights_admission_readiness_v1.py \
+            src/ma_engine/eodhd_intraday_admission_bridge_v1.py \
+            src/ma_engine/eodhd_intraday_archive_v1.py \
+            src/ma_engine/eodhd_exchange_calendar_v1.py \
+            src/ma_engine/eodhd_snapshot_session_gate_v694.py \
+            tools/eodhd_account_capability_v764.py
+
+      - name: Existing dataset admission and rights checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_dataset_admission_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_rights_admission_readiness_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_account_capability_v757_v764.py' -v
+
+      - name: Existing immutable evidence, snapshot and session checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_evidence_receipts_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_intraday_admission_bridge_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_intraday_archive_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_exchange_calendar_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_snapshot_session_gate_v694.py' -v
+
+      - name: Verify no subscription or execution authority is inferred
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          from ma_engine.eodhd_rights_admission_readiness_v1 import build_eodhd_rights_admission_readiness_v1
+          from ma_engine.eodhd_dataset_admission_v1 import build_eodhd_dataset_admission_readiness_v1
+          rights = build_eodhd_rights_admission_readiness_v1(observed_on="2026-12-24")
+          admission = build_eodhd_dataset_admission_readiness_v1(
+              prepared_items=[],
+              identity_status={"head_count": 0},
+              rights_readiness=rights,
+          )
+          assert rights["subscription_status"] == "UNKNOWN"
+          assert rights["api_product_entitlement"] == "UNKNOWN"
+          assert not rights["dataset_admitted"]
+          assert not rights["paper_order_submission_enabled"]
+          assert not rights["live_trading_enabled"]
+          assert not admission.get("dataset_admitted", False)
+          assert not admission.get("paper_order_submission_enabled", False)
+          assert not admission.get("live_trading_enabled", False)
+          print("PASS: unknown entitlement remains unknown; data and execution admission stay blocked")
+          PY
+
   runtime-and-provider-guards:
     name: Runtime resilience and provider boundaries
     runs-on: ubuntu-latest
