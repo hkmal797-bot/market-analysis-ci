@@ -1,4 +1,4 @@
-# V849 validation trigger: trusted PRs run all seven exact-source lanes against private main.
+# V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
 on:
@@ -223,6 +223,82 @@ jobs:
           PY
 
 
+
+
+  alpaca-paper-execution-and-order-authorization:
+    name: Alpaca Paper execution boundary and order lifecycle
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Compile Paper execution and authorization modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/local_server.py \
+            tools/alpaca_paper_execution_v626.py \
+            tools/paper_submission_authorization_v659.py \
+            tools/autonomous_paper_trader_v632.py \
+            tools/autonomous_paper_trader_v638.py \
+            tools/autonomous_paper_decision_cycle_v631.py \
+            tools/autonomous_paper_decision_cycle_v644.py \
+            tools/autonomous_paper_readiness_v640.py \
+            tools/paper_order_receipt_reconciliation_v655.py \
+            tools/paper_order_lifecycle_guard_v656.py \
+            tools/paper_launch_readiness_matrix_v695.py \
+            tools/paper_portfolio_ledger_v630.py
+
+      - name: Existing explicit-start, readiness and runtime wiring checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_autonomous_paper_readiness_v640.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_trader_startup_v635.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_runtime_wiring_v644.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_runtime_wiring_v648.py' -v
+          python -m unittest discover -s tests -p 'test_paper_launch_readiness_matrix_v695.py' -v
+
+      - name: Existing five-gate order execution and authorization checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_alpaca_paper_execution_v626.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v644.py' -v
+          python -m unittest discover -s tests -p 'test_paper_submission_authorization_v659.py' -v
+          python -m unittest discover -s tests -p 'test_paper_submission_authorization_wiring_v660.py' -v
+
+      - name: Existing broker receipt, reconciliation and lifecycle checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_paper_order_receipt_reconciliation_v655.py' -v
+          python -m unittest discover -s tests -p 'test_paper_order_lifecycle_guard_v656.py' -v
 
   eodhd-live-stream-and-five-minute-feed:
     name: EODHD live stream, reconciliation and five-minute decision feed
