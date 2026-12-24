@@ -1,4 +1,4 @@
-# V848 validation trigger: trusted PRs run all six exact-source lanes against private main.
+# V849 validation trigger: trusted PRs run all seven exact-source lanes against private main.
 name: V845 exact private source validation
 
 on:
@@ -222,6 +222,78 @@ jobs:
           print("PASS: unknown entitlement remains unknown; data and execution admission stay blocked")
           PY
 
+
+
+  eodhd-live-stream-and-five-minute-feed:
+    name: EODHD live stream, reconciliation and five-minute decision feed
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Compile live feed, WebSocket and session modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/eodhd_live_history_backfill_v1.py \
+            tools/eodhd_live_market_feed_v634.py \
+            tools/eodhd_decision_feed_contract_v649.py \
+            tools/eodhd_feed_quality_v647.py \
+            tools/eodhd_websocket_entitlement_probe_v1.py \
+            tools/eodhd_realtime_entitlement_v638.py \
+            tools/eodhd_session_completeness_v666.py \
+            src/ma_engine/eodhd_websocket_stream_v1.py \
+            src/ma_engine/eodhd_websocket_transport_v1.py \
+            src/ma_engine/eodhd_websocket_session_v1.py
+
+      - name: Existing WebSocket transport, authorization and session checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_stream_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_transport_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_session_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_entitlement_probe_v1.py' -v
+
+      - name: Existing live backfill, five-minute aggregation and decision boundary checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_live_history_backfill_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_live_market_feed_v634.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_decision_feed_contract_v649.py' -v
+
+      - name: Existing feed freshness and quality checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_feed_quality_v647.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_feed_quality_payload_v647.py' -v
 
   paper-readiness-and-independent-trust:
     name: Paper readiness and independent data trust boundaries
