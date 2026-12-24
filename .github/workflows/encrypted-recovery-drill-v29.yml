@@ -1,4 +1,4 @@
-name: V840 Paper portfolio loss detection — V29 exact-source validation
+name: V841 Read-only restore preflight — V29 exact-source validation
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v840-paper-portfolio-loss-detection
+  group: v841-read-only-restore-preflight
   cancel-in-progress: true
 
 jobs:
@@ -19,7 +19,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Checkout exact private source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@eae6ac9638d2005e5c363c3bd3b75061724f7744
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: eb750dd910143834227616156ea7b3211c35f2d0
@@ -53,7 +53,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout exact private source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@eae6ac9638d2005e5c363c3bd3b75061724f7744
         with:
           repository: hkmal797-bot/market-analysis-system
           ref: eb750dd910143834227616156ea7b3211c35f2d0
