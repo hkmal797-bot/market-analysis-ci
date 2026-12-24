@@ -1,5 +1,6 @@
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
+# V858 integration validation: serialized Paper scheduler Start/Stop lifecycle.
 
 on:
   push:
