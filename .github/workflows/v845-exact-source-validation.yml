@@ -1,4 +1,4 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
+# [RUN_V845_VALIDATOR] V873 Windows mutex and bounded shutdown exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
@@ -493,6 +493,13 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
 
+      - name: Existing ordered runtime shutdown and HTTP lifecycle checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_runtime_lifecycle_v713_v716.py' -v
+
       - name: Existing provider runtime policy checks
         working-directory: private-source
         env:
@@ -607,6 +614,15 @@ jobs:
         run: |
           python -m py_compile tools/runtime_launcher_v181.py
           python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
+
+      - name: Compile and validate Windows HTTP shutdown lifecycle
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/local_server.py
+          python -m unittest discover -s tests -p 'test_runtime_lifecycle_v713_v716.py' -v
 
       - name: Existing Paper ledger and order reconciliation tests
         working-directory: private-source
