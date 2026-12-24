@@ -1,4 +1,4 @@
-name: V844 Stale restore journal monitor — V29 exact-source validation
+name: V845 Exclusive restore lease — V29 exact-source validation
 
 on:
   pull_request:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: v844-stale-restore-journal-monitor
+  group: v845-exclusive-restore-lease
   cancel-in-progress: true
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 89ec1609a1f5fc207cfb7e9d457fd4416ca307cf
+          ref: 41aecae9e7872153f6e4d6a6196ea37c1517296b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "89ec1609a1f5fc207cfb7e9d457fd4416ca307cf"
+          test "$actual" = "41aecae9e7872153f6e4d6a6196ea37c1517296b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 89ec1609a1f5fc207cfb7e9d457fd4416ca307cf
+          ref: 41aecae9e7872153f6e4d6a6196ea37c1517296b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "89ec1609a1f5fc207cfb7e9d457fd4416ca307cf") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "41aecae9e7872153f6e4d6a6196ea37c1517296b") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
