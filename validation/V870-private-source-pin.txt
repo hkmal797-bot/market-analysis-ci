@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: fix/strict-feed-stop-proof-v870
+Private source SHA: 7dbf948946c375abc1cfac70a624c120eca527e4
+Purpose: exact-source V845 validation. No application code is copied into this public CI repository.
