@@ -258,6 +258,7 @@ jobs:
           python -m py_compile \
             tools/local_server.py \
             tools/autonomous_paper_scheduler_v628.py \
+            tools/autonomous_paper_trader_intent_v829.py \
             tools/alpaca_paper_execution_v626.py \
             tools/paper_submission_authorization_v659.py \
             tools/autonomous_paper_trader_v632.py \
@@ -293,6 +294,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v644.py' -v
           python -m unittest discover -s tests -p 'test_paper_submission_authorization_v659.py' -v
           python -m unittest discover -s tests -p 'test_paper_submission_authorization_wiring_v660.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_trader_local_server_v632.py' -v
 
       - name: Existing broker receipt, reconciliation and lifecycle checks
         working-directory: private-source
@@ -589,7 +591,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py tools/autonomous_paper_trader_intent_v829.py
 
       - name: Existing Paper ledger and order reconciliation tests
         working-directory: private-source
@@ -600,6 +602,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_paper_portfolio_ledger_v630.py' -v
           python -m unittest discover -s tests -p 'test_paper_order_receipt_reconciliation_v655.py' -v
           python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v631.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_trader_local_server_v632.py' -v
 
       - name: Existing backup and restore tests
         working-directory: private-source
