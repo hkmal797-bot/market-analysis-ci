@@ -1,3 +1,4 @@
+# V846 bootstrap trigger: trusted PRs run all four exact-source lanes against private main.
 name: V845 exact private source validation
 
 on:
