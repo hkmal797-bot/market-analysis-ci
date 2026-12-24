@@ -1,5 +1,6 @@
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
+# V864: validate atomic publication of complete backup ZIP files.
 
 on:
   push:
