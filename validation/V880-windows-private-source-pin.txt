@@ -1,4 +1,4 @@
 Private source repository: hkmal797-bot/market-analysis-system
 Private source ref: validation/v880-final-windows-eodhd
-Private source SHA: 326edfb02ef8732b149c37a455780bc7c4cb4730
-Purpose: exact-source Windows validation of V880 and existing EODHD WebSocket, reconciliation, V649 and five-minute feed contracts. No application code copied into public CI; no tests added or modified.
+Private source SHA: f69c274f17d78022c30f4faa4a35e29a9358d0ff
+Purpose: exact-source V880 validation using existing EODHD live-feed, connection lifecycle, history reconciliation and V649 readiness contracts. No application code copied into public CI; no tests added or modified.
