@@ -6,6 +6,11 @@ on:
       - main
     paths:
       - .github/workflows/v845-exact-source-validation.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/v845-exact-source-validation.yml
   workflow_dispatch:
     inputs:
       source_ref:
@@ -24,6 +29,7 @@ concurrency:
 jobs:
   decision-and-governance:
     name: Decision engine and strategy governance
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -76,6 +82,7 @@ jobs:
 
   archive-restore-integrity:
     name: Backup archive, restore lease and recovery integrity
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -124,6 +131,7 @@ jobs:
 
   market-data-evidence-admission:
     name: EODHD data integrity, rights and session admission
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -215,6 +223,7 @@ jobs:
 
   runtime-and-provider-guards:
     name: Runtime resilience and provider boundaries
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
