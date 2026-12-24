@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: validation/v877-final-exact-source
+Private source SHA: 058d0facefaf76b9d0b3daf716a59eb6f0e2a015
+Purpose: exact-source V877 validation using only existing source modules and existing tests. No application code is copied into the public CI repository; no tests are added or modified.
