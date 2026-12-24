@@ -1,0 +1,4 @@
+Private source repository: hkmal797-bot/market-analysis-system
+Private source ref: validation/v881-final-windows-exact-source
+Private source SHA: cd9f46a450470171b48a3c88e8ecd74e2e7fcd68
+Purpose: exact-source Windows validation of V881 feed lifecycle generations and existing EODHD WebSocket, session, backfill and live-feed contracts. No app code copied into public CI; no tests added or modified.
