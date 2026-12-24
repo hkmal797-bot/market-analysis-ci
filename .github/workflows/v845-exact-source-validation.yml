@@ -1,6 +1,7 @@
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 # V862: validate execution-comparison crash idempotency and Paper-ledger directory durability.
+# Revalidate V860 POSIX comparison-log parent-directory fsync in the updated private integration SHA.
 
 on:
   push:
