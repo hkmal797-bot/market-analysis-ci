@@ -1,4 +1,4 @@
-# [RUN_V845_VALIDATOR] V873 Windows mutex and bounded shutdown exact-source validation
+# [RUN_V845_VALIDATOR] V873 process-owned Windows mutex and bounded shutdown exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
