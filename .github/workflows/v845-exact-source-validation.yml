@@ -2,6 +2,7 @@
 name: V845 exact private source validation
 # V862: validate execution-comparison crash idempotency and Paper-ledger directory durability.
 # Revalidate V860 POSIX comparison-log parent-directory fsync in the updated private integration SHA.
+# Include V863 backup ZIP, restore journal and restored-artifact directory durability.
 
 on:
   push:
