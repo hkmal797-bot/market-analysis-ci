@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 98b61aca2923f80c0e432a8266725e2ac8a13182
+          ref: a1ea92d2d9fd29313864ed3c296cce7f4cbd84e1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "98b61aca2923f80c0e432a8266725e2ac8a13182"
+          test "$actual" = "a1ea92d2d9fd29313864ed3c296cce7f4cbd84e1"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -56,7 +56,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 98b61aca2923f80c0e432a8266725e2ac8a13182
+          ref: a1ea92d2d9fd29313864ed3c296cce7f4cbd84e1
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "98b61aca2923f80c0e432a8266725e2ac8a13182") { throw "Source SHA mismatch: $actual" }
+          if ($actual -ne "a1ea92d2d9fd29313864ed3c296cce7f4cbd84e1") { throw "Source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -109,7 +109,6 @@ jobs:
           python -m unittest discover -s tests -p "test_unified_operational_evidence_sources_v700.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_unified_operational_evidence_http_v699.py"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_system_center_v20.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
