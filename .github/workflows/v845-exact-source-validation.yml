@@ -1,5 +1,6 @@
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
+# V860: deduplicate execution comparison receipts across restart boundaries.
 
 on:
   push:
