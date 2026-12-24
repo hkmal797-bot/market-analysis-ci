@@ -34,8 +34,10 @@ jobs:
 
       - name: Record and verify source identity
         working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
         run: |
-          echo "PRIVATE_SOURCE_REF=${{ inputs.source_ref }}"
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
 
       - name: Set up Python
@@ -84,8 +86,10 @@ jobs:
 
       - name: Record source identity
         working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
         run: |
-          echo "PRIVATE_SOURCE_REF=${{ inputs.source_ref }}"
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
 
       - name: Set up Python
