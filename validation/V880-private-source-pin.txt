@@ -1,4 +1,4 @@
 Private source repository: hkmal797-bot/market-analysis-system
 Private source ref: validation/v880-final-exact-source
-Private source SHA: cd9f46a450470171b48a3c88e8ecd74e2e7fcd68
-Purpose: exact-source V881 verification of EODHD feed lifecycle generation fencing, V649 readiness lease and existing WebSocket/recovery contracts. No app code copied into public CI; no tests added or modified.
+Private source SHA: d8158e31c198ee6d6854c2fcf7ffe00807e1cd8d
+Purpose: exact-source V881 validation of EODHD feed lifecycle generation fencing, V649 readiness lease and existing WebSocket/recovery contracts. No application code copied into public CI; no tests added or modified.
