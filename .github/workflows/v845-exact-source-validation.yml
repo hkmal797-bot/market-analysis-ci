@@ -636,3 +636,5 @@ jobs:
           python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
           python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
 
+
+# Re-trigger exact-source V1.2 news entity-resolution validation for pinned source SHA 9f4ef646775486929f42d93f53caf291e4702b96.
