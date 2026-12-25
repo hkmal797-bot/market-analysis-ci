@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -49,7 +49,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -102,7 +102,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -149,7 +149,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -158,7 +158,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -244,7 +244,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -253,7 +253,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -321,7 +321,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -330,7 +330,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -392,7 +392,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -401,7 +401,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -468,7 +468,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -477,7 +477,7 @@ jobs:
       - name: Record source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -516,7 +516,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          ref: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -525,7 +525,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || '923566930630b7e3498bf8b000a08835da4f0810' }}
+          SOURCE_REF: ${{ inputs.source_ref || '4af6d69d4d8c1de5cc8cbd01e24fe2bf452e361a' }}
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
