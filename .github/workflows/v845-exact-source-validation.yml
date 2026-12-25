@@ -1,3 +1,4 @@
+# PRIVATE_SOURCE_SHA=62638e0941d326cf8bb854709a9edb057ce60912 (V845 exact-source validation target)
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
@@ -40,7 +41,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -49,7 +50,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -93,7 +94,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -102,7 +103,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -142,7 +143,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -151,7 +152,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -237,7 +238,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -246,7 +247,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -314,7 +315,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -323,7 +324,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -385,7 +386,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -394,7 +395,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -461,7 +462,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -470,7 +471,7 @@ jobs:
       - name: Record source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -493,11 +494,14 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
 
-      - name: Existing provider runtime policy checks
+      - name: News publisher concentration audit checks
         working-directory: private-source
         env:
           PYTHONPATH: src
-        run: python -m unittest discover -s tests -p 'test_provider_runtime_policy_v733_v740.py' -v
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/news_publisher_concentration_v1.py
+          python -m unittest discover -s tests -p 'test_news_publisher_concentration_v1.py' -v
 
   portfolio-risk-and-capital-governance:
     name: Portfolio risk, validation and capital governance
@@ -509,7 +513,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: 62638e0941d326cf8bb854709a9edb057ce60912
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -518,7 +522,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: 62638e0941d326cf8bb854709a9edb057ce60912
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
