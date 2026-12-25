@@ -40,7 +40,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -49,7 +49,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -102,7 +102,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -111,7 +111,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -151,7 +151,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -160,7 +160,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -246,7 +246,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -255,7 +255,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -323,7 +323,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -332,7 +332,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -394,7 +394,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -403,7 +403,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -470,7 +470,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -479,7 +479,7 @@ jobs:
       - name: Record source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -518,7 +518,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          ref: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -527,7 +527,7 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: 72fa4b9e5afb60e068edc8f74e6124849f5d0b01
+          SOURCE_REF: fb20076e11a3f2a9656be991d3bb9c2ec81a71cc
         run: |
           echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
           echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
@@ -637,4 +637,4 @@ jobs:
           python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
 
 
-# Final combined-main exact-source validation; all private-source refs are pinned to 72fa4b9e5afb60e068edc8f74e6124849f5d0b01.
+# Final exact validation after EODHD news entitlement documentation; private source pinned to fb20076e11a3f2a9656be991d3bb9c2ec81a71cc.
