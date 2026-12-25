@@ -65,6 +65,15 @@ jobs:
           PYTHONPATH: src
         run: python -m compileall -q src/ma_engine
 
+      - name: News decision authority boundary focused checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/news_decision_boundary_v1.py
+          python -m unittest discover -s tests -p 'test_news_decision_boundary_v1.py' -v
+
       - name: Existing portfolio decision gate checks
         working-directory: private-source
         env:
