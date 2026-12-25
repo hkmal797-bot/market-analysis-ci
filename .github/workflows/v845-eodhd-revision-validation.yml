@@ -1,0 +1,638 @@
+# [RUN_V845_VALIDATOR] EODHD revision quarantine final exact-source validation
+# V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
+# PRIVATE_SOURCE_SHA=356a5e47f393eafdf4c1794250dc3397683645f4
+name: V845 exact private source validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/v845-exact-source-validation.yml
+  pull_request:
+    branches:
+      - main
+    paths:
+      - .github/workflows/v845-exact-source-validation.yml
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Private repository branch, tag, or commit SHA to validate"
+        required: true
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: v845-exact-source-${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  decision-and-governance:
+    name: Decision engine and strategy governance
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile engine modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src/ma_engine
+
+      - name: Existing portfolio decision gate checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_portfolio_decision_v1.py' -v
+
+      - name: Existing coherent offline decision cycle checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_coherent_offline_decision_cycle_v1.py' -v
+
+      - name: Existing strategy health governance checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_strategy_health_v689.py' -v
+
+  archive-restore-integrity:
+    name: Backup archive, restore lease and recovery integrity
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile backup and local API modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m py_compile tools/backup_recovery_v23.py tools/local_server.py
+
+      - name: Existing backup recovery and exclusive lease checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
+
+      - name: Existing backup API and dashboard contract checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
+  market-data-evidence-admission:
+    name: EODHD data integrity, rights and session admission
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile offline market-data evidence modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            src/ma_engine/eodhd_dataset_admission_v1.py \
+            src/ma_engine/eodhd_evidence_receipts_v1.py \
+            src/ma_engine/eodhd_rights_admission_readiness_v1.py \
+            src/ma_engine/eodhd_intraday_admission_bridge_v1.py \
+            src/ma_engine/eodhd_intraday_archive_v1.py \
+            src/ma_engine/eodhd_exchange_calendar_v1.py \
+            src/ma_engine/eodhd_snapshot_session_gate_v694.py \
+            tools/eodhd_account_capability_v764.py
+
+      - name: EODHD historical revision quarantine focused checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_revision_research_quarantine_v1.py
+          python -m unittest discover -s tests -p 'test_eodhd_revision_research_quarantine_v1.py' -v
+
+      - name: Existing dataset admission and rights checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_dataset_admission_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_rights_admission_readiness_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_account_capability_v757_v764.py' -v
+
+      - name: Existing immutable evidence, snapshot and session checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_evidence_receipts_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_intraday_admission_bridge_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_intraday_archive_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_exchange_calendar_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_snapshot_session_gate_v694.py' -v
+
+      - name: Verify no subscription or execution authority is inferred
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python - <<'PY'
+          from ma_engine.eodhd_rights_admission_readiness_v1 import build_eodhd_rights_admission_readiness_v1
+          from ma_engine.eodhd_dataset_admission_v1 import build_eodhd_dataset_admission_readiness_v1
+          rights = build_eodhd_rights_admission_readiness_v1(observed_on="2026-12-24")
+          admission = build_eodhd_dataset_admission_readiness_v1(
+              prepared_items=[],
+              identity_status={"head_count": 0},
+              rights_readiness=rights,
+          )
+          assert rights["subscription_status"] == "UNKNOWN"
+          assert rights["api_product_entitlement"] == "UNKNOWN"
+          assert not rights["dataset_admitted"]
+          assert not rights["paper_order_submission_enabled"]
+          assert not rights["live_trading_enabled"]
+          assert not admission.get("dataset_admitted", False)
+          assert not admission.get("paper_order_submission_enabled", False)
+          assert not admission.get("live_trading_enabled", False)
+          print("PASS: unknown entitlement remains unknown; data and execution admission stay blocked")
+          PY
+
+
+
+
+  alpaca-paper-execution-and-order-authorization:
+    name: Alpaca Paper execution boundary and order lifecycle
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Compile Paper execution and authorization modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/local_server.py \
+            tools/autonomous_paper_scheduler_v628.py \
+            tools/alpaca_paper_execution_v626.py \
+            tools/paper_submission_authorization_v659.py \
+            tools/autonomous_paper_trader_v632.py \
+            tools/autonomous_paper_trader_v638.py \
+            tools/autonomous_paper_decision_cycle_v631.py \
+            tools/autonomous_paper_decision_cycle_v644.py \
+            tools/autonomous_paper_readiness_v640.py \
+            tools/paper_order_receipt_reconciliation_v655.py \
+            tools/paper_order_lifecycle_guard_v656.py \
+            tools/paper_launch_readiness_matrix_v695.py \
+            tools/paper_portfolio_ledger_v630.py
+
+      - name: Existing explicit-start, readiness and runtime wiring checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_autonomous_paper_readiness_v640.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_trader_startup_v635.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_scheduler_v628.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_runtime_wiring_v644.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_runtime_wiring_v648.py' -v
+          python -m unittest discover -s tests -p 'test_paper_launch_readiness_matrix_v695.py' -v
+
+      - name: Existing five-gate order execution and authorization checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_alpaca_paper_execution_v626.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v644.py' -v
+          python -m unittest discover -s tests -p 'test_paper_submission_authorization_v659.py' -v
+          python -m unittest discover -s tests -p 'test_paper_submission_authorization_wiring_v660.py' -v
+
+      - name: Existing broker receipt, reconciliation and lifecycle checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_paper_order_receipt_reconciliation_v655.py' -v
+          python -m unittest discover -s tests -p 'test_paper_order_lifecycle_guard_v656.py' -v
+
+  eodhd-live-stream-and-five-minute-feed:
+    name: EODHD live stream, reconciliation and five-minute decision feed
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Compile live feed, WebSocket and session modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/eodhd_live_history_backfill_v1.py \
+            tools/eodhd_live_market_feed_v634.py \
+            tools/eodhd_decision_feed_contract_v649.py \
+            tools/eodhd_feed_quality_v647.py \
+            tools/eodhd_websocket_entitlement_probe_v1.py \
+            tools/eodhd_realtime_entitlement_v638.py \
+            tools/eodhd_session_completeness_v666.py \
+            src/ma_engine/eodhd_websocket_stream_v1.py \
+            src/ma_engine/eodhd_websocket_transport_v1.py \
+            src/ma_engine/eodhd_websocket_session_v1.py
+
+      - name: Existing WebSocket transport, authorization and session checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_stream_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_transport_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_session_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_entitlement_probe_v1.py' -v
+
+      - name: Existing live backfill, five-minute aggregation and decision boundary checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_live_history_backfill_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_live_market_feed_v634.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_decision_feed_contract_v649.py' -v
+
+      - name: Existing feed freshness and quality checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_feed_quality_v647.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_feed_quality_payload_v647.py' -v
+
+  paper-readiness-and-independent-trust:
+    name: Paper readiness and independent data trust boundaries
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Compile readiness, trust and admission modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/local_server.py \
+            tools/paper_readiness_gate_v748.py \
+            tools/paper_readiness_evidence_v756.py \
+            tools/provider_readiness_proofs_v1.py \
+            tools/eodhd_admission_readiness_v496.py \
+            tools/eodhd_account_capability_v764.py \
+            tools/eodhd_realtime_entitlement_v638.py \
+            tools/alpaca_paper_probe_cache_v813.py \
+            tools/market_data_admission.py \
+            tools/market_data_verification.py \
+            tools/market_data_publisher_trust.py \
+            tools/market_data_evidence_artifacts.py
+
+      - name: Existing paper readiness and launch gate checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_paper_readiness_gate_v741_v748.py' -v
+          python -m unittest discover -s tests -p 'test_paper_readiness_evidence_v749_v756.py' -v
+          python -m unittest discover -s tests -p 'test_paper_readiness_http_v749_v756.py' -v
+
+      - name: Existing provider proof and entitlement checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_provider_readiness_proofs_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_account_capability_v757_v764.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_realtime_entitlement_v638.py' -v
+          python -m unittest discover -s tests -p 'test_alpaca_paper_probe_cache_v813_v820.py' -v
+
+      - name: Existing independent-admission and publisher-trust checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_admission_readiness_v496.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_independent_verification_v3.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_publisher_trust_v5.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_evidence_submission_v2.py' -v
+          python -m unittest discover -s tests -p 'test_market_data_evidence_artifact_integrity_v4.py' -v
+
+  runtime-and-provider-guards:
+    name: Runtime resilience and provider boundaries
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Existing runtime resilience checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_autonomous_runtime_resilience_v646.py' -v
+
+      - name: Existing single-instance runtime lock checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
+
+      - name: Existing provider runtime policy checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p 'test_provider_runtime_policy_v733_v740.py' -v
+
+  portfolio-risk-and-capital-governance:
+    name: Portfolio risk, validation and capital governance
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 356a5e47f393eafdf4c1794250dc3397683645f4
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: 356a5e47f393eafdf4c1794250dc3397683645f4
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile portfolio and risk modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: python -m compileall -q src/ma_engine
+
+      - name: Existing allocation, walk-forward and final-holdout checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_allocation_risk_v123.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_walk_forward_v1.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_final_holdout_v1.py' -v
+
+      - name: Existing stress and portfolio diagnostics checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_portfolio_path_stress_v1.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_stress_v1.py' -v
+          python -m unittest discover -s tests -p 'test_portfolio_diagnostics_v1.py' -v
+
+      - name: Existing strategy risk and cross-symbol governance checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_portfolio_risk_evidence_v688.py' -v
+          python -m unittest discover -s tests -p 'test_multi_symbol_walk_forward_v686.py' -v
+          python -m unittest discover -s tests -p 'test_strategy_health_integration_v690.py' -v
+          python -m unittest discover -s tests -p 'test_strategy_health_observed_outcomes_v691.py' -v
+
+  windows-paper-storage-compatibility:
+    name: Windows Paper storage and recovery compatibility
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]')
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ github.event.pull_request.head.ref }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Record exact private source identity
+        working-directory: private-source
+        run: |
+          echo "PRIVATE_SOURCE_REF=${{ github.event.pull_request.head.ref }}"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Compile storage, recovery and execution modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+
+      - name: Compile and validate Windows single-instance runtime lock
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/runtime_launcher_v181.py
+          python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
+
+      - name: Existing Paper ledger and order reconciliation tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_paper_portfolio_ledger_v630.py' -v
+          python -m unittest discover -s tests -p 'test_paper_order_receipt_reconciliation_v655.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v631.py' -v
+
+      - name: Existing backup and restore tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
+          python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
