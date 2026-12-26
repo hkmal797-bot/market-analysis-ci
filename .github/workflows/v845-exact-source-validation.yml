@@ -1,6 +1,5 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
-# V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
-# V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
+# [RUN_V845_VALIDATOR] Final integrated validation of private main after News cache clock fix
+# Validate exact main SHA with EODHD feed / entitlement / session gates and News journals.
 name: V845 exact private source validation
 
 on:
@@ -438,6 +437,19 @@ jobs:
           python -m unittest discover -s tests -p 'test_eodhd_account_capability_v757_v764.py' -v
           python -m unittest discover -s tests -p 'test_eodhd_realtime_entitlement_v638.py' -v
           python -m unittest discover -s tests -p 'test_alpaca_paper_probe_cache_v813_v820.py' -v
+
+      - name: News ingestion, durable budget and lifecycle integrity checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_news_ingestion_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_runtime_status_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_budget_ledger_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_request_lifecycle_journal_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_request_lifecycle_backup_reconciliation_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_transport_journal_v1.py' -v
 
       - name: Existing independent-admission and publisher-trust checks
         working-directory: private-source
