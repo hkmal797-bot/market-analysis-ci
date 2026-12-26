@@ -1,4 +1,4 @@
-Exact private application source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+Exact private application source: hkmal797-bot/market-analysis-system@c7aabc4754dd72ee5949d1c1852b2b4f0a5d7ef9
 
 Scope: full unittest discovery across the complete tests/ directory (566 Python test modules at the time this gate was authored), production-source compileall, EODHD-only runtime assertion, fail-closed WebSocket entitlement, and Alpaca paper-only endpoint assertion.
 
