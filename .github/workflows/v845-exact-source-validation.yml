@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD reconciliation single UTC clock snapshot exact-source validation
 # EODHD reconciliation validation: one validated UTC clock sample is shared across all symbols.
+# [RUN_V845_WINDOWS] Execute EODHD shared-clock reconciliation regressions on Windows.
 # Revalidate the amended shared-clock cross-symbol regression on the latest private branch head.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
@@ -598,7 +599,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+          python -m py_compile tools/backup_recovery_v23.py tools/eodhd_live_market_feed_v634.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
 
       - name: Compile and validate Windows single-instance runtime lock
         working-directory: private-source
@@ -627,4 +628,12 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
           python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
+      - name: EODHD shared UTC reconciliation clock regression
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_live_market_feed_v634.py' -v
 
