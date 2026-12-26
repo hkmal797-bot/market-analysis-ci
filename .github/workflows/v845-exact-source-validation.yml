@@ -1,5 +1,5 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
-# V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
+# [RUN_V845_VALIDATOR] EODHD reconnect ETA clock resilience exact-source validation
+# EODHD supervisor validation: a failed wall-clock read for retry ETA must not interrupt monotonic reconnect backoff.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
