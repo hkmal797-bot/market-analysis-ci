@@ -1,6 +1,7 @@
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
+# Exact private source target for this run: c99033b8662042ac91887289ed05489e46d59e10 (ref: fix/paper-reconciliation-submission-state).
 name: V845 exact private source validation
 
 on:
@@ -302,6 +303,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p 'test_paper_order_receipt_reconciliation_v655.py' -v
+          python -m unittest discover -s tests -p 'test_autonomous_paper_decision_cycle_v631.py' -v
           python -m unittest discover -s tests -p 'test_paper_order_lifecycle_guard_v656.py' -v
 
   eodhd-live-stream-and-five-minute-feed:
