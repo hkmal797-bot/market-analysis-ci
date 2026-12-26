@@ -618,7 +618,7 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest tests.test_autonomous_paper_trader_local_server_v632.V632LocalServerTests.test_news_runtime_status_is_local_readonly_and_never_fetches -v
+        run: python -m unittest discover -s tests -p 'test_autonomous_paper_trader_local_server_v632.py' -k test_news_runtime_status_is_local_readonly_and_never_fetches -v
 
   windows-paper-storage-compatibility:
     name: Windows Paper storage and recovery compatibility
