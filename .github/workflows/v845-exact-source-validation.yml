@@ -486,6 +486,13 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_autonomous_runtime_resilience_v646.py' -v
 
+      - name: Existing News transport journal schema and recovery checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_news_transport_journal_v1.py' -v
+
       - name: Existing single-instance runtime lock checks
         working-directory: private-source
         env:
