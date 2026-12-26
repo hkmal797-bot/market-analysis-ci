@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD internal WebSocket retry ETA clock resilience exact-source validation
 # WebSocket retry ETA validation: a wall-clock failure must not abort the bounded internal reconnect loop.
+# [RUN_V845_WINDOWS] Execute the internal WebSocket retry ETA regression on Windows.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
