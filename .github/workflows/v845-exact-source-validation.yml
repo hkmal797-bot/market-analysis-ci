@@ -1,6 +1,7 @@
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
+# Exact private source target for this run: e1a248a568028665c5239c754f4a950c4e87a2f4 (ref: fix/eodhd-websocket-subscription-symbol-guard).
 name: V845 exact private source validation
 
 on:
