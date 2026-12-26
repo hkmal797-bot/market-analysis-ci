@@ -1,6 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD entitlement cache clock resilience exact-source validation
 # Validate entitlement clock fallback and recovery from evaluator errors.
-# Latest exact private source SHA: d306a8a99c56a8d3846c066aa152a944a8550c90.
+# Latest exact private source SHA: 020a4f651b25d7bb89fcd17ac0695eed903b890.
 name: V845 exact private source validation
 
 on:
