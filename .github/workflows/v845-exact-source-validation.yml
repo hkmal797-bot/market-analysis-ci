@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD reconciliation single UTC clock snapshot exact-source validation
 # EODHD reconciliation validation: one validated UTC clock sample is shared across all symbols.
+# Revalidate the amended shared-clock cross-symbol regression on the latest private branch head.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
