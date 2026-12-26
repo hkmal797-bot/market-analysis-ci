@@ -1,3 +1,4 @@
+# Exact private source validation refresh: PAPER_DAILY_HALT_ROLLOVER_V1
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
