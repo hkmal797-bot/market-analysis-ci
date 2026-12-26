@@ -1,6 +1,5 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
-# V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
-# V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
+# [RUN_V845_WINDOWS] EODHD warmup clock resilience Windows validation
+# Run the EODHD live-feed warmup clock fault-injection suite on the exact private source.
 name: V845 exact private source validation
 
 on:
@@ -597,7 +596,15 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py tools/eodhd_live_market_feed_v634.py
+
+      - name: EODHD live feed and initial warmup clock resilience tests
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_eodhd_live_market_feed_v634.py' -v
 
       - name: Compile and validate Windows single-instance runtime lock
         working-directory: private-source
