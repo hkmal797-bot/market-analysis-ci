@@ -356,6 +356,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_eodhd_websocket_transport_v1.py' -v
           python -m unittest discover -s tests -p 'test_eodhd_websocket_session_v1.py' -v
           python -m unittest discover -s tests -p 'test_eodhd_websocket_entitlement_probe_v1.py' -v
+          python -m unittest discover -s tests -p 'test_eodhd_websocket_archive_v1.py' -v
 
       - name: Existing live backfill, five-minute aggregation and decision boundary checks
         working-directory: private-source
