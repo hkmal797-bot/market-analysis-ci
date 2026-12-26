@@ -1,4 +1,5 @@
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
+# Exact private source target for this run: 6981a05a0b85558e7810c9feb4d4cb4b688883d1 (ref: fix/paper-exit-cooldown-timestamp-integrity).
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
