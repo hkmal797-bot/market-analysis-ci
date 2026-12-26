@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] V872.1 aligned private ref for EODHD snapshot request-range validation
 # V872.1: public validation branch matches the exact private source ref for checkout.
+# Exact private source ref is validated at SHA 99e1f1c4e6b5495a2ed40edac906a223ab44f890.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
