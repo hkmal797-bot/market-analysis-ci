@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD feed start-clock resilience exact-source validation
 # V845 validates the stream startup wall-clock fallback and conservative evidence behavior.
+# Exact private source head SHA: 18021952fd1eb6b6e34fbec7b63611e3f504adda.
 name: V845 exact private source validation
 
 on:
