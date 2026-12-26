@@ -1,7 +1,7 @@
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
-# Exact private source target for this run: 46ae575fe03966fac2c7961aa430328883b80d3e (ref: fix/eodhd-archive-directory-fsync).
+# Exact private source target for this run: 3d0bfce5a4cf61dac3f69258ddc0dc8202e02352 (ref: fix/eodhd-archive-directory-fsync).
 name: V845 exact private source validation
 
 on:
