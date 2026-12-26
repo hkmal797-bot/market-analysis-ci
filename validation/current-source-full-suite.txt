@@ -1,7 +1,2 @@
-Exact private application source: hkmal797-bot/market-analysis-system@dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
-
-Scope: full unittest discovery across the complete tests/ directory (566 Python test modules at the time this gate was authored), production-source compileall, EODHD-only runtime assertion, fail-closed WebSocket entitlement, and Alpaca paper-only endpoint assertion.
-
-Platform: Ubuntu, Python 3.13. The integrated 35-suite Windows + Ubuntu acceptance gate remains in the main branch.
-
-All tests run against local fixtures/mocks as defined by the existing repository suite. No EODHD network calls, real credentials, real orders, live trading, or strategy auto-promotion are enabled by this gate. Legacy Twelve Data-named modules are only included insofar as they remain in the repository's historical test suite; the operational runtime assertion explicitly requires EODHD only.
+# Exact private source under validation: bdd7e62c0868b997e068c4841d79962c27e11b23
+# V766: short reconnect retry, anchor continuity, overlapping bar checks, V649 release gate, EODHD-only and Paper-only safety.
