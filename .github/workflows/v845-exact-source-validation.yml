@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] News backup lifecycle live reconciliation exact-source validation
 # News lifecycle validation: verify the newest local backup against the current hash-linked journal on exact private source.
+# The [RUN_V845_WINDOWS] title selects the dedicated Windows compatibility job for this source branch.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
