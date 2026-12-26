@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD reconnect ETA clock resilience exact-source validation
 # EODHD supervisor validation: a failed wall-clock read for retry ETA must not interrupt monotonic reconnect backoff.
+# [RUN_V845_WINDOWS] Execute the EODHD feed suite, including retry ETA clock fault injection, on Windows.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
