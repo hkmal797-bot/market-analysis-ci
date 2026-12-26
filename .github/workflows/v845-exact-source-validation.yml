@@ -1,4 +1,4 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
+# [RUN_V845_VALIDATOR] News journal observability V2 exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
@@ -564,6 +564,56 @@ jobs:
           python -m unittest discover -s tests -p 'test_multi_symbol_walk_forward_v686.py' -v
           python -m unittest discover -s tests -p 'test_strategy_health_integration_v690.py' -v
           python -m unittest discover -s tests -p 'test_strategy_health_observed_outcomes_v691.py' -v
+
+  news-runtime-informational-boundary:
+    name: News runtime informational-only API and evidence boundary
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Record exact source identity
+        working-directory: private-source
+        env:
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+        run: |
+          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
+          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Compile News runtime API and evidence modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+        run: |
+          python -m py_compile \
+            tools/local_server.py \
+            tools/news_runtime_status_v1.py \
+            src/ma_engine/news_ingestion_v1.py \
+            src/ma_engine/news_request_lifecycle_journal_v1.py \
+            src/ma_engine/news_budget_ledger_v1.py
+      - name: Existing News ingestion, evidence, transport and recovery checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_news_*.py' -v
+      - name: Local News status HTTP route and Paper-only boundary checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_autonomous_paper_trader_local_server_v632.py' -k test_news_runtime_status_is_local_readonly_and_never_fetches -v
 
   windows-paper-storage-compatibility:
     name: Windows Paper storage and recovery compatibility
