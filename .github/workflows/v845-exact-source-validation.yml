@@ -1,5 +1,5 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
-# V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
+# [RUN_V845_VALIDATOR] Backup manifest creation-time integrity exact-source validation
+# Backup freshness validation: verify timestamp and manifest fingerprint binding, preserving legacy restore compatibility.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
@@ -116,7 +116,7 @@ jobs:
         working-directory: private-source
         env:
           PYTHONPATH: src
-        run: python -m py_compile tools/backup_recovery_v23.py tools/local_server.py
+        run: python -m py_compile tools/backup_recovery_v23.py tools/news_backup_reconciliation_status_v1.py tools/local_server.py
 
       - name: Existing backup recovery and exclusive lease checks
         working-directory: private-source
@@ -131,6 +131,16 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
+      - name: Manifest-bound backup freshness and News reconciliation
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_news_backup_reconciliation_status_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_request_lifecycle_backup_reconciliation_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_runtime_status_v1.py' -v
 
   market-data-evidence-admission:
     name: EODHD data integrity, rights and session admission
