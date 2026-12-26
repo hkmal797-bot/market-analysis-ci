@@ -607,7 +607,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
-          python -m py_compile tools/backup_recovery_v23.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
+          python -m py_compile tools/backup_recovery_v23.py tools/news_backup_reconciliation_status_v1.py tools/local_server.py tools/paper_portfolio_ledger_v630.py tools/paper_order_receipt_reconciliation_v655.py tools/autonomous_paper_decision_cycle_v631.py
 
       - name: Compile and validate Windows single-instance runtime lock
         working-directory: private-source
@@ -636,4 +636,14 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
           python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
+      - name: News backup manifest freshness and lifecycle compatibility
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_news_backup_reconciliation_status_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_request_lifecycle_backup_reconciliation_v1.py' -v
+          python -m unittest discover -s tests -p 'test_news_runtime_status_v1.py' -v
 
