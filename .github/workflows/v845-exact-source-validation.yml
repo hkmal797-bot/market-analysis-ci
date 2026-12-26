@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD reconnect anchor validation exact-source validation
 # EODHD reconnect validation: run the live-feed suite with malformed cached timestamp recovery on exact private source.
+# The [RUN_V845_WINDOWS] event selects the dedicated Windows compatibility lane for this exact private branch.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
 name: V845 exact private source validation
 
