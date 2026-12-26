@@ -608,6 +608,13 @@ jobs:
           python -m py_compile tools/runtime_launcher_v181.py
           python -m unittest discover -s tests -p 'test_runtime_launcher_v181.py' -v
 
+      - name: Validate Paper scheduler startup monotonic recovery on Windows
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_autonomous_paper_scheduler_v628.py' -v
+
       - name: Existing Paper ledger and order reconciliation tests
         working-directory: private-source
         env:
