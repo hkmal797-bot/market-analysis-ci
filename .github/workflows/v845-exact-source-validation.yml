@@ -691,3 +691,5 @@ jobs:
           }
 
 # Exact-source validation alias for private branch fix/eodhd-supervisor-clear-stale-retry-telemetry-20261227
+
+# Combined exact-source rerun includes EODHD supervisor and News backup clock fixes.
