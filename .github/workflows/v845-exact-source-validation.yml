@@ -117,7 +117,7 @@ jobs:
         working-directory: private-source
         env:
           PYTHONPATH: src
-        run: python -m py_compile tools/backup_recovery_v23.py tools/local_server.py
+        run: python -m py_compile tools/backup_recovery_v23.py tools/local_server.py tools/news_backup_reconciliation_status_v1.py
 
       - name: Existing backup recovery and exclusive lease checks
         working-directory: private-source
@@ -132,6 +132,13 @@ jobs:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
         run: python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
+
+      - name: News backup clock and reconciliation status checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_news_backup_reconciliation_status_v1.py' -v
 
   market-data-evidence-admission:
     name: EODHD data integrity, rights and session admission
