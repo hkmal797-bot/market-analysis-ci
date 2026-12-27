@@ -689,3 +689,5 @@ jobs:
             python -m unittest discover -s tests -p $pattern -v
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+# Exact-source validation alias for private source SHA 10f656749ce8c8ce7504ae8570e4201fc4bc0750
