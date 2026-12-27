@@ -265,6 +265,7 @@ jobs:
           PYTHONPATH: src
         run: |
           python -m py_compile \
+            src/ma_engine/paper_supervisor.py \
             tools/local_server.py \
             tools/autonomous_paper_scheduler_v628.py \
             tools/alpaca_paper_execution_v626.py \
@@ -435,6 +436,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_paper_readiness_gate_v741_v748.py' -v
           python -m unittest discover -s tests -p 'test_paper_readiness_evidence_v749_v756.py' -v
           python -m unittest discover -s tests -p 'test_paper_readiness_http_v749_v756.py' -v
+          python -m unittest discover -s tests -p 'test_paper_supervisor_v1.py' -v
 
       - name: Existing provider proof and entitlement checks
         working-directory: private-source
