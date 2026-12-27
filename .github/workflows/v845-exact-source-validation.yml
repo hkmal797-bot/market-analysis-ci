@@ -1,6 +1,6 @@
-# [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
-# V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
-# V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
+# [RUN_V845_VALIDATOR] EODHD Windows reparse-point and junction safety — exact private source
+# Target private source: fix/eodhd-sidecar-junction-safety-20261227; rejects symlink/junction/reparse-point roots and known archive sidecars.
+# Expected private source head for exact validation: fcdaf77387061c5267e289a5c80cef7a0d799f97; verify this SHA in every executing lane.
 name: V845 exact private source validation
 
 on:
