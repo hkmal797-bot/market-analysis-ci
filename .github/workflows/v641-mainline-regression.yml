@@ -17,12 +17,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  ubuntu-full-regression:
-    name: Ubuntu full deterministic regression — V641
+  resolve-private-main:
+    name: Resolve one immutable private main snapshot
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      private_sha: ${{ steps.resolve.outputs.sha }}
     steps:
-      - name: Checkout current private main source
+      - name: Checkout current private main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
@@ -31,11 +32,40 @@ jobs:
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Record current private source SHA
+      - name: Publish exact private source SHA
+        id: resolve
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test -n "$actual"
+          if [[ ! "$actual" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::PRIVATE_SOURCE_SHA_INVALID"
+            exit 2
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+          echo "sha=$actual" >> "$GITHUB_OUTPUT"
+
+  ubuntu-full-regression:
+    name: Ubuntu full deterministic regression — V641
+    needs: resolve-private-main
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact resolved private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ needs.resolve-private-main.outputs.private_sha }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact resolved private source SHA
+        working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ needs.resolve-private-main.outputs.private_sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_PRIVATE_SOURCE_SHA"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -76,24 +106,27 @@ jobs:
 
   windows-installer-smoke:
     name: Windows contracts and installer smoke — V641
+    needs: resolve-private-main
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout current private main source
+      - name: Checkout exact resolved private source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: main
+          ref: ${{ needs.resolve-private-main.outputs.private_sha }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Record current private source SHA
+      - name: Verify exact resolved private source SHA
         working-directory: private-source
         shell: pwsh
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ needs.resolve-private-main.outputs.private_sha }}
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ([string]::IsNullOrWhiteSpace($actual)) { throw "PRIVATE_SOURCE_SHA_MISSING" }
+          if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
