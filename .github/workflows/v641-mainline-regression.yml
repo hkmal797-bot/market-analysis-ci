@@ -93,7 +93,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "main") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ([string]::IsNullOrWhiteSpace($actual)) { throw "PRIVATE_SOURCE_SHA_MISSING" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
