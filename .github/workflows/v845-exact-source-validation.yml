@@ -26,7 +26,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: v845-exact-source-${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || github.sha }}
+  # Use immutable commit identity on PRs so a newer revision is not serialized behind an older branch run.
+  group: v845-exact-source-${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.sha) || github.sha }}
   cancel-in-progress: false
 
 jobs:
@@ -690,6 +691,4 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
-# Exact-source validation alias for private branch fix/eodhd-supervisor-clear-stale-retry-telemetry-20261227
-
-# Combined exact-source rerun includes EODHD supervisor and News backup clock fixes.
+# Exact-source validator alias for private combined EODHD and News resilience PR 975.
