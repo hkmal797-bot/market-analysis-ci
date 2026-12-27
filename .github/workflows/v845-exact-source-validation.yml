@@ -1,6 +1,6 @@
-# [RUN_V845_VALIDATOR] EODHD parent path and reparse-point safety — exact private source
-# Target private source: fix/eodhd-parent-path-safety-20261227; reject redirected ancestors, archive roots, sidecars and artifact files.
-# Expected private source head for exact validation: 5baacdfac6a136aa7820f8a74d4cbf341105d9ea; verify this SHA in every executing lane.
+# [RUN_V845_VALIDATOR] Backup recovery reparse-point safety — exact private source
+# Target private source: fix/backup-recovery-reparse-safety-20261227; protects backup roots, ZIPs, restore journals, leases and artifact targets.
+# Expected private source head for exact validation: 5bd0f5b8cfb8cd4daf60e4075726f53289010efc; verify this SHA in every executing lane.
 name: V845 exact private source validation
 
 on:
@@ -656,6 +656,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: |
           python -m unittest discover -s tests -p 'test_backup_recovery_v23.py' -v
+          python -m unittest discover -s tests -p 'test_backup_recovery_path_safety_v1.py' -v
           python -m unittest discover -s tests -p 'test_backup_recovery_v23_contracts.py' -v
 
 
@@ -695,7 +696,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         shell: pwsh
         run: |
-          python -m py_compile tools/eodhd_live_market_feed_v634.py tools/news_backup_reconciliation_status_v1.py src/ma_engine/filesystem_safety_v1.py src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_websocket_archive_v1.py
+          python -m py_compile tools/eodhd_live_market_feed_v634.py tools/backup_recovery_v23.py tools/news_backup_reconciliation_status_v1.py src/ma_engine/filesystem_safety_v1.py src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_websocket_archive_v1.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run Windows EODHD and News persistence contracts
@@ -708,6 +709,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           $tests = @(
             "test_filesystem_safety_v1.py",
+            "test_backup_recovery_path_safety_v1.py",
             "test_eodhd_snapshot_archive_v1.py",
             "test_eodhd_intraday_archive_v1.py",
             "test_eodhd_websocket_archive_v1.py",
