@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -50,10 +50,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -94,7 +105,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -103,10 +114,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -150,7 +172,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -159,10 +181,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -245,7 +278,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -254,10 +287,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Compile Paper execution and authorization modules
         working-directory: private-source
@@ -322,7 +366,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -331,10 +375,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Compile live feed, WebSocket and session modules
         working-directory: private-source
@@ -393,7 +448,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -402,10 +457,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Compile readiness, trust and admission modules
         working-directory: private-source
@@ -469,7 +535,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -478,10 +544,21 @@ jobs:
       - name: Record source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -517,7 +594,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -526,10 +603,21 @@ jobs:
       - name: Record exact source identity
         working-directory: private-source
         env:
-          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.head.ref) || 'main' }}
+          SOURCE_REF: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
         run: |
-          echo "PRIVATE_SOURCE_REF=$SOURCE_REF"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must be the exact 40-character private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -575,7 +663,7 @@ jobs:
 
   windows-paper-storage-compatibility:
     name: Windows Paper storage and recovery compatibility
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]')
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && (startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]') || startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -583,17 +671,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.body }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Record exact private source identity
+      - name: Record and verify exact private source identity
         working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event.pull_request.body }}
+        shell: pwsh
         run: |
-          echo "PRIVATE_SOURCE_REF=${{ github.event.pull_request.head.ref }}"
-          echo "PRIVATE_SOURCE_SHA=$(git rev-parse HEAD)"
+          $actual = (git rev-parse HEAD).Trim()
+          if ($env:EXPECTED_PRIVATE_SOURCE_SHA -notmatch '^[0-9a-f]{40}$') { throw "Validation PR body must contain the exact private source SHA." }
+          if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "Checked out $actual instead of $env:EXPECTED_PRIVATE_SOURCE_SHA" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -646,19 +739,22 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.body }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
 
-      - name: Record exact private source identity
+      - name: Record and verify exact private source identity
         working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event.pull_request.body }}
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          "PRIVATE_SOURCE_REF=${{ github.event.pull_request.head.ref }}"
-          "PRIVATE_SOURCE_SHA=$actual"
+          if ($env:EXPECTED_PRIVATE_SOURCE_SHA -notmatch '^[0-9a-f]{40}$') { throw "Validation PR body must contain the exact private source SHA." }
+          if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "Checked out $actual instead of $env:EXPECTED_PRIVATE_SOURCE_SHA" }
+          "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -672,7 +768,7 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         shell: pwsh
         run: |
-          python -m py_compile tools/eodhd_live_market_feed_v634.py tools/news_backup_reconciliation_status_v1.py
+          python -m py_compile tools/eodhd_live_market_feed_v634.py tools/news_backup_reconciliation_status_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py src/ma_engine/eodhd_intraday_archive_v1.py src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_websocket_archive_v1.py src/ma_engine/filesystem_safety_v1.py tools/eodhd_archive_readiness_v490.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run Windows EODHD and News persistence contracts
@@ -685,6 +781,12 @@ jobs:
           $ErrorActionPreference = "Stop"
           $tests = @(
             "test_eodhd_live_market_feed_v634.py",
+            "test_eodhd_archive_restore_replay_v222_v223.py",
+            "test_eodhd_archive_readiness_v490.py",
+            "test_eodhd_intraday_archive_v1.py",
+            "test_eodhd_snapshot_archive_v1.py",
+            "test_eodhd_websocket_archive_v1.py",
+            "test_filesystem_safety_v1.py",
             "test_news_ingestion_v1.py",
             "test_news_runtime_status_v1.py",
             "test_news_budget_ledger_v1.py",
