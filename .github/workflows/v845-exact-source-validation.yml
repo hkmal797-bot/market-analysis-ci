@@ -1,6 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD archive inventory strict-open validation — exact private source
 # Target private source: fix/eodhd-archive-inventory-strict-open-20261227; validates exact inventories on restart for snapshot and WebSocket archives.
-# Expected private source head before final CI: 821355993a9af5ee0c224be5ae9949751016ea86; verify exact SHA in every executing lane.
+# Expected private source head for exact validation: 02b7de0e5d030d95e46f0031984074dd127df67d; verify this SHA in every executing lane.
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
