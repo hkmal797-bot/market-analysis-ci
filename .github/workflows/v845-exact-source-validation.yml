@@ -689,3 +689,5 @@ jobs:
             python -m unittest discover -s tests -p $pattern -v
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+# Exact-source validation alias for private branch fix/news-backup-clock-callback-fail-closed-20261227
