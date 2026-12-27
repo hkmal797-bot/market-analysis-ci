@@ -507,6 +507,13 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -p 'test_provider_runtime_policy_v733_v740.py' -v
 
+      - name: System Center operational and News health integration checks
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p 'test_system_center_v20.py' -v
+
   portfolio-risk-and-capital-governance:
     name: Portfolio risk, validation and capital governance
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
