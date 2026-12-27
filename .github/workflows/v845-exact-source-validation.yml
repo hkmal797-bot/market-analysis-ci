@@ -1,5 +1,6 @@
 # [RUN_V845_VALIDATOR] EODHD archive restore completeness, inventory identity, and durability — exact source
 # Target private source: fix/eodhd-archive-restore-completeness-durability-20261227; includes snapshot/WebSocket archive durability and timestamp validation.
+# Final exact private source target for the paired Ubuntu/Windows archive lanes: bb1cd5b75a50c5eb4145461fa0174c95d047ed33; verify this SHA in each lane before merge.
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
