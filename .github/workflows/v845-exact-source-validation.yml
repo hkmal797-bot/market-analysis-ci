@@ -567,7 +567,7 @@ jobs:
 
   windows-paper-storage-compatibility:
     name: Windows Paper storage and recovery compatibility
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && (startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]') || startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]')
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
@@ -630,7 +630,7 @@ jobs:
 
   windows-eodhd-and-news-resilience:
     name: Windows EODHD feed and News recovery contracts
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]')
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && (startsWith(github.event.pull_request.title, '[RUN_V845_WINDOWS]') || startsWith(github.event.pull_request.title, '[RUN_V845_VALIDATOR]'))
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
