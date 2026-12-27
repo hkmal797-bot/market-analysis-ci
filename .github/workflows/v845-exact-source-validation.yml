@@ -1,3 +1,5 @@
+# [RUN_V845_VALIDATOR] EODHD WebSocket canonical frame validation — exact source
+# Target private source: fix/eodhd-websocket-canonical-frame-lengths-20261227; executes the existing WebSocket transport suite.
 # [RUN_V845_VALIDATOR] V871 runtime single-instance lock exact-source validation
 # V871 lock validation: existing lock suite is executed on exact private source in Ubuntu and Windows lanes.
 # V850 validation trigger: trusted PRs run all eight exact-source lanes against private main.
