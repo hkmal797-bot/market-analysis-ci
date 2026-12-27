@@ -1,3 +1,4 @@
+# [RUN_V845_VALIDATOR] rerun after feed snapshot assertion correction; validates latest private source SHA.
 # [RUN_V845_VALIDATOR] rerun after Windows task-mock correction; private source branch now includes both session and feed stop race guards.
 # [RUN_V845_VALIDATOR] EODHD WebSocket stop loop-shutdown race — exact source
 # Target private source: fix/eodhd-websocket-stop-loop-close-race-20261227; executes the existing WebSocket session lifecycle suite.
