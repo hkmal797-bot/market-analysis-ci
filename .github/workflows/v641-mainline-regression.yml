@@ -184,3 +184,6 @@ jobs:
           $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_Mainline_Smoke"
           $p = Start-Process -FilePath $env:INSTALLER_PATH -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Silent install failed: $($p.ExitCode)" }
+          foreach ($relative in @("tools/local_server.py","tools/autonomous_paper_health_v641.py","apps/research-command-center/index.html","apps/research-command-center/system-center.html","START_MARKETANALYSIS_AI_HIDDEN.vbs")) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
+          }
