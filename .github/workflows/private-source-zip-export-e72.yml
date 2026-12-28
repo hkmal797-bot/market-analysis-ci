@@ -1,0 +1,85 @@
+name: Export current private MarketAnalysis_AI source ZIP
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/private-source-zip-export-e72.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export-encrypted-source:
+    name: Build encrypted private-source ZIP at merged main SHA
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout public workflow repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact latest private main
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e72e5c0dc988ce9f86895c747242308a6afff664
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify and create ZIP
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: e72e5c0dc988ce9f86895c747242308a6afff664
+        run: |
+          set -euo pipefail
+          cd private-source
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_PRIVATE_SOURCE_SHA"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+          git archive --format=zip --output="$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip" "$actual"
+          test -s "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip"
+          if unzip -Z1 "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip" | grep -Eiq '(^|/)(\.env([^/]*)?|secrets?)(/|$)|\.(pem|p12|pfx|key|sqlite|sqlite3|db)$|(^|/)id_(rsa|ed25519)$'; then
+            echo "::error::SENSITIVE_FILE_PATH_IN_SOURCE_ARCHIVE"
+            exit 3
+          fi
+          cd "$RUNNER_TEMP"
+          sha256sum MarketAnalysis_AI_Source_e72e5c.zip > MarketAnalysis_AI_Source_e72e5c.zip.sha256
+          unzip -t MarketAnalysis_AI_Source_e72e5c.zip
+
+      - name: Encrypt source ZIP before upload
+        env:
+          PUBLIC_KEY: |
+            -----BEGIN PUBLIC KEY-----
+            MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1t2NTFX1cO25v8pRk7+6
+            YGQPr6V+Ll/pqylgV4RibXBsBJJ3ew4hWhyW+YgOYza+36oAnqqMm5QLxwBezcnf
+            0Xy4y4JKrCbqewZF1gKf4Q6KQPI+XUzyzQmiHOO8TfYlzvoTk4UFlOopLdoC6+lk
+            1owylYE1kcsmIJi77nt889QQopq06N0MPTsYftNmx41EQf7Ivvmp4ZVkbtFRs2oj
+            r5DJpiAARMHxbRdzztn/kPNrgL5xyXxPKl6EgwOlgqrXXPRkC81nhgx+Fhc3sSLD
+            zQOgD44YF5yruueSUFf0ABClHoobhGA7IHcEB+SM8HB6/UTjaHWeyWvKMFjkUfk4
+            AwIDAQAB
+            -----END PUBLIC KEY-----
+        run: |
+          set -euo pipefail
+          printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/export_public.pem"
+          openssl rand -hex 32 > "$RUNNER_TEMP/source.pass"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 250000 \
+            -pass file:"$RUNNER_TEMP/source.pass" \
+            -in "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip" \
+            -out "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip.enc"
+          openssl pkeyutl -encrypt -pubin -inkey "$RUNNER_TEMP/export_public.pem" \
+            -in "$RUNNER_TEMP/source.pass" \
+            -out "$RUNNER_TEMP/source.pass.enc"
+          mkdir -p "$RUNNER_TEMP/export-artifact"
+          cp "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip.enc" "$RUNNER_TEMP/export-artifact/"
+          cp "$RUNNER_TEMP/source.pass.enc" "$RUNNER_TEMP/export-artifact/"
+          cp "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip.sha256" "$RUNNER_TEMP/export-artifact/"
+          rm -f "$RUNNER_TEMP/MarketAnalysis_AI_Source_e72e5c.zip" "$RUNNER_TEMP/source.pass" "$RUNNER_TEMP/export_public.pem"
+      - name: Upload encrypted ZIP artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: private-source-e72e5c-encrypted
+          path: ${{ runner.temp }}/export-artifact/*
+          if-no-files-found: error
+          retention-days: 7
