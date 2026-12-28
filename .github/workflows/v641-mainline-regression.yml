@@ -1,4 +1,5 @@
 name: V641 current private-source mainline regression
+# Resolves private main once and pins both OS jobs to the same immutable source snapshot.
 
 on:
   pull_request:
