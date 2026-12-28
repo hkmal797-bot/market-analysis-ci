@@ -3,7 +3,7 @@ name: Export current private MarketAnalysis_AI source ZIP
 on:
   push:
     branches:
-      - ops/private-source-zip-export-e72-20261228
+      - main
     paths:
       - ".github/workflows/private-source-zip-export-e72.yml"
 
