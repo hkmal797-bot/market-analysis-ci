@@ -1,0 +1,130 @@
+name: Validate private EODHD sidecar fix PR 996
+
+on:
+  push:
+    branches:
+      - ops/validate-private-pr-996-20261228
+    paths:
+      - ".github/workflows/validate-private-pr-996.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux-focused-regression:
+    name: Linux EODHD archive and runtime contracts — exact PR 996 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout public workflow
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Checkout exact private PR 996 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: c3eea8592bd21f6fe7dc388aef1d8be5fffd9e4b
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "c3eea8592bd21f6fe7dc388aef1d8be5fffd9e4b"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile changed archive and runtime modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_data_service_v1.py tools/automatic_strategy_supervisor_service_v177.py
+      - name: Run focused regression contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          for pattern in \
+            test_eodhd_snapshot_archive_v1.py \
+            test_automatic_strategy_supervisor_service_v180.py \
+            test_v522_live_http_evidence_store_availability.py \
+            test_v534_full_cycle_http_surface.py \
+            test_v535_live_readiness_http_composition.py \
+            test_v56_intake_to_evaluation_boundary_v1.py \
+            test_v588_dashboard_http.py \
+            test_v589_research_audit_dashboard.py; do
+            python -m unittest discover -s tests -p "$pattern" -v
+          done
+
+  windows-installer-smoke:
+    name: Windows installer compile and silent install — exact PR 996 source
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private PR 996 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: c3eea8592bd21f6fe7dc388aef1d8be5fffd9e4b
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "c3eea8592bd21f6fe7dc388aef1d8be5fffd9e4b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Run focused archive contract
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m unittest discover -s tests -p "test_eodhd_snapshot_archive_v1.py" -v
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+      - name: Stage exact tracked source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          $archive = Join-Path $env:RUNNER_TEMP "marketanalysis-pr996-source.tar"
+          git archive --format=tar --output="$archive" HEAD
+          tar -xf "$archive" -C package
+      - name: Compile current installer
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V756_Setup.exe"
+          if (!(Test-Path $installer)) { throw "Expected V756 installer output missing" }
+      - name: Silent install and verify core runtime files
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V756_PR996_Smoke"
+          $p = Start-Process -FilePath (Resolve-Path "packaging\windows\Output\MarketAnalysis_AI_V756_Setup.exe").Path -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Silent install failed: $($p.ExitCode)" }
+          foreach ($relative in @("tools/local_server.py","src/ma_engine/eodhd_snapshot_archive_v1.py","apps/research-command-center/index.html","START_MARKETANALYSIS_AI_HIDDEN.vbs")) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
+          }
