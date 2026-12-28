@@ -1,0 +1,125 @@
+name: Validate private recovery and EODHD fixes PR 998
+
+on:
+  push:
+    branches:
+      - ops/validate-private-pr-998-recovery-fix-20261228
+    paths:
+      - ".github/workflows/validate-private-pr-998.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux backup identity and EODHD restore contracts — exact PR 998 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact private PR 998 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 6343fbb9601d6de7548551fa2aac2646a89933eb
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "6343fbb9601d6de7548551fa2aac2646a89933eb"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile changed backup and EODHD modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py
+      - name: Run focused backup, recovery and runtime suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_backup_recovery_v23.py" -q
+          python -m unittest discover -s tests -p "test_portable_backup_v24.py" -q
+          python -m unittest discover -s tests -p "test_encrypted_backup_v25.py" -q
+          python -m unittest discover -s tests -p "test_encrypted_backup_verification_v28.py" -q
+          python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29.py" -q
+          python -m unittest discover -s tests -p "test_eodhd_symbol_outcome_backup_v41.py" -q
+          python -m unittest discover -s tests -p "test_eodhd_snapshot_archive_v1.py" -q
+          python -m unittest discover -s tests -p "test_eodhd_archive_restore_replay_v222_v223.py" -q
+          python -m unittest discover -s tests -p "test_eodhd_supervisor_api_v1.py" -q
+          python -m unittest discover -s tests -p "test_autonomous_paper_trader_local_server_v632.py" -q
+          python -m unittest discover -s tests -p "test_disaster_recovery_center_v30.py" -q
+          python -m unittest discover -s tests -p "test_encrypted_recovery_drill_v29_contracts.py" -q
+
+  windows:
+    name: Windows backup identity and EODHD restore contracts — exact PR 998 source
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout exact private PR 998 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 6343fbb9601d6de7548551fa2aac2646a89933eb
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "6343fbb9601d6de7548551fa2aac2646a89933eb") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile changed backup and EODHD modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/backup_recovery_v23.py tools/portable_backup_v24.py tools/encrypted_backup_v25.py tools/encrypted_backup_verification_v28.py src/ma_engine/eodhd_snapshot_archive_v1.py src/ma_engine/eodhd_archive_restore_replay_v1.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run focused backup, recovery and runtime suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $patterns = @(
+            "test_backup_recovery_v23.py",
+            "test_portable_backup_v24.py",
+            "test_encrypted_backup_v25.py",
+            "test_encrypted_backup_verification_v28.py",
+            "test_encrypted_recovery_drill_v29.py",
+            "test_eodhd_symbol_outcome_backup_v41.py",
+            "test_eodhd_snapshot_archive_v1.py",
+            "test_eodhd_archive_restore_replay_v222_v223.py",
+            "test_eodhd_supervisor_api_v1.py",
+            "test_autonomous_paper_trader_local_server_v632.py",
+            "test_disaster_recovery_center_v30.py",
+            "test_encrypted_recovery_drill_v29_contracts.py"
+          )
+          foreach ($pattern in $patterns) {
+            Write-Output "=== $pattern ==="
+            python -m unittest discover -s tests -p $pattern -q
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
