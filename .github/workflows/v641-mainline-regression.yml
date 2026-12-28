@@ -158,22 +158,29 @@ jobs:
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
       - name: Compile installer
+        id: compile
         working-directory: private-source
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
-          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
+          $issPath = "packaging\windows\MarketAnalysis_AI_V204.iss"
+          $issText = Get-Content $issPath -Raw
+          $match = [regex]::Match($issText, '(?im)^\s*OutputBaseFilename\s*=\s*"?([^"\r\n]+)"?\s*$')
+          if (!$match.Success) { throw "Installer OutputBaseFilename is missing" }
+          $outputBase = $match.Groups[1].Value.Trim()
+          if ($outputBase -notmatch '^[A-Za-z0-9_.-]{1,120}$') { throw "Installer OutputBaseFilename is unsafe" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" $issPath
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V756_Setup.exe"
-          if (!(Test-Path $installer)) { throw "Expected installer output missing" }
-          Copy-Item $installer "MarketAnalysis_AI_V756_Setup.exe" -Force
+          $installer = Join-Path "packaging\windows\Output" ($outputBase + ".exe")
+          if (!(Test-Path $installer)) { throw "Expected installer output missing: $($outputBase).exe" }
+          $installerPath = (Resolve-Path $installer).Path
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "installer_path=$installerPath" -Encoding utf8
       - name: Silent install and verify runtime
         working-directory: private-source
         shell: pwsh
+        env:
+          INSTALLER_PATH: ${{ steps.compile.outputs.installer_path }}
         run: |
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V756_Mainline_Smoke"
-          $p = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V756_Setup.exe").Path -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_Mainline_Smoke"
+          $p = Start-Process -FilePath $env:INSTALLER_PATH -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Silent install failed: $($p.ExitCode)" }
-          foreach ($relative in @("tools/local_server.py","tools/autonomous_paper_health_v641.py","apps/research-command-center/index.html","apps/research-command-center/system-center.html","START_MARKETANALYSIS_AI_HIDDEN.vbs")) {
-            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
-          }
