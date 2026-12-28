@@ -164,15 +164,15 @@ jobs:
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V648_Setup.exe"
+          $installer = "packaging\windows\Output\MarketAnalysis_AI_V756_Setup.exe"
           if (!(Test-Path $installer)) { throw "Expected installer output missing" }
-          Copy-Item $installer "MarketAnalysis_AI_V641_Setup.exe" -Force
+          Copy-Item $installer "MarketAnalysis_AI_V756_Setup.exe" -Force
       - name: Silent install and verify runtime
         working-directory: private-source
         shell: pwsh
         run: |
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V641_Mainline_Smoke"
-          $p = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V641_Setup.exe").Path -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V756_Mainline_Smoke"
+          $p = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V756_Setup.exe").Path -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Silent install failed: $($p.ExitCode)" }
           foreach ($relative in @("tools/local_server.py","tools/autonomous_paper_health_v641.py","apps/research-command-center/index.html","apps/research-command-center/system-center.html","START_MARKETANALYSIS_AI_HIDDEN.vbs")) {
             if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
