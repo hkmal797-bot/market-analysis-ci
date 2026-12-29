@@ -1,0 +1,107 @@
+name: V657 EODHD decision-feed freshness and integrity
+
+on:
+  push:
+    branches:
+      - validation/v657-current-eodhd-decision-feed-20261230
+    paths:
+      - ".github/workflows/v657-decision-feed-integrity.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v657-decision-feed-integrity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux V657 decision-time EODHD integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private V657 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 660dbf27546323d6ad236e609a1af350cbf4e35a
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "660dbf27546323d6ad236e609a1af350cbf4e35a"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile the decision feed boundary
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/decision_feed_sanity_guard_v657.py tools/autonomous_paper_decision_cycle_v631.py tools/eodhd_live_market_feed_v634.py tools/eodhd_decision_feed_contract_v649.py
+      - name: Test V657 freshness, SHA, alignment and decision-cycle withholding
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_decision_feed_sanity_guard_v657.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_decision_feed_contract_v649.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_live_market_feed_v634.py" -v
+
+  windows:
+    name: Windows V657 decision-time EODHD integrity
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private V657 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 660dbf27546323d6ad236e609a1af350cbf4e35a
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "660dbf27546323d6ad236e609a1af350cbf4e35a") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile and test V657 decision feed boundary
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile tools/decision_feed_sanity_guard_v657.py tools/autonomous_paper_decision_cycle_v631.py tools/eodhd_live_market_feed_v634.py tools/eodhd_decision_feed_contract_v649.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $patterns = @(
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_live_market_feed_v634.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
