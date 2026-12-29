@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d2a6232ebcf7bd89582fe6e47cd6629403c9572c
+          ref: 9c853006de1315541dde8bb2aadb9b10024d5640
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -28,7 +28,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d2a6232ebcf7bd89582fe6e47cd6629403c9572c"
+          test "$actual" = "9c853006de1315541dde8bb2aadb9b10024d5640"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d2a6232ebcf7bd89582fe6e47cd6629403c9572c
+          ref: 9c853006de1315541dde8bb2aadb9b10024d5640
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -67,7 +67,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "d2a6232ebcf7bd89582fe6e47cd6629403c9572c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne "9c853006de1315541dde8bb2aadb9b10024d5640") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -88,6 +88,151 @@ jobs:
             "test_portable_backup_v24.py",
             "test_encrypted_backup_v25.py",
             "test_encrypted_backup_verification_v28.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  v643-linux:
+    name: Linux deterministic V643 policy — exact private PR 1000 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4c0e9044e3f2353fdbc497ddd2452f6fd290dd67
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact V643 source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "4c0e9044e3f2353fdbc497ddd2452f6fd290dd67"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test deterministic risk policy
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/autonomous_decision_policy_v643.py
+          python -m unittest discover -s tests -p "test_autonomous_decision_policy_v643.py" -v
+
+  v643-windows:
+    name: Windows deterministic V643 policy — exact private PR 1000 source
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4c0e9044e3f2353fdbc497ddd2452f6fd290dd67
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact V643 source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "4c0e9044e3f2353fdbc497ddd2452f6fd290dd67") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test deterministic risk policy
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/autonomous_decision_policy_v643.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_autonomous_decision_policy_v643.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+  news-linux:
+    name: Linux News ingestion concurrency and budget safety — exact private PR 1001 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4578fb270a08860361ef5739c9201ed5424d65cc
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact News source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "4578fb270a08860361ef5739c9201ed5424d65cc"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test News provider protections
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/news_ingestion_v1.py
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_news_ingestion_v1.py" -v
+          python -m unittest discover -s tests -p "test_news_intelligence_v1.py" -v
+          python -m unittest discover -s tests -p "test_news_budget_ledger_v1.py" -v
+          python -m unittest discover -s tests -p "test_news_request_lifecycle_journal_v1.py" -v
+          python -m unittest discover -s tests -p "test_news_ingestion_request_preflight_v1.py" -v
+
+  news-windows:
+    name: Windows News ingestion concurrency and budget safety — exact private PR 1001 source
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 4578fb270a08860361ef5739c9201ed5424d65cc
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact News source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "4578fb270a08860361ef5739c9201ed5424d65cc") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test News provider protections
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile src/ma_engine/news_ingestion_v1.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $patterns = @(
+            "test_news_ingestion_v1.py",
+            "test_news_intelligence_v1.py",
+            "test_news_budget_ledger_v1.py",
+            "test_news_request_lifecycle_journal_v1.py",
+            "test_news_ingestion_request_preflight_v1.py"
           )
           foreach ($pattern in $patterns) {
             python -m unittest discover -s tests -p $pattern -v
