@@ -42,7 +42,7 @@ jobs:
 
   v641-ubuntu:
     needs: resolve-private-main
-    name: V641 private PR #753 — Ubuntu full regression
+    name: V641 current private main — Ubuntu full regression
     if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V641_AUTONOMOUS_PAPER]')
     runs-on: ubuntu-latest
     timeout-minutes: 50
@@ -105,7 +105,7 @@ jobs:
 
   v641-windows:
     needs: resolve-private-main
-    name: V641 private PR #753 — Windows contracts and installer
+    name: V641 current private main — Windows contracts and installer
     if: github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_V641_AUTONOMOUS_PAPER]')
     runs-on: windows-latest
     timeout-minutes: 40
