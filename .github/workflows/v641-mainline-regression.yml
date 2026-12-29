@@ -3,6 +3,7 @@ name: V641 current private-source mainline regression
 # Revalidate after merged recovery, deterministic-risk and News concurrency changes.
 # Revalidate after the manual News API and Arabic News intelligence merge.
 # Current target private main is resolved at runtime; no historical source pin is accepted.
+# Final verification after merged manual News dashboard and terminal-failure single-flight protections.
 
 on:
   pull_request:
