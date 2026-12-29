@@ -1,0 +1,259 @@
+name: V657 EODHD decision-feed freshness and integrity
+
+on:
+  push:
+    branches:
+      - validation/v657-eodhd-decision-integrity-rerun-20261230
+    paths:
+      - ".github/workflows/v657-eodhd-decision-integrity-rerun.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/v657-eodhd-decision-integrity-rerun.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux V657 decision-time EODHD integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private V657 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 7298e1ec7e47cb21bb76a52618ea6aab1e0bf402
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "7298e1ec7e47cb21bb76a52618ea6aab1e0bf402"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile the decision feed boundary
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/decision_feed_sanity_guard_v657.py tools/autonomous_paper_decision_cycle_v631.py tools/eodhd_live_market_feed_v634.py tools/eodhd_decision_feed_contract_v649.py
+      - name: Test V657 freshness, SHA, alignment and decision-cycle withholding
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_decision_feed_sanity_guard_v657.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_decision_feed_contract_v649.py" -v
+          python -m unittest discover -s tests -p "test_eodhd_live_market_feed_v634.py" -v
+
+  windows:
+    name: Windows V657 decision-time EODHD integrity
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout exact private V657 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 7298e1ec7e47cb21bb76a52618ea6aab1e0bf402
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "7298e1ec7e47cb21bb76a52618ea6aab1e0bf402") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Compile and test V657 decision feed boundary
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile tools/decision_feed_sanity_guard_v657.py tools/autonomous_paper_decision_cycle_v631.py tools/eodhd_live_market_feed_v634.py tools/eodhd_decision_feed_contract_v649.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $patterns = @(
+            "test_decision_feed_sanity_guard_v657.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_eodhd_decision_feed_contract_v649.py",
+            "test_eodhd_live_market_feed_v634.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  paper-sizing-linux:
+    name: Linux V630 deterministic portfolio valuation, sizing and fills
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private V630 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 057625efddc218f15cdd14f383f18de99222f932
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-v630
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private V630 source
+        working-directory: private-v630
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "057625efddc218f15cdd14f383f18de99222f932"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test Paper portfolio arithmetic
+        working-directory: private-v630
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_paper_portfolio_ledger_v630.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py" -v
+          python -m unittest discover -s tests -p "test_paper_risk_contract_v645.py" -v
+
+  paper-sizing-windows:
+    name: Windows V630 deterministic portfolio valuation, sizing and fills
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private V630 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 057625efddc218f15cdd14f383f18de99222f932
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-v630
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private V630 source
+        working-directory: private-v630
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "057625efddc218f15cdd14f383f18de99222f932") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test Paper portfolio arithmetic
+        working-directory: private-v630
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $patterns = @(
+            "test_paper_portfolio_ledger_v630.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_risk_contract_v645.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+  legacy-route-contracts-linux:
+    name: Linux V641 legacy System Center route-count contracts — exact private PR 1010
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact private test-contract source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9908fb6648040f25be106c6680b96bee63b0661b
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-v641-contracts
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private test-contract source
+        working-directory: private-v641-contracts
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "9908fb6648040f25be106c6680b96bee63b0661b"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run updated legacy route contracts
+        working-directory: private-v641-contracts
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest discover -s tests -p "test_backup_ledger_visibility_v42.py" -v
+          python -m unittest discover -s tests -p "test_ledger_recovery_summary_v44.py" -v
+          python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+
+  legacy-route-contracts-windows:
+    name: Windows V641 legacy System Center route-count contracts — exact private PR 1010
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact private test-contract source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9908fb6648040f25be106c6680b96bee63b0661b
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-v641-contracts
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private test-contract source
+        working-directory: private-v641-contracts
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "9908fb6648040f25be106c6680b96bee63b0661b") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run updated legacy route contracts
+        working-directory: private-v641-contracts
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $patterns = @(
+            "test_backup_ledger_visibility_v42.py",
+            "test_ledger_recovery_summary_v44.py",
+            "test_system_center_v20.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
