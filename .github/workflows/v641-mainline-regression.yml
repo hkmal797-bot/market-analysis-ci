@@ -17,10 +17,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: v641-mainline-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
   resolve-private-main:
     name: Resolve one immutable private main snapshot
