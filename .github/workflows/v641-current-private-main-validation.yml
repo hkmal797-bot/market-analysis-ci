@@ -1,6 +1,7 @@
 name: V641 independent current-private-main full-system validation
 # Resolves private main once and pins both OS jobs to the same immutable source snapshot.
 # Revalidate after merged recovery, deterministic-risk and News concurrency changes.
+# Current snapshot includes the Arabic story headline normalization merge.
 # Revalidate after the manual News API and Arabic News intelligence merge.
 # Current target private main is resolved at runtime; no historical source pin is accepted.
 # Final verification after merged manual News dashboard and terminal-failure single-flight protections.
