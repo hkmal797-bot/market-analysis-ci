@@ -105,3 +105,81 @@ jobs:
             python -m unittest discover -s tests -p $pattern -v
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+  paper-sizing-linux:
+    name: Linux V630 deterministic portfolio valuation, sizing and fills
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private V630 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e577c8348d6cd6fe989faa45b7bff27851bb191f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-v630
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private V630 source
+        working-directory: private-v630
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e577c8348d6cd6fe989faa45b7bff27851bb191f"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test Paper portfolio arithmetic
+        working-directory: private-v630
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_paper_portfolio_ledger_v630.py" -v
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py" -v
+          python -m unittest discover -s tests -p "test_paper_risk_contract_v645.py" -v
+
+  paper-sizing-windows:
+    name: Windows V630 deterministic portfolio valuation, sizing and fills
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private V630 source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e577c8348d6cd6fe989faa45b7bff27851bb191f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-v630
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private V630 source
+        working-directory: private-v630
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "e577c8348d6cd6fe989faa45b7bff27851bb191f") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test Paper portfolio arithmetic
+        working-directory: private-v630
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile tools/paper_portfolio_ledger_v630.py tools/autonomous_paper_decision_cycle_v631.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $patterns = @(
+            "test_paper_portfolio_ledger_v630.py",
+            "test_autonomous_paper_decision_cycle_v631.py",
+            "test_paper_risk_contract_v645.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
