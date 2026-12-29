@@ -642,3 +642,79 @@ jobs:
             python -m unittest discover -s tests -p $pattern -v
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+
+  arabic-story-clustering-linux:
+    name: Linux Arabic story-clustering normalization — exact private PR 1008 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e0826deacb9a4ff9a513c56edb56a8309bd083cd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact Arabic clustering source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "e0826deacb9a4ff9a513c56edb56a8309bd083cd"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run Arabic clustering and corroboration contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/news_story_clustering_v1.py
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_news_story_clustering_v1.py" -v
+          python -m unittest discover -s tests -p "test_news_story_corroboration_v1.py" -v
+          python -m unittest discover -s tests -p "test_news_intelligence_v1.py" -v
+
+  arabic-story-clustering-windows:
+    name: Windows Arabic story-clustering normalization — exact private PR 1008 source
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e0826deacb9a4ff9a513c56edb56a8309bd083cd
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact Arabic clustering source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "e0826deacb9a4ff9a513c56edb56a8309bd083cd") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Run Arabic clustering and corroboration contracts
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile src/ma_engine/news_story_clustering_v1.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $patterns = @(
+            "test_news_story_clustering_v1.py",
+            "test_news_story_corroboration_v1.py",
+            "test_news_intelligence_v1.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
