@@ -501,6 +501,22 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_news_manual_dashboard_v1.py" -v
           python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Validate System Center inline JavaScript
+        working-directory: private-source
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = (Path("apps/research-command-center") / "system-center.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, flags=re.DOTALL | re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("System Center has no inline JavaScript")
+          Path("system-center-inline.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check system-center-inline.js
 
   news-dashboard-windows:
     name: Windows Arabic manual News dashboard contracts — exact private PR 1005 source
@@ -534,4 +550,15 @@ jobs:
           python -m unittest discover -s tests -p "test_news_manual_dashboard_v1.py" -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_system_center_v20.py" -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Validate System Center inline JavaScript
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          python -c "import re; from pathlib import Path; h=(Path('apps/research-command-center')/'system-center.html').read_text(encoding='utf-8'); s=re.findall(r'<script[^>]*>(.*?)</script>',h,flags=re.DOTALL|re.IGNORECASE); assert s; Path('system-center-inline.js').write_text('\n'.join(s),encoding='utf-8')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check system-center-inline.js
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
