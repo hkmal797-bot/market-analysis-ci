@@ -188,9 +188,78 @@ jobs:
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler missing" }
           & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
           if ($LASTEXITCODE -ne 0) { throw "V641 installer compilation failed" }
-          # The canonical V204 Inno Setup script emits V648; retain the V641 gate artifact name.
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V648_Setup.exe"
-          if (!(Test-Path $installer)) { throw "Expected compiled installer output missing: $installer" }
+          $issPath = "packaging\windows\MarketAnalysis_AI_V204.iss"
+          $issText = Get-Content $issPath -Raw
+          $match = [regex]::Match($issText, '(?im)^\s*OutputBaseFilename\s*=\s*"?([^"\r\n]+)"?\s*          Get-FileHash "MarketAnalysis_AI_V641_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V641_Setup.exe" | Set-Content "MarketAnalysis_AI_V641_Setup.exe.sha256"
+          }
+      - name: Silent install smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V641_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V641_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V641 silent install failed: $($install.ExitCode)" }
+          $required = @(
+            "tools/local_server.py",
+            "tools/autonomous_paper_health_v641.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
+          }
+      - name: Upload V641 Windows release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V641_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V641_Setup.exe
+            private-source/MarketAnalysis_AI_V641_Setup.exe.sha256
+          if-no-files-found: error
+)
+          if (!$match.Success) { throw "Installer OutputBaseFilename is missing" }
+          $outputBase = $match.Groups[1].Value.Trim()
+          if ($outputBase -notmatch '^[A-Za-z0-9_.-]{1,120}          Get-FileHash "MarketAnalysis_AI_V641_Setup.exe" -Algorithm SHA256 | ForEach-Object {
+            "$($_.Hash)  MarketAnalysis_AI_V641_Setup.exe" | Set-Content "MarketAnalysis_AI_V641_Setup.exe.sha256"
+          }
+      - name: Silent install smoke test
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $installer = (Resolve-Path "MarketAnalysis_AI_V641_Setup.exe").Path
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V641_Smoke"
+          $install = Start-Process -FilePath $installer -ArgumentList @(
+            "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/SP-",
+            "/DIR=$installRoot"
+          ) -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "V641 silent install failed: $($install.ExitCode)" }
+          $required = @(
+            "tools/local_server.py",
+            "tools/autonomous_paper_health_v641.py",
+            "apps/research-command-center/index.html",
+            "apps/research-command-center/system-center.html",
+            "START_MARKETANALYSIS_AI_HIDDEN.vbs"
+          )
+          foreach ($relative in $required) {
+            if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
+          }
+      - name: Upload V641 Windows release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis_AI_V641_Windows_Installer
+          path: |
+            private-source/MarketAnalysis_AI_V641_Setup.exe
+            private-source/MarketAnalysis_AI_V641_Setup.exe.sha256
+          if-no-files-found: error
+) { throw "Installer OutputBaseFilename is unsafe" }
+          $installer = Join-Path "packaging\windows\Output" ($outputBase + ".exe")
+          if (!(Test-Path $installer)) { throw "Compiled installer output missing: $installer" }
           Copy-Item $installer "MarketAnalysis_AI_V641_Setup.exe" -Force
           Get-FileHash "MarketAnalysis_AI_V641_Setup.exe" -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash)  MarketAnalysis_AI_V641_Setup.exe" | Set-Content "MarketAnalysis_AI_V641_Setup.exe.sha256"
