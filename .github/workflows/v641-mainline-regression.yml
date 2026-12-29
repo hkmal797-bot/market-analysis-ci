@@ -1,4 +1,9 @@
-name: V641 immutable private-source mainline regression
+name: V641 current private-source mainline regression
+# Resolves private main once and pins both OS jobs to the same immutable source snapshot.
+# Revalidate after merged recovery, deterministic-risk and News concurrency changes.
+# Revalidate after the manual News API and Arabic News intelligence merge.
+# Current target private main is resolved at runtime; no historical source pin is accepted.
+# Final verification after merged manual News dashboard and terminal-failure single-flight protections.
 
 on:
   pull_request:
@@ -12,30 +17,56 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: v641-mainline-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  ubuntu-full-regression:
-    name: Ubuntu full deterministic regression — V641
+  resolve-private-main:
+    name: Resolve one immutable private main snapshot
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    outputs:
+      private_sha: ${{ steps.resolve.outputs.sha }}
     steps:
-      - name: Checkout immutable private source
+      - name: Checkout current private main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          ref: main
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify immutable source SHA
+      - name: Publish exact private source SHA
+        id: resolve
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231"
+          if [[ ! "$actual" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::PRIVATE_SOURCE_SHA_INVALID"
+            exit 2
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+          echo "sha=$actual" >> "$GITHUB_OUTPUT"
+
+  ubuntu-full-regression:
+    name: Ubuntu full deterministic regression — V641
+    needs: resolve-private-main
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout exact resolved private source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ needs.resolve-private-main.outputs.private_sha }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact resolved private source SHA
+        working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ needs.resolve-private-main.outputs.private_sha }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "$EXPECTED_PRIVATE_SOURCE_SHA"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -76,24 +107,27 @@ jobs:
 
   windows-installer-smoke:
     name: Windows contracts and installer smoke — V641
+    needs: resolve-private-main
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
-      - name: Checkout immutable private source
+      - name: Checkout exact resolved private source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+          ref: ${{ needs.resolve-private-main.outputs.private_sha }}
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
           fetch-depth: 1
-      - name: Verify immutable source SHA
+      - name: Verify exact resolved private source SHA
         working-directory: private-source
         shell: pwsh
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ needs.resolve-private-main.outputs.private_sha }}
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "dc0d7d2b6e186abd69c052a79f4504b7ea4f4231") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -125,21 +159,31 @@ jobs:
           git archive --format=tar --output="$archive" HEAD
           tar -xf "$archive" -C package
       - name: Compile installer
+        id: compile
         working-directory: private-source
         shell: pwsh
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"
-          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" "packaging\windows\MarketAnalysis_AI_V204.iss"
+          $issPath = "packaging\windows\MarketAnalysis_AI_V204.iss"
+          $issText = Get-Content $issPath -Raw
+          $match = [regex]::Match($issText, '(?im)^\s*OutputBaseFilename\s*=\s*"?([^"\r\n]+)"?\s*$')
+          if (!$match.Success) { throw "Installer OutputBaseFilename is missing" }
+          $outputBase = $match.Groups[1].Value.Trim()
+          if ($outputBase -notmatch '^[A-Za-z0-9_.-]{1,120}$') { throw "Installer OutputBaseFilename is unsafe" }
+          & $iscc "/DSourceDir=$((Resolve-Path package).Path)" $issPath
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed" }
-          $installer = "packaging\windows\Output\MarketAnalysis_AI_V648_Setup.exe"
-          if (!(Test-Path $installer)) { throw "Expected installer output missing" }
-          Copy-Item $installer "MarketAnalysis_AI_V641_Setup.exe" -Force
+          $installer = Join-Path "packaging\windows\Output" ($outputBase + ".exe")
+          if (!(Test-Path $installer)) { throw "Expected installer output missing: $($outputBase).exe" }
+          $installerPath = (Resolve-Path $installer).Path
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "installer_path=$installerPath" -Encoding utf8
       - name: Silent install and verify runtime
         working-directory: private-source
         shell: pwsh
+        env:
+          INSTALLER_PATH: ${{ steps.compile.outputs.installer_path }}
         run: |
-          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_V641_Mainline_Smoke"
-          $p = Start-Process -FilePath (Resolve-Path "MarketAnalysis_AI_V641_Setup.exe").Path -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
+          $installRoot = Join-Path $env:RUNNER_TEMP "MarketAnalysis_AI_Mainline_Smoke"
+          $p = Start-Process -FilePath $env:INSTALLER_PATH -ArgumentList @("/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/SP-","/DIR=$installRoot") -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Silent install failed: $($p.ExitCode)" }
           foreach ($relative in @("tools/local_server.py","tools/autonomous_paper_health_v641.py","apps/research-command-center/index.html","apps/research-command-center/system-center.html","START_MARKETANALYSIS_AI_HIDDEN.vbs")) {
             if (!(Test-Path (Join-Path $installRoot $relative))) { throw "Installed file missing: $relative" }
