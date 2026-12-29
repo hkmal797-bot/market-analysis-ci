@@ -1,0 +1,95 @@
+name: Validate private backup identity contracts PR 999
+
+on:
+  push:
+    branches:
+      - ops/validate-private-pr999-backup-contracts-20261230
+    paths:
+      - ".github/workflows/validate-private-pr999.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux backup identity regression — exact private PR 999 source
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: d2a6232ebcf7bd89582fe6e47cd6629403c9572c
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify source
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "d2a6232ebcf7bd89582fe6e47cd6629403c9572c"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Run contracts and functional paths
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p "test_portable_backup_v24_contracts.py" -v
+          python -m unittest discover -s tests -p "test_encrypted_backup_v25_contracts.py" -v
+          python -m unittest discover -s tests -p "test_backup_recovery_v23.py" -v
+          python -m unittest discover -s tests -p "test_portable_backup_v24.py" -v
+          python -m unittest discover -s tests -p "test_encrypted_backup_v25.py" -v
+          python -m unittest discover -s tests -p "test_encrypted_backup_verification_v28.py" -v
+
+  windows:
+    name: Windows backup identity regression — exact private PR 999 source
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: d2a6232ebcf7bd89582fe6e47cd6629403c9572c
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify source
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "d2a6232ebcf7bd89582fe6e47cd6629403c9572c") { throw "PRIVATE_SOURCE_SHA_MISMATCH" }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: python -m pip install --disable-pip-version-check cryptography==50.0.2 tzdata==2026.6
+      - name: Run contracts and functional paths
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          $patterns = @(
+            "test_portable_backup_v24_contracts.py",
+            "test_encrypted_backup_v25_contracts.py",
+            "test_backup_recovery_v23.py",
+            "test_portable_backup_v24.py",
+            "test_encrypted_backup_v25.py",
+            "test_encrypted_backup_verification_v28.py"
+          )
+          foreach ($pattern in $patterns) {
+            python -m unittest discover -s tests -p $pattern -v
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
