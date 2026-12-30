@@ -3,7 +3,7 @@ name: Private main cross-platform regression gate
 on:
   push:
     branches:
-      - validation/eodhd-json-parser-ambiguity-20261230
+      - validation/eodhd-archive-time-binding-20261230
   pull_request:
     branches:
       - main
@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d9f9a492111249e2040f3fec5776394a0de32a75
+          ref: cbc3625778b778375166a2232d49c63f44c408a7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d9f9a492111249e2040f3fec5776394a0de32a75" || { echo "Expected d9f9a492111249e2040f3fec5776394a0de32a75, got $actual"; exit 2; }
+          test "$actual" = "cbc3625778b778375166a2232d49c63f44c408a7" || { echo "Expected cbc3625778b778375166a2232d49c63f44c408a7, got $actual"; exit 2; }
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -62,7 +62,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d9f9a492111249e2040f3fec5776394a0de32a75
+          ref: cbc3625778b778375166a2232d49c63f44c408a7
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -72,7 +72,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "d9f9a492111249e2040f3fec5776394a0de32a75") { Write-Error "Expected d9f9a492111249e2040f3fec5776394a0de32a75, got $actual"; exit 2 }
+          if ($actual -ne "cbc3625778b778375166a2232d49c63f44c408a7") { Write-Error "Expected cbc3625778b778375166a2232d49c63f44c408a7, got $actual"; exit 2 }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
