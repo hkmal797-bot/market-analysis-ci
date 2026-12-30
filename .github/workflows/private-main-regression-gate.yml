@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: b7bcc02b98f3ad986aaadc734f9b112ef854df39
+          ref: c49993377c65bbac85f1e4f45b7a945a73d7299f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "b7bcc02b98f3ad986aaadc734f9b112ef854df39" || { echo "Expected b7bcc02b98f3ad986aaadc734f9b112ef854df39, got $actual"; exit 2; }
+          test "$actual" = "c49993377c65bbac85f1e4f45b7a945a73d7299f" || { echo "Expected c49993377c65bbac85f1e4f45b7a945a73d7299f, got $actual"; exit 2; }
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -54,6 +54,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_paper_strategy_routing_ui_v850.py' -v
           python -m unittest discover -s tests -p 'test_paper_signal_rationale_ui_v851.py' -v
           python -m unittest discover -s tests -p 'test_strategy_performance_evidence_ui_v852.py' -v
+          python -m unittest discover -s tests -p 'test_paper_risk_block_reasons_ui_v853.py' -v
           python -m unittest discover -s tests -p 'test_news_manual_request_api_v1.py' -v
           python -m unittest discover -s tests -p 'test_autonomous_paper_trader_v632.py' -v
           python -m unittest discover -s tests -p 'test_runtime_stability_v721_v724.py' -v
@@ -78,7 +79,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: b7bcc02b98f3ad986aaadc734f9b112ef854df39
+          ref: c49993377c65bbac85f1e4f45b7a945a73d7299f
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -88,7 +89,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "b7bcc02b98f3ad986aaadc734f9b112ef854df39") { Write-Error "Expected b7bcc02b98f3ad986aaadc734f9b112ef854df39, got $actual"; exit 2 }
+          if ($actual -ne "c49993377c65bbac85f1e4f45b7a945a73d7299f") { Write-Error "Expected c49993377c65bbac85f1e4f45b7a945a73d7299f, got $actual"; exit 2 }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -119,6 +120,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_paper_signal_rationale_ui_v851.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p 'test_strategy_performance_evidence_ui_v852.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_paper_risk_block_reasons_ui_v853.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p 'test_news_manual_request_api_v1.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
