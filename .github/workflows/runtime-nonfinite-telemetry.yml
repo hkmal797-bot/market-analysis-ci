@@ -1,0 +1,117 @@
+name: Runtime non-finite telemetry exact-source validation
+
+on:
+  push:
+    branches:
+      - validation/runtime-nonfinite-telemetry-20261230
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact private source branch, tag, or commit SHA
+        required: true
+        default: "5086a495c659029a33a4834db8f783eef49a6c22"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runtime-nonfinite-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  runtime-nonfinite-linux:
+    name: Linux runtime telemetry regression
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_RUNTIME_NONFINITE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || '5086a495c659029a33a4834db8f783eef49a6c22' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '5086a495c659029a33a4834db8f783eef49a6c22' }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Expected source SHA must be exactly 40 lowercase hex characters."
+            exit 2
+          fi
+          if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+            echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+            exit 3
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test runtime telemetry
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile tools/runtime_stability_v724.py tools/runtime_reliability_v732.py
+          python -m unittest discover -s tests -p 'test_runtime_stability_v721_v724.py' -v
+          python -m unittest discover -s tests -p 'test_runtime_reliability_v725_v732.py' -v
+
+  runtime-nonfinite-windows:
+    name: Windows runtime telemetry regression
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_RUNTIME_NONFINITE]'))
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || '5086a495c659029a33a4834db8f783eef49a6c22' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '5086a495c659029a33a4834db8f783eef49a6c22' }}
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($env:EXPECTED_PRIVATE_SOURCE_SHA -notmatch '^[0-9a-f]{40}$') {
+            Write-Error "Expected source SHA must be exactly 40 lowercase hex characters."
+            exit 2
+          }
+          if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) {
+            Write-Error "Expected $env:EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+            exit 3
+          }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test runtime telemetry
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile tools/runtime_stability_v724.py tools/runtime_reliability_v732.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_runtime_stability_v721_v724.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_runtime_reliability_v725_v732.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
