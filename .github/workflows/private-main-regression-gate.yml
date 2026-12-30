@@ -1,4 +1,4 @@
-name: Private main cross-platform regression gate
+name: Private main cross-platform regression gate (temporary validation)
 
 on:
   push:
