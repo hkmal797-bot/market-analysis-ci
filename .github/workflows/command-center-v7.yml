@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e
+          ref: 21e90293296aefd11a7cf7206d44656e069a097b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e"
+          test "$actual" = "21e90293296aefd11a7cf7206d44656e069a097b"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -49,7 +49,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e
+          ref: 21e90293296aefd11a7cf7206d44656e069a097b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -59,7 +59,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "21e90293296aefd11a7cf7206d44656e069a097b") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -71,4 +71,4 @@ jobs:
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py"
+        run: python -m unittest discover -s tests -p "test_strategy_selection_method_ui_v854.py"
