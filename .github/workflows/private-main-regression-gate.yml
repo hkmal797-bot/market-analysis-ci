@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 42ecb769140d5184eea992aa4af4947f0a14b0c9
+          ref: ab717b7172002be87d862b3adaf8ffe51189437b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -31,7 +31,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "42ecb769140d5184eea992aa4af4947f0a14b0c9" || { echo "Expected 42ecb769140d5184eea992aa4af4947f0a14b0c9, got $actual"; exit 2; }
+          test "$actual" = "ab717b7172002be87d862b3adaf8ffe51189437b" || { echo "Expected ab717b7172002be87d862b3adaf8ffe51189437b, got $actual"; exit 2; }
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -67,7 +67,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 42ecb769140d5184eea992aa4af4947f0a14b0c9
+          ref: ab717b7172002be87d862b3adaf8ffe51189437b
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -77,7 +77,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = (git rev-parse HEAD).Trim()
-          if ($actual -ne "42ecb769140d5184eea992aa4af4947f0a14b0c9") { Write-Error "Expected 42ecb769140d5184eea992aa4af4947f0a14b0c9, got $actual"; exit 2 }
+          if ($actual -ne "ab717b7172002be87d862b3adaf8ffe51189437b") { Write-Error "Expected ab717b7172002be87d862b3adaf8ffe51189437b, got $actual"; exit 2 }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
