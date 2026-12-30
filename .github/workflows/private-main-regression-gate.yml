@@ -47,7 +47,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_news_intelligence_v1.py' -v
           python -m unittest discover -s tests -p 'test_runtime_stability_v721_v724.py' -v
           python -m unittest discover -s tests -p 'test_runtime_reliability_v725_v732.py' -v
-          python ../tests/private_source_news_boundary_edge_smoke.py
+          python "$GITHUB_WORKSPACE/tests/private_source_news_boundary_edge_smoke.py"
 
   windows:
     name: Windows exact-source regression
@@ -90,5 +90,5 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p 'test_runtime_reliability_v725_v732.py' -v
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python ../tests/private_source_news_boundary_edge_smoke.py
+          python "$env:GITHUB_WORKSPACE/tests/private_source_news_boundary_edge_smoke.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
