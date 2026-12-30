@@ -1,0 +1,118 @@
+name: News lexical token boundary exact-source validation
+
+on:
+  push:
+    branches:
+      - validation/news-lexical-token-boundaries-20261230
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Exact private source branch, tag, or commit SHA
+        required: true
+        default: "main"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: news-lexical-boundaries-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  news-lexical-linux:
+    name: Linux News phrase-boundary regression
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_NEWS_LEXICAL]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
+        run: |
+          actual="$(git rev-parse HEAD)"
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            if [[ ! "$EXPECTED_PRIVATE_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+              echo "::error::Validation PR body must contain the exact private source SHA."
+              exit 2
+            fi
+            if [[ "$actual" != "$EXPECTED_PRIVATE_SOURCE_SHA" ]]; then
+              echo "::error::Expected $EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            fi
+          fi
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test News intelligence
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/news_intelligence_v1.py
+          python -m unittest discover -s tests -p 'test_news_intelligence_v1.py' -v
+
+  news-lexical-windows:
+    name: Windows News phrase-boundary regression
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[RUN_NEWS_LEXICAL]'))
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout exact private source (read-only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: ${{ inputs.source_ref || (github.event_name == 'pull_request' && github.event.pull_request.body) || 'main' }}
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact private source SHA
+        working-directory: private-source
+        env:
+          EXPECTED_PRIVATE_SOURCE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.body || '' }}
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($env:GITHUB_EVENT_NAME -eq "pull_request") {
+            if ($env:EXPECTED_PRIVATE_SOURCE_SHA -notmatch '^[0-9a-f]{40}$') {
+              Write-Error "Validation PR body must contain the exact private source SHA."
+              exit 2
+            }
+            if ($actual -ne $env:EXPECTED_PRIVATE_SOURCE_SHA) {
+              Write-Error "Expected $env:EXPECTED_PRIVATE_SOURCE_SHA but checked out $actual"
+              exit 3
+            }
+          }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and test News intelligence
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile src/ma_engine/news_intelligence_v1.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_news_intelligence_v1.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
