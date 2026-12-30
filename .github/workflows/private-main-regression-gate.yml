@@ -1,0 +1,91 @@
+name: Private main cross-platform regression gate
+
+on:
+  push:
+    branches:
+      - validation/private-main-regression-20261230
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Linux exact-source regression
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[PRIVATE_MAIN_GATE]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout private main at exact SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9fe5ec921aab33f01bd7dc00ad032a707f11c466
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        run: |
+          actual="$(git rev-parse HEAD)"
+          test "$actual" = "9fe5ec921aab33f01bd7dc00ad032a707f11c466" || { echo "Expected 9fe5ec921aab33f01bd7dc00ad032a707f11c466, got $actual"; exit 2; }
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run news/runtime regression suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m py_compile src/ma_engine/news_intelligence_v1.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py
+          python -m unittest discover -s tests -p 'test_news_intelligence_v1.py' -v
+          python -m unittest discover -s tests -p 'test_runtime_stability_v721_v724.py' -v
+          python -m unittest discover -s tests -p 'test_runtime_reliability_v725_v732.py' -v
+
+  windows:
+    name: Windows exact-source regression
+    if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == 'hkmal797-bot/market-analysis-ci' && startsWith(github.event.pull_request.title, '[PRIVATE_MAIN_GATE]'))
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout private main at exact SHA
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: 9fe5ec921aab33f01bd7dc00ad032a707f11c466
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify exact source SHA
+        working-directory: private-source
+        shell: pwsh
+        run: |
+          $actual = (git rev-parse HEAD).Trim()
+          if ($actual -ne "9fe5ec921aab33f01bd7dc00ad032a707f11c466") { Write-Error "Expected 9fe5ec921aab33f01bd7dc00ad032a707f11c466, got $actual"; exit 2 }
+          Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Compile and run news/runtime regression suites
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        shell: pwsh
+        run: |
+          python -m py_compile src/ma_engine/news_intelligence_v1.py tools/runtime_stability_v724.py tools/runtime_reliability_v732.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_news_intelligence_v1.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_runtime_stability_v721_v724.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p 'test_runtime_reliability_v725_v732.py' -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
