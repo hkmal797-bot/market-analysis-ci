@@ -1,0 +1,68 @@
+name: Build independent consultant source bundle
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/consultant-source-bundle.yml"
+      - ".ci/build_consultant_source_bundle.py"
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: contains(github.event.pull_request.title, '[BUILD_CONSULTANT_BUNDLE]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact private application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-system
+          ref: e62dcd140a36997a00531781d4960f41c492208f
+          token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
+          path: private-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Checkout exact public CI and validation source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: hkmal797-bot/market-analysis-ci
+          ref: 07660bf6c3a56699b2ed1454d8d802f4fb402bcf
+          path: ci-source
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Verify immutable repository snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C private-source rev-parse HEAD)" = "e62dcd140a36997a00531781d4960f41c492208f"
+          test "$(git -C ci-source rev-parse HEAD)" = "07660bf6c3a56699b2ed1454d8d802f4fb402bcf"
+          echo "PRIVATE_SOURCE_SHA_VERIFIED=$(git -C private-source rev-parse HEAD)"
+          echo "PUBLIC_CI_SHA_VERIFIED=$(git -C ci-source rev-parse HEAD)"
+
+      - name: Build sanitized, checksummed consultant package
+        env:
+          PRIVATE_SHA: e62dcd140a36997a00531781d4960f41c492208f
+          CI_SHA: 07660bf6c3a56699b2ed1454d8d802f4fb402bcf
+          OUTPUT_ROOT: ${{ github.workspace }}/consultant-delivery
+        run: python .ci/build_consultant_source_bundle.py
+
+      - name: Upload consultant source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarketAnalysis-AI-Consultant-Source-e62dcd14
+          path: consultant-delivery/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish package checksum and inventory summary
+        if: always()
+        run: |
+          if [ -f consultant-delivery/package-summary.txt ]; then
+            cat consultant-delivery/package-summary.txt >> "$GITHUB_STEP_SUMMARY"
+          fi
