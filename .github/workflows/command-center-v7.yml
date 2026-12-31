@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: aacd8481e4368dcfad6d18c50261e7379e7f22f3
+          ref: 201f586a51aafc84d43193a541e0191c52835d41
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,7 +27,7 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "aacd8481e4368dcfad6d18c50261e7379e7f22f3"
+          test "$actual" = "201f586a51aafc84d43193a541e0191c52835d41"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -42,6 +42,7 @@ jobs:
           python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py"
           python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v644.py"
           python -m unittest discover -s tests -p "test_paper_portfolio_ledger_v630.py"
+          python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py"
 
   windows-dashboard-contract:
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V7]')
@@ -52,7 +53,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: aacd8481e4368dcfad6d18c50261e7379e7f22f3
+          ref: 201f586a51aafc84d43193a541e0191c52835d41
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -62,7 +63,7 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "aacd8481e4368dcfad6d18c50261e7379e7f22f3") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "201f586a51aafc84d43193a541e0191c52835d41") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
@@ -80,4 +81,6 @@ jobs:
           python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v644.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m unittest discover -s tests -p "test_paper_portfolio_ledger_v630.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
