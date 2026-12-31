@@ -1,9 +1,8 @@
 name: Build independent consultant source bundle
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened]
+  push:
+    branches: [handoff/consultant-source-bundle-20261231]
     paths:
       - ".github/workflows/consultant-source-bundle.yml"
       - ".ci/build_consultant_source_bundle.py"
@@ -13,15 +12,14 @@ permissions:
 
 jobs:
   package:
-    if: contains(github.event.pull_request.title, '[BUILD_CONSULTANT_BUNDLE]')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Checkout bundle builder from this PR
+      - name: Checkout bundle builder
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-ci
-          ref: ${{ github.event.pull_request.head.sha }}
+          ref: ${{ github.sha }}
           path: bundle-tooling
           fetch-depth: 1
           persist-credentials: false
