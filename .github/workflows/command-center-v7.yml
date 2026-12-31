@@ -1,9 +1,8 @@
 name: Command Center V7 exact-source validation
 
 on:
-  pull_request:
-    branches: [main]
-    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [validate/full-python313-suite-e62dcd14]
     paths:
       - ".github/workflows/command-center-v7.yml"
 
