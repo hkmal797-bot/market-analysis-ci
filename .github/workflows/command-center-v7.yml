@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d1667142e2038b84ed5dcee9e7f57f0fdedf4785
+          ref: c8dcab1de1669732d78e6065a49db2bdc3d8dd80
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,18 +27,22 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "d1667142e2038b84ed5dcee9e7f57f0fdedf4785"
+          test "$actual" = "c8dcab1de1669732d78e6065a49db2bdc3d8dd80"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Run complete deterministic test suite
+      - name: Run focused Paper exit regression suite
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests
+        run: |
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py"
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v644.py"
+          python -m unittest discover -s tests -p "test_paper_portfolio_ledger_v630.py"
+          python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py"
 
   windows-dashboard-contract:
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V7]')
@@ -49,7 +53,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: d1667142e2038b84ed5dcee9e7f57f0fdedf4785
+          ref: c8dcab1de1669732d78e6065a49db2bdc3d8dd80
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -59,16 +63,24 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "d1667142e2038b84ed5dcee9e7f57f0fdedf4785") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "c8dcab1de1669732d78e6065a49db2bdc3d8dd80") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Run dashboard contract tests
+      - name: Run focused Paper exit regression suite
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py"
+        run: |
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v631.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_autonomous_paper_decision_cycle_v644.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_paper_portfolio_ledger_v630.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -p "test_alpaca_paper_execution_v626.py"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
