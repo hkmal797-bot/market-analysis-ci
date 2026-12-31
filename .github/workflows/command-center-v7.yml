@@ -1,24 +1,26 @@
-name: Command Center V7 exact-source validation
+name: Full Python 3.13 suite — exact private source
 
 on:
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened, edited]
+    paths:
+      - ".github/workflows/command-center-v7.yml"
 
 permissions:
   contents: read
 
 jobs:
   ubuntu-full-suite:
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V7]')
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[FULL_PYTHON313_SUITE_ONLY]')
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - name: Checkout exact private source
+      - name: Checkout exact private source with test fixture corrections
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e
+          ref: 7a0257b6650ebb4f2fbe16970abd23e3473f46e4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -27,29 +29,29 @@ jobs:
         working-directory: private-source
         run: |
           actual="$(git rev-parse HEAD)"
-          test "$actual" = "4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e"
+          test "$actual" = "7a0257b6650ebb4f2fbe16970abd23e3473f46e4"
           echo "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Run complete deterministic test suite
+      - name: Run every test with verbose output
         working-directory: private-source
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests
+        run: python -m unittest discover -s tests -v
 
-  windows-dashboard-contract:
-    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[RUN_COMMAND_CENTER_V7]')
+  windows-full-suite:
+    if: github.event_name == 'pull_request' && contains(github.event.pull_request.title, '[FULL_PYTHON313_SUITE_ONLY]')
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - name: Checkout exact private source
+      - name: Checkout exact private source with test fixture corrections
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: hkmal797-bot/market-analysis-system
-          ref: 4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e
+          ref: 7a0257b6650ebb4f2fbe16970abd23e3473f46e4
           token: ${{ secrets.PRIVATE_REPO_READ_TOKEN }}
           path: private-source
           persist-credentials: false
@@ -59,16 +61,16 @@ jobs:
         shell: pwsh
         run: |
           $actual = git rev-parse HEAD
-          if ($actual -ne "4473ccdc07d1c5648234ffc28272f4fc6c7e0d6e") { throw "Private source SHA mismatch: $actual" }
+          if ($actual -ne "7a0257b6650ebb4f2fbe16970abd23e3473f46e4") { throw "Private source SHA mismatch: $actual" }
           Write-Output "PRIVATE_SOURCE_SHA_VERIFIED=$actual"
       - name: Set up Python 3.13
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
-      - name: Run dashboard contract tests
+      - name: Run every test with verbose output
         working-directory: private-source
         shell: pwsh
         env:
           PYTHONPATH: src
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m unittest discover -s tests -p "test_research_command_center_ui_v1.py"
+        run: python -m unittest discover -s tests -v
