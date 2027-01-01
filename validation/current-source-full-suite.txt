@@ -8,3 +8,6 @@ Exact source and focused suite trigger: bf9e1713f64c7a8f5e149132a6c06bfe7d2ae8dd
 Source fixture correction validation: a2478e43f88ad4e5e8df17b523bc8992e7e03783
 
 V560 audit raw-size validation fix: 168a4328b1fa0808bcb2b20ab39ddb06bf198e3a
+
+Manual News fixture freshness correction: 02014190b62f32cb4fdaff131d51949d51f04a2e
+Workflow pin update: 85e394d287055462c3bde3969bfcdf8c47c68169
