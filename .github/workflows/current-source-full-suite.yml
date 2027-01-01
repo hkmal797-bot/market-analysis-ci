@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRIVATE_SOURCE_SHA: e62dcd140a36997a00531781d4960f41c492208f
+  PRIVATE_SOURCE_SHA: f135cefae33405fd18edb0916f6c534ee5b1b1a7
 
 jobs:
   ubuntu-full-regression:
@@ -169,6 +169,14 @@ jobs:
         working-directory: private-source
         run: |
           python -c "from pathlib import Path; files=list(Path('tests').glob('test*.py')); print(f'DISCOVERED_TEST_MODULES={len(files)}'); assert files"
+
+      - name: Run the four requested EODHD regression modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest tests.test_eodhd_data_quality_monitor_v340 tests.test_market_session_archive_audit_v560 tests.test_eodhd_intraday_import_v597_api tests.test_eodhd_intraday_supervisor_api_v1
 
       - name: Confirm isolated Windows regression runner
         if: runner.os == 'Windows'
