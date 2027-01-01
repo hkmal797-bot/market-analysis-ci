@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  PRIVATE_SOURCE_SHA: dc0d7d2b6e186abd69c052a79f4504b7ea4f4231
+  PRIVATE_SOURCE_SHA: e62dcd140a36997a00531781d4960f41c492208f
 
 jobs:
   ubuntu-full-regression:
@@ -90,6 +90,14 @@ jobs:
           if not files:
               raise SystemExit("No test modules discovered")
           PY
+
+      - name: Run the four requested EODHD regression modules
+        working-directory: private-source
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python -m unittest tests.test_eodhd_data_quality_monitor_v340 tests.test_market_session_archive_audit_v560 tests.test_eodhd_intraday_import_v597_api tests.test_eodhd_intraday_supervisor_api_v1
 
       - name: Run the complete repository regression suite
         working-directory: private-source
