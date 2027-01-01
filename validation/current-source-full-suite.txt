@@ -5,3 +5,4 @@ Run requested focused EODHD test command, then the complete unittest discovery s
 Python 3.13; PYTHONPATH=src; Ubuntu and Windows.
 
 Exact source and focused suite trigger: bf9e1713f64c7a8f5e149132a6c06bfe7d2ae8dd
+Source fixture correction validation: a2478e43f88ad4e5e8df17b523bc8992e7e03783
