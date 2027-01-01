@@ -3,3 +3,5 @@ Exact private application source: hkmal797-bot/market-analysis-system@e62dcd140a
 Run requested focused EODHD test command, then the complete unittest discovery suite.
 
 Python 3.13; PYTHONPATH=src; Ubuntu and Windows.
+
+Exact source and focused suite trigger: bf9e1713f64c7a8f5e149132a6c06bfe7d2ae8dd
